@@ -1605,3 +1605,4 @@
 1604|Éditeur de G-code
 1605|Replier
 1606|Déplier
+1607|Formes sur ce calque

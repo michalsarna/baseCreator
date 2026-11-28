@@ -2,8 +2,7 @@
 use crate::App;
 use base_ui::editor::EditorHost;
 use base_ui::i18n::{tr, trf};
-use base_ui::theme;
-use eframe::egui::{self, RichText};
+use eframe::egui;
 
 impl App {
     /// How many shapes lie on each layer.
@@ -52,10 +51,9 @@ impl App {
                         l.visible = !l.visible;
                         changed = true;
                     }
-                    if ui.add_sized([ui.available_width() - 44.0, 22.0], egui::Button::selectable(i == active, l.name.as_str())).clicked() {
+                    if base_ui::widgets::layer_button(ui, i == active, &l.name, counts[i]).clicked() {
                         pick = Some(i);
                     }
-                    ui.label(RichText::new(counts[i].to_string()).color(theme::text_dim())).on_hover_text(tr("Shapes on this layer"));
                 });
             }
         });

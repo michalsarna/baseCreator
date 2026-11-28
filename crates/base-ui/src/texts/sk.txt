@@ -1605,3 +1605,4 @@
 1604|Editor G-kódu
 1605|Zbaliť
 1606|Rozbaliť
+1607|Tvary na tejto vrstve

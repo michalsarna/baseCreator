@@ -1612,6 +1612,7 @@ pub const TABLE: &[[&str; TABLE_LANGS]] = &[
     ["G-code editor", "Edytor G-code", "G-Code-Editor", "Editor del G-code", "G-koodieditori", "G 代码编辑器", "G-कोड संपादक"],
     ["Fold", "Zwiń", "Einklappen", "Comprimi", "Kutista", "折叠", "समेटें"],
     ["Unfold", "Rozwiń", "Ausklappen", "Espandi", "Laajenna", "展开", "फैलाएँ"],
+    ["Shapes on this layer", "Kształty na tej warstwie", "Formen auf dieser Ebene", "Forme su questo livello", "Muodot tällä tasolla", "此图层上的图形", "इस लेयर पर आकार"],
 ];
 
 pub const KEYS: &str = include_str!("texts/keys.txt");

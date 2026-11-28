@@ -1605,3 +1605,4 @@
 1604|G-kóða ritill
 1605|Fella saman
 1606|Fletta út
+1607|Form á þessu lagi

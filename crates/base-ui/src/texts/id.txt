@@ -1605,3 +1605,4 @@
 1604|Editor G-code
 1605|Lipat
 1606|Buka lipatan
+1607|Bentuk pada lapisan ini

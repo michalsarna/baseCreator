@@ -80,10 +80,19 @@ pub fn stamp(a: &mut Authorship, program: &str, version: &str, auto: bool) {
     a.stamp(Signer { name: &p.name, email: &p.email, other: &p.other, program, version }, authorship::now_secs(), auto);
 }
 
+fn edit_id() -> egui::Id {
+    egui::Id::unique("authorship_person_edit")
+}
+
+/// The text being typed in Program options is forgotten: the window shows what is kept the next time it opens.
+pub fn forget_edit(ctx: &egui::Context) {
+    ctx.data_mut(|d| d.remove_temp::<Person>(edit_id()));
+}
+
 /// The *Author* part of Program options, under the grid of the other options: a line, a title and the name, the e-mail and the
 /// rest. True when something was changed.
 pub fn options_section(ui: &mut egui::Ui) -> bool {
-    let id = egui::Id::unique("authorship_person_edit");
+    let id = edit_id();
     let mut p = ui.data_mut(|d| d.get_temp::<Person>(id)).unwrap_or_else(person);
     crate::widgets::options_line(ui);
     ui.label(RichText::new(tr("Author")).strong()).on_hover_text(tr("Recorded in the projects you save, as their creator or a contributor. The same in every program."));

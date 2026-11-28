@@ -1605,3 +1605,4 @@
 1604|Trình sửa G-code
 1605|Thu gọn
 1606|Mở rộng
+1607|Các hình trên lớp này

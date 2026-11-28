@@ -17,6 +17,8 @@ pub struct Seg {
 #[derive(Clone, Debug, Default)]
 pub struct Toolpath {
     pub segs: Vec<Seg>,
+    /// The line of the file (from 0) of every move of `segs`.
+    pub seg_lines: Vec<u32>,
     pub min: [f32; 3],
     pub max: [f32; 3],
     /// Lines of the file that were read.
@@ -283,6 +285,7 @@ pub fn parse_part(text: &str, motion: &crate::motion::Motion, rapid: f64, part: 
         let feed = if r.motion == 0 { rapid } else { r.feed.max(1.0) };
         blocks.push(crate::motion::Block { to: [seg.b[0] as f64, seg.b[1] as f64, seg.b[2] as f64], feed, stop });
         tp.segs.push(seg);
+        tp.seg_lines.push(r.line as u32);
     }
     if let Some(first) = raw.iter().find(|r| kept(r)) {
         let a = first.seg.a;
@@ -310,6 +313,8 @@ mod tests {
         let whole = parse(text);
         let part = parse_part(text, &crate::motion::Motion::default(), 3000.0, Some(4..8));
         assert_eq!(part.segs.len(), 2, "only the moves of lines 5 to 8");
+        assert_eq!(part.seg_lines, vec![5, 6]);
+        assert_eq!(whole.seg_lines, vec![2, 3, 5, 6, 8], "the line of every move");
         // It starts where the machine is after the lines before it (not at the origin), with the spindle on, so it cuts.
         assert_eq!(part.segs[0].a, [100.0, 0.0, 0.0]);
         assert!(part.segs.iter().all(|s| s.cut));

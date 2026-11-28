@@ -1605,3 +1605,4 @@
 1604|G-code düzenleyici
 1605|Daralt
 1606|Genişlet
+1607|Bu katmandaki şekiller

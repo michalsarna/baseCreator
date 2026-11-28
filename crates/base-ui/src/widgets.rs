@@ -262,6 +262,35 @@ pub fn list_with_splitter<R>(ui: &mut egui::Ui, id_salt: &str, default_height: f
     out
 }
 
+/// A row of a list of layers: the name on the left (cut short with … when it is too long, whole under the pointer) and the
+/// number of shapes on the right, at the same place in every row, over the rest of the width of the line.
+pub fn layer_button(ui: &mut egui::Ui, selected: bool, name: &str, count: usize) -> egui::Response {
+    let size = egui::vec2(ui.available_width().max(60.0), 22.0);
+    let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
+    let mut cut = false;
+    if ui.is_rect_visible(rect) {
+        let v = ui.style().interact_selectable(&resp, selected);
+        if selected || resp.hovered() || resp.has_focus() {
+            ui.painter().rect(rect, v.corner_radius, v.weak_bg_fill, v.bg_stroke, egui::StrokeKind::Inside);
+        }
+        let font = egui::TextStyle::Button.resolve(ui.style());
+        let pad = 6.0;
+        let number = ui.painter().layout_no_wrap(count.to_string(), font.clone(), if selected { v.text_color() } else { theme::text_dim() });
+        // The numbers take the width of three digits: the names end at the same place in every row.
+        let column = number.size().x.max(ui.fonts_mut(|f| f.glyph_width(&font, '0')) * 3.0);
+        let at = egui::pos2(rect.right() - pad - number.size().x, rect.center().y - number.size().y / 2.0);
+        ui.painter().galley(at, number, v.text_color());
+        let room = (rect.width() - 3.0 * pad - column).max(10.0);
+        let mut job = egui::text::LayoutJob::single_section(name.to_string(), egui::TextFormat::simple(font, v.text_color()));
+        job.wrap = egui::text::TextWrapping::truncate_at_width(room);
+        let galley = ui.painter().layout_job(job);
+        cut = galley.elided;
+        ui.painter().galley(egui::pos2(rect.left() + pad, rect.center().y - galley.size().y / 2.0), galley, v.text_color());
+    }
+    let tip = crate::i18n::tr("Shapes on this layer");
+    if cut { resp.on_hover_text(format!("{name}\n{tip}: {count}")) } else { resp.on_hover_text(format!("{tip}: {count}")) }
+}
+
 /// `h:mm:ss` for a time in seconds.
 pub fn fmt_time(s: f64) -> String {
     let s = if s.is_finite() && s > 0.0 { s as u64 } else { 0 };
