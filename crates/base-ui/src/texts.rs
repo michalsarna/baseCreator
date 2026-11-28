@@ -1613,6 +1613,8 @@ pub const TABLE: &[[&str; TABLE_LANGS]] = &[
     ["Fold", "Zwiń", "Einklappen", "Comprimi", "Kutista", "折叠", "समेटें"],
     ["Unfold", "Rozwiń", "Ausklappen", "Espandi", "Laajenna", "展开", "फैलाएँ"],
     ["Shapes on this layer", "Kształty na tej warstwie", "Formen auf dieser Ebene", "Forme su questo livello", "Muodot tällä tasolla", "此图层上的图形", "इस लेयर पर आकार"],
+    ["{} object(s) lie outside the work area and are not in the job.", "Obiekty poza obszarem roboczym: {}. Nie wchodzą do pracy.", "Objekte außerhalb des Arbeitsbereichs: {}. Sie sind nicht im Auftrag.", "Oggetti fuori dall'area di lavoro: {}. Non fanno parte del lavoro.", "Työalueen ulkopuolella olevia kohteita: {}. Ne eivät ole mukana työssä.", "工作区之外的对象：{} 个。它们不在作业中。", "कार्य क्षेत्र से बाहर के ऑब्जेक्ट: {}। वे जॉब में शामिल नहीं हैं।"],
+    ["{} object(s) lie outside the work areas of their sides and are not in the job.", "Obiekty poza obszarami roboczymi swoich stron: {}. Nie wchodzą do pracy.", "Objekte außerhalb der Arbeitsbereiche ihrer Seiten: {}. Sie sind nicht im Auftrag.", "Oggetti fuori dalle aree di lavoro dei loro lati: {}. Non fanno parte del lavoro.", "Puoliensa työalueiden ulkopuolella olevia kohteita: {}. Ne eivät ole mukana työssä.", "位于各自面工作区之外的对象：{} 个。它们不在作业中。", "अपनी साइडों के कार्य क्षेत्रों से बाहर के ऑब्जेक्ट: {}। वे जॉब में शामिल नहीं हैं।"],
 ];
 
 pub const KEYS: &str = include_str!("texts/keys.txt");

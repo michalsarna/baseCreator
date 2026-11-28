@@ -1606,3 +1606,5 @@
 1605|Restrânge
 1606|Extinde
 1607|Forme pe acest strat
+1608|Obiecte în afara zonei de lucru: {}. Nu fac parte din lucrare.
+1609|Obiecte în afara zonelor de lucru ale fețelor lor: {}. Nu fac parte din lucrare.

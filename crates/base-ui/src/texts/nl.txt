@@ -1606,3 +1606,5 @@
 1605|Samenvouwen
 1606|Uitvouwen
 1607|Vormen op deze laag
+1608|Objecten buiten het werkgebied: {}. Ze horen niet bij de taak.
+1609|Objecten buiten de werkgebieden van hun zijden: {}. Ze horen niet bij de taak.

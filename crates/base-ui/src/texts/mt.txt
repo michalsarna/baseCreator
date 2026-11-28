@@ -1606,3 +1606,5 @@
 1605|Itwi
 1606|Iftaħ
 1607|Forom fuq dan is-saff
+1608|Oġġetti barra ż-żona tax-xogħol: {}. Mhumiex fix-xogħol.
+1609|Oġġetti barra ż-żoni tax-xogħol tal-ġnub tagħhom: {}. Mhumiex fix-xogħol.

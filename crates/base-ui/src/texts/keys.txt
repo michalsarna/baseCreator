@@ -1606,3 +1606,5 @@
 1605	Fold
 1606	Unfold
 1607	Shapes on this layer
+1608	{} object(s) lie outside the work area and are not in the job.
+1609	{} object(s) lie outside the work areas of their sides and are not in the job.

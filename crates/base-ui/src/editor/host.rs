@@ -248,27 +248,6 @@ pub trait EditorHost: Sized {
         let d: Vec2 = s - o - v.pan;
         Pt::new((d.x / v.zoom) as f64, (d.y / v.zoom) as f64)
     }
-    /// Select object `id` (with its group, as a click does) and bring it to the middle of the canvas, at the zoom it has: a shape
-    /// of the G-code found on the drawing. Nothing in the drawing changes (no step to undo).
-    fn show_object(&mut self, id: u64) {
-        let sel = self.scene().group_of(id);
-        let bounds = self.scene().shapes.iter().filter(|s| sel.contains(&s.id)).filter_map(|s| s.bounds()).reduce(base_core::geom::Rect::union);
-        let ed = self.ed_mut();
-        ed.sel = sel;
-        ed.node_sel.clear();
-        ed.ghost_sel.clear();
-        let Some(b) = bounds else { return };
-        let (w, h) = ed.canvas_avail;
-        if w <= 0.0 || h <= 0.0 {
-            return;
-        }
-        let v = &mut ed.view;
-        let centre = egui::vec2(((b.min.x + b.max.x) / 2.0) as f32, ((b.min.y + b.max.y) / 2.0) as f32);
-        v.pan = egui::vec2(w / 2.0, h / 2.0) - centre * v.zoom;
-        v.auto_fit = false;
-        v.need_fit = false;
-    }
-
     /// Zoom by `f` around the middle of the canvas.
     fn zoom_about_centre(&mut self, f: f32) {
         let (w, h) = self.ed().canvas_avail;

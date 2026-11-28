@@ -1606,3 +1606,5 @@
 1605|Összecsukás
 1606|Kibontás
 1607|Alakzatok ezen a rétegen
+1608|A munkaterületen kívüli objektumok: {}. Nem részei a munkának.
+1609|Az oldaluk munkaterületén kívüli objektumok: {}. Nem részei a munkának.

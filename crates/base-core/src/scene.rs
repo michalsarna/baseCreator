@@ -145,8 +145,18 @@ impl Scene {
     /// job is made of. What lies wholly beside the work area (a drawing kept there for later) is never in a preview, and a big one
     /// there no longer makes the preview slow.
     pub fn on_area(&self, w: f64, h: f64) -> Scene {
-        let on = |s: &&Shape| s.bounds().is_some_and(|b| b.max.x >= 0.0 && b.max.y >= 0.0 && b.min.x <= w && b.min.y <= h);
-        Scene { shapes: self.shapes.iter().filter(on).cloned().collect(), next_id: self.next_id, next_group: self.next_group }
+        Scene { shapes: self.shapes.iter().filter(|s| Self::lies_on(s, w, h)).cloned().collect(), next_id: self.next_id, next_group: self.next_group }
+    }
+
+    /// Does shape `s` lie at least partly on a work area of `w` x `h`?
+    fn lies_on(s: &Shape, w: f64, h: f64) -> bool {
+        s.bounds().is_some_and(|b| b.max.x >= 0.0 && b.max.y >= 0.0 && b.min.x <= w && b.min.y <= h)
+    }
+
+    /// How many shapes on the layers that are made (`made`) lie wholly beside a work area of `w` x `h`: what [`Scene::on_area`]
+    /// leaves out of a job.
+    pub fn off_area(&self, w: f64, h: f64, made: impl Fn(usize) -> bool) -> usize {
+        self.shapes.iter().filter(|s| made(s.layer) && s.bounds().is_some() && !Self::lies_on(s, w, h)).count()
     }
     pub fn add(&mut self, layer: usize, kind: Kind, xf: Xf) -> u64 {
         let id = self.next_id;

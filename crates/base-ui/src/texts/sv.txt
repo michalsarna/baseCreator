@@ -1606,3 +1606,5 @@
 1605|Fäll ihop
 1606|Fäll ut
 1607|Former på det här lagret
+1608|Objekt utanför arbetsområdet: {}. De ingår inte i jobbet.
+1609|Objekt utanför sina sidors arbetsområden: {}. De ingår inte i jobbet.

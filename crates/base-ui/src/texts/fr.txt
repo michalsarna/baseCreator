@@ -1606,3 +1606,5 @@
 1605|Replier
 1606|Déplier
 1607|Formes sur ce calque
+1608|Objets hors de la zone de travail : {}. Ils ne font pas partie du travail.
+1609|Objets hors des zones de travail de leurs faces : {}. Ils ne font pas partie du travail.

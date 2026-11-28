@@ -1606,3 +1606,5 @@
 1605|Recolher
 1606|Expandir
 1607|Formas nesta camada
+1608|Objetos fora da área de trabalho: {}. Não fazem parte do trabalho.
+1609|Objetos fora das áreas de trabalho dos seus lados: {}. Não fazem parte do trabalho.

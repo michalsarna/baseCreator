@@ -1606,3 +1606,5 @@
 1605|Sklopi
 1606|Rasklopi
 1607|Oblici na ovom sloju
+1608|Objekti izvan radnog područja: {}. Nisu u poslu.
+1609|Objekti izvan radnih područja svojih strana: {}. Nisu u poslu.

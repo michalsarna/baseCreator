@@ -1606,3 +1606,5 @@
 1605|Laghdaigh
 1606|Leathnaigh
 1607|Cruthanna ar an gciseal seo
+1608|Réada lasmuigh den limistéar oibre: {}. Níl siad sa jab.
+1609|Réada lasmuigh de limistéir oibre a dtaobhanna: {}. Níl siad sa jab.
