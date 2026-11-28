@@ -52,6 +52,29 @@ pub struct GcodeText {
     folded: BTreeSet<usize>,
     /// A shape (or a layer, a side) shown alone, in its own window: its title and the viewer.
     preview: Option<(String, crate::gcode_view_ui::GcodeViewer)>,
+    /// The boxes of the shapes of the text (found when a shape is first looked for on the drawing) and the length of the text.
+    shapes: Option<(usize, Vec<ShapeBox>)>,
+    /// A shape that was clicked in the list: the program is asked to find it on the drawing.
+    locate: Option<usize>,
+}
+
+/// A shape of the text: its first line, the side or face it is on (0 for side A or face A, 1 for B...) and the box of its cuts.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct ShapeBox {
+    line: usize,
+    face: usize,
+    bounds: Option<base_core::locate::Box2>,
+}
+
+/// A shape of the text to find on the drawing (see [`base_core::locate::find`]).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Locate {
+    /// The side or face of the job the shape is on, as the text says (`Side B`, `Face C of 6`); 0 when it says none.
+    pub face: usize,
+    /// The box of the cuts of the shape, in the coordinates of the program.
+    pub shape: base_core::locate::Box2,
+    /// The boxes of all the shapes of the same side or face, the shape among them.
+    pub side: Vec<base_core::locate::Box2>,
 }
 
 /// A block of lines that folds to its first line: a side, an element, a layer, a pass of a layer, a shape, a pass of a shape.
@@ -271,7 +294,7 @@ fn scan(text: &str) -> (Vec<Stage>, Vec<Fold>) {
 }
 
 /// What the person asked for.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq)]
 pub enum TextAction {
     None,
     /// Make the G-code of the project again (the edits are lost).
@@ -280,11 +303,15 @@ pub enum TextAction {
     Analyse,
     /// Save the G-code of a two-sided job: the program asks how (`two_sided::save_window`).
     SaveSides,
+    /// The shape that starts at this line was clicked in the list of the stages: the program selects the object it was made
+    /// from (in a split view, where the drawing is in sight; [`GcodeText::locate`] gives its place), shows its side and brings
+    /// it to the middle of the work area.
+    Locate(usize),
 }
 
 impl GcodeText {
     pub fn new(slot: usize, name: &str, text: String) -> GcodeText {
-        GcodeText { slot, name: name.to_string(), original: text.clone(), text, confirm_again: false, saved_as: None, stamp: 0, waiting: None, sides: None, stages: vec![], stages_of: None, goto: Some(0), marked: None, top_line: 0, bottom_line: 0, drawn: None, drawn_at: (egui::Pos2::ZERO, 0.0), folds: vec![], folded: BTreeSet::new(), preview: None }
+        GcodeText { slot, name: name.to_string(), original: text.clone(), text, confirm_again: false, saved_as: None, stamp: 0, waiting: None, sides: None, stages: vec![], stages_of: None, goto: Some(0), marked: None, top_line: 0, bottom_line: 0, drawn: None, drawn_at: (egui::Pos2::ZERO, 0.0), folds: vec![], folded: BTreeSet::new(), preview: None, shapes: None, locate: None }
     }
 
     /// Does Save G-code ask how to save (a text of a two-sided job without edits by hand), instead of writing the text as it is?
@@ -322,6 +349,7 @@ impl GcodeText {
         self.text = text;
         self.confirm_again = false;
         self.stages_of = None;
+        self.shapes = None;
         self.folded.clear();
     }
 
@@ -374,6 +402,78 @@ impl GcodeText {
         }
         let next = self.stages.iter().map(|s| s.line).find(|&l| l > line).unwrap_or_else(|| self.text.lines().count());
         line..next
+    }
+
+    /// The boxes of the shapes of the text, with their sides: the text is read once (again only when it changed).
+    fn shape_boxes(&mut self) -> &[ShapeBox] {
+        if self.shapes.as_ref().is_none_or(|(len, _)| *len != self.text.len()) {
+            self.stages();
+            // The side or face of every line, from the comments that start them.
+            let mut face_of = Vec::with_capacity(self.text.len() / 20);
+            let mut face = 0;
+            for raw in self.text.lines() {
+                if let (_, Some(c)) = comment_of(raw) {
+                    let lower = c.to_ascii_lowercase();
+                    if lower == "side a" || lower.starts_with("side a:") {
+                        face = 0;
+                    } else if lower == "side b" || lower.starts_with("side b:") {
+                        face = 1;
+                    } else if let Some(rest) = lower.strip_prefix("face ") {
+                        // `Face C of 6, top of the block: ...`
+                        let b = rest.as_bytes();
+                        if b.first().is_some_and(|l| l.is_ascii_lowercase()) && rest[1..].starts_with(" of ") {
+                            face = (b[0] - b'a') as usize;
+                        }
+                    }
+                }
+                face_of.push(face);
+            }
+            let mut boxes: Vec<ShapeBox> = self
+                .stages
+                .iter()
+                .filter(|s| matches!(s.kind, StageKind::Shape(_)))
+                .map(|s| ShapeBox { line: s.line, face: face_of.get(s.line).copied().unwrap_or(0), bounds: None })
+                .collect();
+            let tp = base_core::gcode_view::parse(&self.text);
+            // Every cut belongs to the shape whose lines hold it: from the line of the shape to the next stage.
+            let next: Vec<usize> = boxes.iter().map(|b| self.stages.iter().map(|s| s.line).find(|&l| l > b.line).unwrap_or(usize::MAX)).collect();
+            let mut k = 0;
+            for (seg, &line) in tp.segs.iter().zip(&tp.seg_lines) {
+                let line = line as usize;
+                // Only cuts along the material: a move only up or down (the bit or the pen lifted at the end of the shape before,
+                // a plunge) is where the tool is, not part of the shape.
+                if !seg.cut || (seg.a[0] == seg.b[0] && seg.a[1] == seg.b[1]) {
+                    continue;
+                }
+                while k < boxes.len() && line >= next[k] {
+                    k += 1;
+                }
+                if k == boxes.len() {
+                    break;
+                }
+                if line < boxes[k].line {
+                    continue;
+                }
+                let b = boxes[k].bounds.get_or_insert([f64::MAX, f64::MAX, f64::MIN, f64::MIN]);
+                for p in [seg.a, seg.b] {
+                    b[0] = b[0].min(p[0] as f64);
+                    b[1] = b[1].min(p[1] as f64);
+                    b[2] = b[2].max(p[0] as f64);
+                    b[3] = b[3].max(p[1] as f64);
+                }
+            }
+            self.shapes = Some((self.text.len(), boxes));
+        }
+        self.shapes.as_ref().map_or(&[], |(_, b)| b.as_slice())
+    }
+
+    /// The shape of the stage at `line`, to find on the drawing: `None` for another stage or a shape that cuts nothing.
+    pub fn locate(&mut self, line: usize) -> Option<Locate> {
+        let boxes = self.shape_boxes();
+        let me = boxes.iter().find(|b| b.line == line)?;
+        let shape = me.bounds?;
+        let side = boxes.iter().filter(|b| b.face == me.face).filter_map(|b| b.bounds).collect();
+        Some(Locate { face: me.face, shape, side })
     }
 
     /// Show the stage that starts at `line` alone in a window, as if only it were made on the material.
@@ -671,10 +771,31 @@ pub fn editor_font(ui: &egui::Ui) -> FontId {
     editor_font_of(ui, &editor_prefs())
 }
 
+/// The typeface and size chosen in an open Program options window: the editor takes them when the window is saved or closed
+/// ([`keep_options_draft`]), not while they are being chosen; Cancel forgets them ([`forget_options_draft`]).
+pub(crate) fn draft_id() -> egui::Id {
+    egui::Id::unique("gcode_editor_options_draft")
+}
+
+/// The editor takes the typeface and size chosen in Program options (the window was saved or closed).
+pub fn keep_options_draft(ctx: &egui::Context) {
+    if let Some(p) = ctx.data_mut(|d| d.remove_temp::<EditorPrefs>(draft_id())) {
+        if p != editor_prefs() {
+            let _ = set_editor_prefs(&p);
+        }
+    }
+}
+
+/// The typeface and size chosen in Program options are forgotten (Cancel): the editor keeps the ones it has.
+pub fn forget_options_draft(ctx: &egui::Context) {
+    ctx.data_mut(|d| d.remove_temp::<EditorPrefs>(draft_id()));
+}
+
 /// The *G-code editor* part of Program options: a line, a title, the typeface and the size, and a sample in them. True when something
-/// was changed.
+/// was changed. The choice
+/// is kept in the window until it is saved (see [`crate::options_ui::window`]).
 pub fn options_section(ui: &mut egui::Ui) -> bool {
-    let mut p = editor_prefs();
+    let mut p = ui.data(|d| d.get_temp::<EditorPrefs>(draft_id())).unwrap_or_else(editor_prefs);
     let interface = egui::TextStyle::Monospace.resolve(ui.style()).size;
     crate::widgets::options_line(ui);
     ui.label(RichText::new(tr("G-code editor")).strong());
@@ -709,9 +830,7 @@ pub fn options_section(ui: &mut egui::Ui) -> bool {
     egui::Frame::new().fill(c.background).corner_radius(4.0).inner_margin(egui::Margin::symmetric(8, 4)).show(ui, |ui| {
         ui.label(job);
     });
-    if changed {
-        let _ = set_editor_prefs(&p);
-    }
+    ui.data_mut(|d| d.insert_temp(draft_id(), p));
     changed
 }
 
@@ -773,6 +892,9 @@ pub fn show(ui: &mut egui::Ui, g: &mut GcodeText) -> TextAction {
         }
     });
     preview_window(ui.ctx(), g);
+    if let Some(line) = g.locate.take() {
+        action = TextAction::Locate(line);
+    }
     action
 }
 
@@ -993,6 +1115,10 @@ fn stages_list(ui: &mut egui::Ui, g: &mut GcodeText) {
     });
     if let Some(line) = clicked {
         g.go_to(line);
+        // A shape: the program shows the object it was made from.
+        if g.stages.iter().any(|s| s.line == line && matches!(s.kind, StageKind::Shape(_))) {
+            g.locate = Some(line);
+        }
         ui.ctx().request_repaint();
     }
     if let Some(line) = fold {
@@ -1351,6 +1477,37 @@ mod tests {
         }
         assert!((height() - first).abs() < 1.0 && first < 560.0, "the window does not grow: {first} → {}", height());
         assert!(g.preview_stage(0).is_err() || g.previewing().is_some());
+    }
+
+    #[test]
+    fn a_shape_clicked_in_the_list_is_given_to_the_program_with_its_box_and_its_side() {
+        let text = "; PenCreator: t\nG21 G90\n; Side A\n; Line 1 of 2 start: open, 5 mm\nG0 X10 Y10\nM3 S1000\nG1 Z-1\nG1 X40 Y10\nG1 X40 Y30\n; Line 1 end\n; Line 2 of 2 start: open, 5 mm\nG1 Z5\nM5\nG0 X100 Y100\nM3 S1000\nG1 X120 Y110\nM5\n; Line 2 end\n; Face ściana, a comment by hand\nM0 ; Turn the material over\n; Side B: the material is turned over side to side\n; Line 1 of 1 start: closed\nG0 X5 Y5\nM3 S1000\nG1 X9 Y5\nG1 X9 Y8\nM5\n; Line 1 end\n";
+        let mut g = GcodeText::new(3, "pen.nc", text.to_string());
+        let shapes: Vec<usize> = g.stages().iter().filter(|s| matches!(s.kind, StageKind::Shape(_))).map(|s| s.line).collect();
+        assert_eq!(shapes, vec![3, 10, 21]);
+        let first = g.locate(3).expect("a shape");
+        assert_eq!((first.face, first.shape), (0, [10.0, 10.0, 40.0, 30.0]), "only its cuts, not the move to it");
+        assert_eq!(first.side, vec![[10.0, 10.0, 40.0, 30.0], [100.0, 100.0, 120.0, 110.0]], "the shapes of side A");
+        let b = g.locate(21).expect("a shape of side B");
+        assert_eq!((b.face, b.shape, b.side.len()), (1, [5.0, 5.0, 9.0, 8.0], 1));
+        assert_eq!(g.locate(2), None, "a side is not a shape");
+        // A click on a shape in the list: the tab goes to its line and asks the program to show it.
+        let ctx = egui::Context::default();
+        crate::fonts::install(&ctx);
+        let input = || egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 600.0))), ..Default::default() };
+        let mut out = ctx.run_ui(input(), |ui| {
+            show(ui, &mut g);
+        });
+        out.textures_delta.clear();
+        g.locate = Some(10);
+        let mut action = TextAction::None;
+        let mut out = ctx.run_ui(input(), |ui| action = show(ui, &mut g));
+        out.textures_delta.clear();
+        assert_eq!(action, TextAction::Locate(10));
+        assert_eq!(g.locate(10).map(|l| (l.face, l.shape)), Some((0, [100.0, 100.0, 120.0, 110.0])));
+        // The text changed: the boxes are found again.
+        g.replace(text.replace("G1 X120 Y110", "G1 X130 Y110"));
+        assert_eq!(g.locate(10).map(|l| l.shape), Some([100.0, 100.0, 130.0, 110.0]));
     }
 
     #[test]

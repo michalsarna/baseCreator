@@ -1605,3 +1605,4 @@
 1604|Uređivač G-koda
 1605|Skupi
 1606|Proširi
+1607|Oblici na ovom sloju

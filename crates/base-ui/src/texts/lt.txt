@@ -1605,3 +1605,4 @@
 1604|G kodo redaktorius
 1605|Sutraukti
 1606|Išskleisti
+1607|Formos šiame sluoksnyje

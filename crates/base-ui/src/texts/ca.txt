@@ -1605,3 +1605,4 @@
 1604|Editor de G-code
 1605|Plega
 1606|Desplega
+1607|Formes d'aquesta capa
