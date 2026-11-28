@@ -1608,3 +1608,5 @@
 1607|Form á þessu lagi
 1608|Hlutir utan vinnusvæðisins: {}. Þeir eru ekki í verkinu.
 1609|Hlutir utan vinnusvæða sinna hliða: {}. Þeir eru ekki í verkinu.
+1610|Hlutir sem ná út fyrir brún vinnusvæðisins: {}.
+1611|Hlutir sem ná út fyrir brúnir vinnusvæða sinna hliða: {}.

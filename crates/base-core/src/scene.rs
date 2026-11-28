@@ -153,10 +153,20 @@ impl Scene {
         s.bounds().is_some_and(|b| b.max.x >= 0.0 && b.max.y >= 0.0 && b.min.x <= w && b.min.y <= h)
     }
 
-    /// How many shapes on the layers that are made (`made`) lie wholly beside a work area of `w` x `h`: what [`Scene::on_area`]
-    /// leaves out of a job.
-    pub fn off_area(&self, w: f64, h: f64, made: impl Fn(usize) -> bool) -> usize {
-        self.shapes.iter().filter(|s| made(s.layer) && s.bounds().is_some() && !Self::lies_on(s, w, h)).count()
+    /// How many shapes on the layers that are made (`made`) lie wholly beside a work area of `w` x `h` (what [`Scene::on_area`]
+    /// leaves out of a job), and how many lie on it but reach beyond its edge (they are in the job).
+    pub fn outside_area(&self, w: f64, h: f64, made: impl Fn(usize) -> bool) -> (usize, usize) {
+        const HAIR: f64 = 1e-6;
+        let (mut off, mut partly) = (0, 0);
+        for s in self.shapes.iter().filter(|s| made(s.layer)) {
+            let Some(b) = s.bounds() else { continue };
+            if !Self::lies_on(s, w, h) {
+                off += 1;
+            } else if b.min.x < -HAIR || b.min.y < -HAIR || b.max.x > w + HAIR || b.max.y > h + HAIR {
+                partly += 1;
+            }
+        }
+        (off, partly)
     }
     pub fn add(&mut self, layer: usize, kind: Kind, xf: Xf) -> u64 {
         let id = self.next_id;

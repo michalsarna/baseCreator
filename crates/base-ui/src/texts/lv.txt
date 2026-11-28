@@ -1608,3 +1608,5 @@
 1607|Formas uz šī slāņa
 1608|Objekti ārpus darba laukuma: {}. Tie nav iekļauti darbā.
 1609|Objekti ārpus savu pušu darba laukumiem: {}. Tie nav iekļauti darbā.
+1610|Objekti, kas sniedzas pāri darba laukuma malai: {}.
+1611|Objekti, kas sniedzas pāri savu pušu darba laukumu malām: {}.

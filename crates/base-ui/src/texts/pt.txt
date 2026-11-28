@@ -1608,3 +1608,5 @@
 1607|Formas nesta camada
 1608|Objetos fora da área de trabalho: {}. Não fazem parte do trabalho.
 1609|Objetos fora das áreas de trabalho dos seus lados: {}. Não fazem parte do trabalho.
+1610|Objetos que ultrapassam a borda da área de trabalho: {}.
+1611|Objetos que ultrapassam as bordas das áreas de trabalho dos seus lados: {}.

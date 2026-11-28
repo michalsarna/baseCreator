@@ -1608,3 +1608,5 @@
 1607|Tvary na této vrstvě
 1608|Objekty mimo pracovní plochu: {}. Nejsou součástí úlohy.
 1609|Objekty mimo pracovní plochy svých stran: {}. Nejsou součástí úlohy.
+1610|Objekty přesahující okraj pracovní plochy: {}.
+1611|Objekty přesahující okraje pracovních ploch svých stran: {}.

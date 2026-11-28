@@ -1608,3 +1608,5 @@
 1607	Shapes on this layer
 1608	{} object(s) lie outside the work area and are not in the job.
 1609	{} object(s) lie outside the work areas of their sides and are not in the job.
+1610	{} object(s) reach beyond the edge of the work area.
+1611	{} object(s) reach beyond the edges of the work areas of their sides.

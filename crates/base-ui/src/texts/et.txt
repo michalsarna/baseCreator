@@ -1608,3 +1608,5 @@
 1607|Kujud sellel kihil
 1608|Tööalast väljas olevaid objekte: {}. Need ei ole töös.
 1609|Oma külgede tööaladest väljas olevaid objekte: {}. Need ei ole töös.
+1610|Tööala servast üle ulatuvaid objekte: {}.
+1611|Oma külgede tööalade servadest üle ulatuvaid objekte: {}.

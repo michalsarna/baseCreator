@@ -1608,3 +1608,5 @@
 1607|Oblike na tem sloju
 1608|Predmeti zunaj delovnega območja: {}. Niso del opravila.
 1609|Predmeti zunaj delovnih območij svojih strani: {}. Niso del opravila.
+1610|Predmeti, ki segajo čez rob delovnega območja: {}.
+1611|Predmeti, ki segajo čez robove delovnih območij svojih strani: {}.

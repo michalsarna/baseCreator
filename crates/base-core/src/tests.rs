@@ -793,12 +793,18 @@ fn a_preview_takes_only_what_lies_on_the_work_area() {
     let a = s.on_area(400.0, 400.0);
     assert_eq!(a.shapes.iter().map(|s| s.id).collect::<Vec<_>>(), vec![on, across]);
     assert_eq!(a.counters(), s.counters());
-    // What it leaves out is counted: the two beside the area, and of them only those on a layer that is made.
-    assert_eq!(s.off_area(400.0, 400.0, |_| true), 2);
+    // What it leaves out is counted (the two beside the area), and apart what reaches beyond the edge (the one across it); only
+    // on a layer that is made.
+    assert_eq!(s.outside_area(400.0, 400.0, |_| true), (2, 1));
     s.add(1, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(-80.0, 20.0));
-    assert_eq!(s.off_area(400.0, 400.0, |_| true), 3);
-    assert_eq!(s.off_area(400.0, 400.0, |l| l == 0), 2, "a layer that is not made does not count");
-    assert_eq!(s.off_area(400.0, 400.0, |_| true) + s.on_area(400.0, 400.0).shapes.len(), s.shapes.len());
+    s.add(1, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(-5.0, 20.0));
+    assert_eq!(s.outside_area(400.0, 400.0, |_| true), (3, 2));
+    assert_eq!(s.outside_area(400.0, 400.0, |l| l == 0), (2, 1), "a layer that is not made does not count");
+    assert_eq!(s.outside_area(400.0, 400.0, |_| true).0 + s.on_area(400.0, 400.0).shapes.len(), s.shapes.len());
+    // Touching the edge is on the work area.
+    let mut t = Scene::default();
+    t.add(0, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(390.0, 0.0));
+    assert_eq!(t.outside_area(400.0, 400.0, |_| true), (0, 0));
 }
 
 /// Islands are taken in each by itself: a small square beside a big one has its own few rings, and the big one all of its own.

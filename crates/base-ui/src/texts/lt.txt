@@ -1608,3 +1608,5 @@
 1607|Formos šiame sluoksnyje
 1608|Objektai už darbo srities ribų: {}. Jie neįtraukti į darbą.
 1609|Objektai už savo pusių darbo sričių ribų: {}. Jie neįtraukti į darbą.
+1610|Objektai, išeinantys už darbo srities krašto: {}.
+1611|Objektai, išeinantys už savo pusių darbo sričių kraštų: {}.
