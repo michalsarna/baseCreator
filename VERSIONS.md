@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.0.4
+
+- The note about the work area also counts the objects that lie on it but reach beyond its edge (they are in the job, but the machine may not reach all of them): "N object(s) reach beyond the edge of the work area", after the ones left out. `Scene::outside_area` gives both counts (it takes the place of `off_area`); `area_note::tell(count, partly, several)`.
+
 ## v3.0.3
 
 - **Objects beside the work area are told** (`area_note`, `Scene::off_area`): a job is made only of what lies at least partly on its work area, so what lies wholly beside it is left out of the preview, the G-code and the machine. When the person opens the preview, shows the G-code or starts the machine, a note at the bottom of the window says how many objects (on the layers that are made) are left out, beside the work area or beside the work areas of the sides or faces of the job. It stays until it is closed with ×.

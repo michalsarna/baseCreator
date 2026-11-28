@@ -1,14 +1,17 @@
 //! The note that objects lie beside the work area (or beside the work areas of the sides or faces of the job): a job is made only
-//! of what lies at least partly on its work area, so these are not in the preview, in the G-code or on the machine. Told when the
+//! of what lies at least partly on its work area, so these are not in the preview, in the G-code or on the machine; and that
+//! objects reach beyond its edge (they are in the job, but the machine may not reach all of them). Told when the
 //! person opens the preview, shows the G-code or starts the machine; it stays at the bottom of the window, over nothing that
 //! asks for an answer, until it is closed or the next one comes.
 use crate::i18n::trf;
 use egui::RichText;
 
-/// What the note says: how many objects, and whether the job has more than one work area (the sides or faces).
+/// What the note says: how many objects lie wholly beside the work area (`count`) and how many reach beyond its edge (`partly`),
+/// and whether the job has more than one work area (the sides or faces).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Outside {
     pub count: usize,
+    pub partly: usize,
     pub several: bool,
 }
 
@@ -22,10 +25,10 @@ fn id() -> egui::Id {
     egui::Id::unique("area_note_outside")
 }
 
-/// Tell the person that `count` objects lie beside the work area (`several`: the work areas of the sides or faces). Nothing is
-/// shown for none, and an older note goes.
-pub fn tell(count: usize, several: bool) {
-    NOTE.with(|n| n.set((count > 0).then_some(Outside { count, several })));
+/// Tell the person that `count` objects lie beside the work area and `partly` reach beyond its edge (`several`: the work areas of
+/// the sides or faces). Nothing is shown for none, and an older note goes.
+pub fn tell(count: usize, partly: usize, several: bool) {
+    NOTE.with(|n| n.set((count + partly > 0).then_some(Outside { count, partly, several })));
 }
 
 /// The note shown now, if one is.
@@ -35,11 +38,22 @@ pub fn shown() -> Option<Outside> {
 
 /// The words of the note.
 pub fn text(o: Outside) -> String {
-    if o.several {
-        trf("{} object(s) lie outside the work areas of their sides and are not in the job.", &[&o.count])
-    } else {
-        trf("{} object(s) lie outside the work area and are not in the job.", &[&o.count])
+    let mut out = vec![];
+    if o.count > 0 {
+        out.push(if o.several {
+            trf("{} object(s) lie outside the work areas of their sides and are not in the job.", &[&o.count])
+        } else {
+            trf("{} object(s) lie outside the work area and are not in the job.", &[&o.count])
+        });
     }
+    if o.partly > 0 {
+        out.push(if o.several {
+            trf("{} object(s) reach beyond the edges of the work areas of their sides.", &[&o.partly])
+        } else {
+            trf("{} object(s) reach beyond the edge of the work area.", &[&o.partly])
+        });
+    }
+    out.join(" ")
 }
 
 /// Draw the note, every frame (nothing while there is none).
@@ -64,7 +78,7 @@ pub fn show(ctx: &egui::Context) {
             });
         });
     if close {
-        tell(0, false);
+        tell(0, 0, false);
     }
 }
 
@@ -76,16 +90,21 @@ mod tests {
     fn the_note_is_told_shown_replaced_and_gone_with_none() {
         let ctx = egui::Context::default();
         crate::fonts::install(&ctx);
-        tell(0, false);
+        tell(0, 0, false);
         assert_eq!(shown(), None);
-        tell(3, false);
-        assert_eq!(shown(), Some(Outside { count: 3, several: false }));
-        assert!(text(Outside { count: 3, several: false }).contains('3'));
+        tell(3, 0, false);
+        assert_eq!(shown(), Some(Outside { count: 3, partly: 0, several: false }));
+        // (Words of any language: other tests may switch it.)
+        let (off, part) = (text(Outside { count: 3, partly: 0, several: false }), text(Outside { count: 0, partly: 4, several: false }));
+        assert!(off.contains('3') && part.contains('4') && off != part);
+        assert_eq!(text(Outside { count: 3, partly: 4, several: false }), format!("{off} {part}"), "both, the ones left out first");
         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| show(ui.ctx()));
         out.textures_delta.clear();
-        tell(5, true);
-        assert_eq!(shown(), Some(Outside { count: 5, several: true }), "the next one replaces it");
-        tell(0, false);
+        tell(5, 1, true);
+        assert_eq!(shown(), Some(Outside { count: 5, partly: 1, several: true }), "the next one replaces it");
+        tell(0, 2, false);
+        assert_eq!(shown().map(|o| o.partly), Some(2), "only reaching beyond the edge");
+        tell(0, 0, false);
         assert_eq!(shown(), None, "none: no note");
     }
 }

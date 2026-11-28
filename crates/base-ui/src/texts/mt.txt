@@ -1608,3 +1608,5 @@
 1607|Forom fuq dan is-saff
 1608|Oġġetti barra ż-żona tax-xogħol: {}. Mhumiex fix-xogħol.
 1609|Oġġetti barra ż-żoni tax-xogħol tal-ġnub tagħhom: {}. Mhumiex fix-xogħol.
+1610|Oġġetti li jaqbżu t-tarf taż-żona tax-xogħol: {}.
+1611|Oġġetti li jaqbżu t-truf taż-żoni tax-xogħol tal-ġnub tagħhom: {}.

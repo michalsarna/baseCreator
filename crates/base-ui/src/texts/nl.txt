@@ -1608,3 +1608,5 @@
 1607|Vormen op deze laag
 1608|Objecten buiten het werkgebied: {}. Ze horen niet bij de taak.
 1609|Objecten buiten de werkgebieden van hun zijden: {}. Ze horen niet bij de taak.
+1610|Objecten die over de rand van het werkgebied steken: {}.
+1611|Objecten die over de randen van de werkgebieden van hun zijden steken: {}.

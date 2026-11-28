@@ -1608,3 +1608,5 @@
 1607|Cruthanna ar an gciseal seo
 1608|Réada lasmuigh den limistéar oibre: {}. Níl siad sa jab.
 1609|Réada lasmuigh de limistéir oibre a dtaobhanna: {}. Níl siad sa jab.
+1610|Réada a théann thar imeall an limistéir oibre: {}.
+1611|Réada a théann thar imill limistéir oibre a dtaobhanna: {}.

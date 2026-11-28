@@ -1608,3 +1608,5 @@
 1607|Former på dette laget
 1608|Objekter utenfor arbeidsområdet: {}. De er ikke med i jobben.
 1609|Objekter utenfor arbeidsområdene til sidene sine: {}. De er ikke med i jobben.
+1610|Objekter som går ut over kanten av arbeidsområdet: {}.
+1611|Objekter som går ut over kantene av arbeidsområdene til sidene sine: {}.

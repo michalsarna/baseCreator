@@ -1608,3 +1608,5 @@
 1607|Oblici na ovom sloju
 1608|Objekti izvan radnog područja: {}. Nisu u poslu.
 1609|Objekti izvan radnih područja svojih strana: {}. Nisu u poslu.
+1610|Objekti koji prelaze rub radnog područja: {}.
+1611|Objekti koji prelaze rubove radnih područja svojih strana: {}.

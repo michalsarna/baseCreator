@@ -1608,3 +1608,5 @@
 1607|Formas en esta capa
 1608|Objetos fuera del área de trabajo: {}. No forman parte del trabajo.
 1609|Objetos fuera de las áreas de trabajo de sus caras: {}. No forman parte del trabajo.
+1610|Objetos que sobresalen del borde del área de trabajo: {}.
+1611|Objetos que sobresalen de los bordes de las áreas de trabajo de sus caras: {}.

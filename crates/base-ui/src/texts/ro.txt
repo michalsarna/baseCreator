@@ -1608,3 +1608,5 @@
 1607|Forme pe acest strat
 1608|Obiecte în afara zonei de lucru: {}. Nu fac parte din lucrare.
 1609|Obiecte în afara zonelor de lucru ale fețelor lor: {}. Nu fac parte din lucrare.
+1610|Obiecte care depășesc marginea zonei de lucru: {}.
+1611|Obiecte care depășesc marginile zonelor de lucru ale fețelor lor: {}.

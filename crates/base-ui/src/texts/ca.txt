@@ -1608,3 +1608,5 @@
 1607|Formes d'aquesta capa
 1608|Objectes fora de l'àrea de treball: {}. No formen part de la feina.
 1609|Objectes fora de les àrees de treball dels seus costats: {}. No formen part de la feina.
+1610|Objectes que surten de la vora de l'àrea de treball: {}.
+1611|Objectes que surten de les vores de les àrees de treball dels seus costats: {}.

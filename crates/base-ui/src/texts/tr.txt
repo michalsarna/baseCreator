@@ -1608,3 +1608,5 @@
 1607|Bu katmandaki şekiller
 1608|Çalışma alanı dışındaki nesneler: {}. İşe dahil değiller.
 1609|Kendi yüzlerinin çalışma alanları dışındaki nesneler: {}. İşe dahil değiller.
+1610|Çalışma alanının kenarını aşan nesneler: {}.
+1611|Kendi yüzlerinin çalışma alanlarının kenarlarını aşan nesneler: {}.
