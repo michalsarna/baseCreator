@@ -1606,3 +1606,5 @@
 1605|Fold sammen
 1606|Fold ud
 1607|Former på dette lag
+1608|Objekter uden for arbejdsområdet: {}. De er ikke med i jobbet.
+1609|Objekter uden for arbejdsområderne på deres sider: {}. De er ikke med i jobbet.

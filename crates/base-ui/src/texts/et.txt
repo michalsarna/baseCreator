@@ -1606,3 +1606,5 @@
 1605|Ahenda
 1606|Laienda
 1607|Kujud sellel kihil
+1608|Tööalast väljas olevaid objekte: {}. Need ei ole töös.
+1609|Oma külgede tööaladest väljas olevaid objekte: {}. Need ei ole töös.

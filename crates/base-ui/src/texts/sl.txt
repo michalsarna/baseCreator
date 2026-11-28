@@ -1606,3 +1606,5 @@
 1605|Strni
 1606|Razpri
 1607|Oblike na tem sloju
+1608|Predmeti zunaj delovnega območja: {}. Niso del opravila.
+1609|Predmeti zunaj delovnih območij svojih strani: {}. Niso del opravila.

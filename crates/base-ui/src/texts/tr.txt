@@ -1606,3 +1606,5 @@
 1605|Daralt
 1606|Genişlet
 1607|Bu katmandaki şekiller
+1608|Çalışma alanı dışındaki nesneler: {}. İşe dahil değiller.
+1609|Kendi yüzlerinin çalışma alanları dışındaki nesneler: {}. İşe dahil değiller.

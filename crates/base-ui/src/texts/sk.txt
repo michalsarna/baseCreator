@@ -1606,3 +1606,5 @@
 1605|Zbaliť
 1606|Rozbaliť
 1607|Tvary na tejto vrstve
+1608|Objekty mimo pracovnej plochy: {}. Nie sú súčasťou úlohy.
+1609|Objekty mimo pracovných plôch svojich strán: {}. Nie sú súčasťou úlohy.

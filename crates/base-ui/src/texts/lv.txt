@@ -1606,3 +1606,5 @@
 1605|Sakļaut
 1606|Izvērst
 1607|Formas uz šī slāņa
+1608|Objekti ārpus darba laukuma: {}. Tie nav iekļauti darbā.
+1609|Objekti ārpus savu pušu darba laukumiem: {}. Tie nav iekļauti darbā.

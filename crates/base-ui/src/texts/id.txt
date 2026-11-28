@@ -1606,3 +1606,5 @@
 1605|Lipat
 1606|Buka lipatan
 1607|Bentuk pada lapisan ini
+1608|Objek di luar area kerja: {}. Objek ini tidak termasuk dalam pekerjaan.
+1609|Objek di luar area kerja sisinya: {}. Objek ini tidak termasuk dalam pekerjaan.

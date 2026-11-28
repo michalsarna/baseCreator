@@ -1606,3 +1606,5 @@
 1605|Fella saman
 1606|Fletta út
 1607|Form á þessu lagi
+1608|Hlutir utan vinnusvæðisins: {}. Þeir eru ekki í verkinu.
+1609|Hlutir utan vinnusvæða sinna hliða: {}. Þeir eru ekki í verkinu.

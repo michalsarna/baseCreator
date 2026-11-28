@@ -3,6 +3,11 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.0.3
+
+- **Objects beside the work area are told** (`area_note`, `Scene::off_area`): a job is made only of what lies at least partly on its work area, so what lies wholly beside it is left out of the preview, the G-code and the machine. When the person opens the preview, shows the G-code or starts the machine, a note at the bottom of the window says how many objects (on the layers that are made) are left out, beside the work area or beside the work areas of the sides or faces of the job. It stays until it is closed with ×.
+- The shape of the G-code found on the drawing (v3.0.2) is taken out again: it did not work in the programs (`locate`, `TextAction::Locate`, `EditorHost::show_object`, `Toolpath::seg_lines` are gone).
+
 ## v3.0.2
 
 - **A shape of the G-code found on the drawing**: a click on a shape in the stages of the G-code tab, in a split view, selects the object it was made from (with its group), brings it to the middle of the work area at the zoom it has, and shows its project and its side or face first when another one is shown. The G-code has no ids of objects, so the shape is found by its place: the boxes of the shapes of a side are laid over the boxes of the objects, turned and moved the way most of them agree (`locate::find`, `locate::objects`), so it works whatever the zero of the program, on a side turned over and on the faces of a block. A letter of a text selects the text; a contour joined from several objects selects one of them. `TextAction::Locate(line)`, `GcodeText::locate`, `EditorHost::show_object`; `gcode_view::Toolpath::seg_lines` (the line of every move).

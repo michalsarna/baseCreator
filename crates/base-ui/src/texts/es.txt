@@ -1606,3 +1606,5 @@
 1605|Contraer
 1606|Expandir
 1607|Formas en esta capa
+1608|Objetos fuera del área de trabajo: {}. No forman parte del trabajo.
+1609|Objetos fuera de las áreas de trabajo de sus caras: {}. No forman parte del trabajo.

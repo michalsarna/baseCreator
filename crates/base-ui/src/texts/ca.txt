@@ -1606,3 +1606,5 @@
 1605|Plega
 1606|Desplega
 1607|Formes d'aquesta capa
+1608|Objectes fora de l'àrea de treball: {}. No formen part de la feina.
+1609|Objectes fora de les àrees de treball dels seus costats: {}. No formen part de la feina.

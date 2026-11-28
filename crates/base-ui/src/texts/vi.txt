@@ -1606,3 +1606,5 @@
 1605|Thu gọn
 1606|Mở rộng
 1607|Các hình trên lớp này
+1608|Đối tượng nằm ngoài vùng làm việc: {}. Chúng không có trong công việc.
+1609|Đối tượng nằm ngoài vùng làm việc của mặt chứa chúng: {}. Chúng không có trong công việc.
