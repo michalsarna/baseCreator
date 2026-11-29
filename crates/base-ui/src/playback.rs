@@ -2,7 +2,7 @@
 //! pause, a slider for the progress, the speed and repeat. The same controls are used by every program.
 use crate::i18n::tr;
 use crate::widgets::{icon_button, toggle_icon};
-use egui::{Slider, Ui};
+use egui::{Order, Rect, Slider, Ui};
 
 /// The speeds of the animation, as multiples of the basic one.
 pub const SPEEDS: [f32; 7] = [0.25, 0.5, 1.0, 2.0, 5.0, 10.0, 25.0];
@@ -83,6 +83,29 @@ impl Playback {
     }
 }
 
+/// Should an animation drawn in `rect` of `ui` stop because the person went elsewhere: a press of the mouse outside it (a popup
+/// such as the list of speeds does not count, nor does `rect` under a window or popup over it), or its window lost the focus (a
+/// click in another window of the program, or in another program).
+pub fn clicked_away(ui: &Ui, rect: Rect) -> bool {
+    let here = ui.layer_id();
+    // The presses from the events: a click pressed and let go in the same frame leaves no origin of the press behind.
+    let (presses, lost) = ui.input(|i| {
+        let presses: Vec<egui::Pos2> = i.events.iter().filter_map(|e| match e {
+            egui::Event::PointerButton { pos, pressed: true, .. } => Some(*pos),
+            _ => None,
+        }).collect();
+        (presses, i.events.iter().any(|e| matches!(e, egui::Event::WindowFocused(false))))
+    });
+    lost || presses.into_iter().any(|pos| {
+        let layer = ui.ctx().layer_id_at(pos);
+        if layer.is_some_and(|l| matches!(l.order, Order::Foreground | Order::Tooltip | Order::Debug)) {
+            return false;
+        }
+        let covered = layer.is_some_and(|l| l != here && l.order > here.order);
+        !rect.contains(pos) || covered
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -128,6 +151,37 @@ mod tests {
             frame(&ctx, vec![], &mut pb, &mut progress, &mut start);
         }
         assert!(progress > after_click, "it moves: {progress} after {after_click}");
+    }
+
+    /// A press of the mouse beside the picture, or the window losing the focus, stops the animation; one on it does not.
+    #[test]
+    fn a_click_away_from_the_animation_stops_it() {
+        let ctx = egui::Context::default();
+        let mut t = 0.0;
+        let mut frame = |events: Vec<egui::Event>| {
+            t += 0.05;
+            let input = egui::RawInput { events, time: Some(t), screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0))), ..Default::default() };
+            let mut away = false;
+            let mut out = ctx.run_ui(input, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    away = clicked_away(ui, Rect::from_min_max(egui::pos2(400.0, 0.0), egui::pos2(800.0, 600.0)));
+                });
+            });
+            out.textures_delta.clear();
+            away
+        };
+        let press = |x: f32| {
+            let pos = egui::pos2(x, 300.0);
+            vec![egui::Event::PointerMoved(pos), egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() }]
+        };
+        let release = |x: f32| vec![egui::Event::PointerButton { pos: egui::pos2(x, 300.0), button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() }];
+        assert!(!frame(vec![]), "nothing happened");
+        assert!(!frame(press(600.0)), "a press on the animation");
+        assert!(!frame(release(600.0)));
+        assert!(frame(press(100.0)), "a press beside it");
+        assert!(!frame(release(100.0)), "only the press counts");
+        assert!(frame(vec![egui::Event::WindowFocused(false)]), "the window lost the focus");
+        assert!(!frame(vec![egui::Event::WindowFocused(true)]));
     }
 
     #[test]

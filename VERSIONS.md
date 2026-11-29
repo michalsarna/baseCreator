@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.0.6
+
+- An animation of the job stops when the person clicks away from it: `playback::clicked_away(ui, rect)` is true on a press of the mouse outside the picture (a popup such as the list of speeds does not count) or when its window loses the focus.
+
 ## v3.0.5
 
 - The note about the work area is in the middle of the window and half as big again (its text, its margins and its × button), so that it is seen.
