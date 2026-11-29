@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.0.5
+
+- The note about the work area is in the middle of the window and half as big again (its text, its margins and its × button), so that it is seen.
+
 ## v3.0.4
 
 - The note about the work area also counts the objects that lie on it but reach beyond its edge (they are in the job, but the machine may not reach all of them): "N object(s) reach beyond the edge of the work area", after the ones left out. `Scene::outside_area` gives both counts (it takes the place of `off_area`); `area_note::tell(count, partly, several)`.
