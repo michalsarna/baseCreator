@@ -1,8 +1,8 @@
 //! The note that objects lie beside the work area (or beside the work areas of the sides or faces of the job): a job is made only
 //! of what lies at least partly on its work area, so these are not in the preview, in the G-code or on the machine; and that
 //! objects reach beyond its edge (they are in the job, but the machine may not reach all of them). Told when the
-//! person opens the preview, shows the G-code or starts the machine; it stays at the bottom of the window, over nothing that
-//! asks for an answer, until it is closed or the next one comes.
+//! person opens the preview, shows the G-code or starts the machine; it stays in the middle of the window, half as big again as
+//! the text around it, until it is closed or the next one comes.
 use crate::i18n::trf;
 use egui::RichText;
 
@@ -60,18 +60,23 @@ pub fn text(o: Outside) -> String {
 pub fn show(ctx: &egui::Context) {
     let Some(o) = shown() else { return };
     let mut close = false;
+    // In the middle of the window and half as big again as the text around it, so that it is seen.
+    const BIG: f32 = 1.5;
     egui::Area::new(id().with("area"))
-        .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -36.0))
+        .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
         .order(egui::Order::Middle)
         .interactable(true)
         .show(ctx, |ui| {
             let orange = egui::Color32::from_rgb(0xe8, 0x7a, 0x14);
-            egui::Frame::window(ui.style()).stroke(egui::Stroke::new(1.5, orange)).inner_margin(egui::Margin::symmetric(12, 8)).show(ui, |ui| {
-                ui.set_max_width(520.0);
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new("⚠").color(orange).strong());
-                    ui.label(text(o));
-                    if ui.small_button("×").on_hover_text(crate::i18n::tr("Close")).clicked() {
+            let size = egui::TextStyle::Body.resolve(ui.style()).size * BIG;
+            let frame = egui::Frame::window(ui.style()).stroke(egui::Stroke::new(1.5 * BIG, orange)).inner_margin(egui::Margin::symmetric((12.0 * BIG) as i8, (8.0 * BIG) as i8));
+            frame.show(ui, |ui| {
+                ui.set_max_width(520.0 * BIG);
+                ui.spacing_mut().item_spacing.x *= BIG;
+                ui.horizontal_top(|ui| {
+                    ui.label(RichText::new("⚠").color(orange).strong().size(size));
+                    ui.add(egui::Label::new(RichText::new(text(o)).size(size)).wrap());
+                    if ui.add(egui::Button::new(RichText::new("×").size(size))).on_hover_text(crate::i18n::tr("Close")).clicked() {
                         close = true;
                     }
                 });
