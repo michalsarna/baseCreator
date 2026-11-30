@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.0.8
+
+- The G-code editor finds the lines sent in its text once for a job: a check run of a long program that reports many errors one after the other no longer goes through the whole text again at each of them.
+
 ## v3.0.7
 
 - **The lines the machine answered with an error are red in the G-code editor**, in a job and in a check run (`$C`): the code of the error and what it means are written beside the line, a line over the text says how many there are and which is the first, **Next error** brings them into view one after the other and **Clear the marks** takes them away until the next job. The lines sent are found in the text without its comments, also when long moves were split, the speed of the spindle was scaled or the job was started in the middle (`job_errors`, `Machine::job_errors`, `GcodeText::mark_errors`).

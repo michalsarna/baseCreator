@@ -56,6 +56,9 @@ pub struct GcodeText {
     /// of errors and the length of the text (`mark_errors`). Put away by hand until the next job.
     errors: Vec<(usize, u32)>,
     errors_of: Option<(u64, usize, usize)>,
+    /// The line of the text of every line sent, for the job and the length of the text it was found for: a new error of the same
+    /// job (a check run of a long program reports many) only looks its line up.
+    sent_lines: Option<(u64, usize, Vec<Option<usize>>)>,
     errors_check: bool,
     errors_hidden: Option<u64>,
 }
@@ -290,7 +293,7 @@ pub enum TextAction {
 
 impl GcodeText {
     pub fn new(slot: usize, name: &str, text: String) -> GcodeText {
-        GcodeText { slot, name: name.to_string(), original: text.clone(), text, confirm_again: false, saved_as: None, stamp: 0, waiting: None, sides: None, stages: vec![], stages_of: None, goto: Some(0), marked: None, top_line: 0, bottom_line: 0, drawn: None, drawn_at: (egui::Pos2::ZERO, 0.0), folds: vec![], folded: BTreeSet::new(), preview: None, errors: vec![], errors_of: None, errors_check: false, errors_hidden: None }
+        GcodeText { slot, name: name.to_string(), original: text.clone(), text, confirm_again: false, saved_as: None, stamp: 0, waiting: None, sides: None, stages: vec![], stages_of: None, goto: Some(0), marked: None, top_line: 0, bottom_line: 0, drawn: None, drawn_at: (egui::Pos2::ZERO, 0.0), folds: vec![], folded: BTreeSet::new(), preview: None, errors: vec![], errors_of: None, sent_lines: None, errors_check: false, errors_hidden: None }
     }
 
     /// Does Save G-code ask how to save (a text of a two-sided job without edits by hand), instead of writing the text as it is?
@@ -420,7 +423,15 @@ impl GcodeText {
         }
         let key = (job.id, job.errors.len(), self.text.len());
         if self.errors_of != Some(key) {
-            self.errors = base_core::job_errors::marked(&self.text, job);
+            if job.errors.is_empty() {
+                self.errors.clear();
+            } else {
+                if !self.sent_lines.as_ref().is_some_and(|(id, len, _)| *id == job.id && *len == self.text.len()) {
+                    self.sent_lines = Some((job.id, self.text.len(), base_core::job_errors::text_lines(&self.text, &job.lines)));
+                }
+                let map = self.sent_lines.as_ref().map(|(_, _, m)| m.as_slice()).unwrap_or_default();
+                self.errors = base_core::job_errors::marked_with(map, job);
+            }
             self.errors_of = Some(key);
             self.errors_check = job.check;
         }
@@ -1111,10 +1122,12 @@ mod tests {
         let mut g = GcodeText::new(0, "a.nc", "; LightCreator\nG21\nG99\nG1 X5\nG98\nM30\n".into());
         g.mark_errors(&job);
         assert_eq!(g.errors(), &[(2, 20)]);
-        // An error that comes later in the job is marked too.
+        // An error that comes later in the job is marked too, with the lines found for the first one.
+        let found = g.sent_lines.as_ref().map(|s| s.2.clone());
         job.error(3, 20);
         g.mark_errors(&job);
         assert_eq!(g.errors(), &[(2, 20), (4, 20)]);
+        assert_eq!(g.sent_lines.as_ref().map(|s| (s.0, s.2.clone())), found.map(|f| (job.id, f)));
         g.next_error();
         assert_eq!(g.marked, Some(2));
         g.next_error();
