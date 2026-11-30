@@ -59,3 +59,6 @@ same machine and of the same test project (its SHA-256).
 | 2026-11-29 | PenCreator v1.1.3 | open | 53 | 944 shapes on face A | Apple M4 Pro | ff181ee7443a |
 | 2026-11-29 | PenCreator v1.1.3 | gcode | 20 | 1 faces, 196 kB | Apple M4 Pro | ff181ee7443a |
 | 2026-11-29 | PenCreator v1.1.3 | preview | 7 | 1 faces | Apple M4 Pro | ff181ee7443a |
+| 2026-11-30 | MillCreator v1.1.4 | open | 80 | 944 shapes on face A | Apple M4 Pro | ff181ee7443a |
+| 2026-11-30 | MillCreator v1.1.4 | gcode | 633 | 6 faces, 7825 kB | Apple M4 Pro | ff181ee7443a |
+| 2026-11-30 | MillCreator v1.1.4 | preview | 3911 | 6 faces | Apple M4 Pro | ff181ee7443a |
