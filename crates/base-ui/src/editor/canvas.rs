@@ -173,14 +173,15 @@ pub trait EditorCanvas: EditorHost {
         for s in &self.scene().shapes {
             let Some(c) = self.shape_color(s.layer) else { continue };
             let st = Stroke::new(self.ed().grid_prefs.line_width, c);
+            let dashed = self.shape_dashed(s);
             for p in s.polys() {
                 let pts: Vec<Pos2> = p.pts.iter().map(|q| self.w2s(o, *q)).collect();
                 if pts.len() < 2 {
                     continue;
                 }
-                lines.add_path(&pts, st, false);
+                lines.add_path(&pts, st, dashed);
                 if p.closed {
-                    lines.add(pts[pts.len() - 1], pts[0], st, false);
+                    lines.add(pts[pts.len() - 1], pts[0], st, dashed);
                 }
             }
         }

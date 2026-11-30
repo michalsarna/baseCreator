@@ -1610,3 +1610,9 @@
 1609|Oġġetti barra ż-żoni tax-xogħol tal-ġnub tagħhom: {}. Mhumiex fix-xogħol.
 1610|Oġġetti li jaqbżu t-tarf taż-żona tax-xogħol: {}.
 1611|Oġġetti li jaqbżu t-truf taż-żoni tax-xogħol tal-ġnub tagħhom: {}.
+1612|Il-verifika ($C) sabet żball f’{} linji (l-ewwel: {}).
+1613|Il-magna wieġbet b’żball għal {} linji (l-ewwel: {}).
+1614|L-iżball li jmiss
+1615|Uri l-linja li jmiss b’żball
+1616|Neħħi l-marki
+1617|Neħħi l-marki ħomor sax-xogħol li jmiss

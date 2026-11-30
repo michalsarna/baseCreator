@@ -1610,3 +1610,9 @@
 1609|Objecten buiten de werkgebieden van hun zijden: {}. Ze horen niet bij de taak.
 1610|Objecten die over de rand van het werkgebied steken: {}.
 1611|Objecten die over de randen van de werkgebieden van hun zijden steken: {}.
+1612|De controle ($C) vond een fout in {} regels (de eerste: {}).
+1613|De machine antwoordde met een fout op {} regels (de eerste: {}).
+1614|Volgende fout
+1615|De volgende regel met een fout tonen
+1616|Markeringen wissen
+1617|De rode markeringen weghalen tot de volgende taak

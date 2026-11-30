@@ -1610,3 +1610,9 @@
 1609|Réada lasmuigh de limistéir oibre a dtaobhanna: {}. Níl siad sa jab.
 1610|Réada a théann thar imeall an limistéir oibre: {}.
 1611|Réada a théann thar imill limistéir oibre a dtaobhanna: {}.
+1612|D’aimsigh an seiceáil ($C) earráid i {} líne (an chéad cheann: {}).
+1613|D’fhreagair an meaisín le hearráid do {} líne (an chéad cheann: {}).
+1614|An chéad earráid eile
+1615|Taispeáin an chéad líne eile a bhfuil earráid inti
+1616|Glan na marcanna
+1617|Bain na marcanna dearga go dtí an chéad jab eile

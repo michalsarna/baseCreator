@@ -1610,3 +1610,9 @@
 1609|Objekter uden for arbejdsområderne på deres sider: {}. De er ikke med i jobbet.
 1610|Objekter, der rækker ud over kanten af arbejdsområdet: {}.
 1611|Objekter, der rækker ud over kanterne af arbejdsområderne på deres sider: {}.
+1612|Kontrollen ($C) fandt en fejl i {} linjer (den første: {}).
+1613|Maskinen svarede med en fejl på {} linjer (den første: {}).
+1614|Næste fejl
+1615|Vis den næste linje med en fejl
+1616|Fjern markeringerne
+1617|Fjern de røde markeringer indtil næste job

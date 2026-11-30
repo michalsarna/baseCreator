@@ -1610,3 +1610,9 @@
 1609|Objekti izvan radnih područja svojih strana: {}. Nisu u poslu.
 1610|Objekti koji prelaze rub radnog područja: {}.
 1611|Objekti koji prelaze rubove radnih područja svojih strana: {}.
+1612|Provjera ($C) je pronašla pogrešku u {} redaka (prvi: {}).
+1613|Stroj je odgovorio pogreškom na {} redaka (prvi: {}).
+1614|Sljedeća pogreška
+1615|Prikaži sljedeći redak s pogreškom
+1616|Ukloni oznake
+1617|Ukloni crvene oznake do sljedećeg posla

@@ -1610,3 +1610,9 @@
 1609|Objekter utenfor arbeidsområdene til sidene sine: {}. De er ikke med i jobben.
 1610|Objekter som går ut over kanten av arbeidsområdet: {}.
 1611|Objekter som går ut over kantene av arbeidsområdene til sidene sine: {}.
+1612|Kontrollen ($C) fant en feil i {} linjer (den første: {}).
+1613|Maskinen svarte med en feil på {} linjer (den første: {}).
+1614|Neste feil
+1615|Vis den neste linjen med en feil
+1616|Fjern merkene
+1617|Fjern de røde merkene til neste jobb

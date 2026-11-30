@@ -1610,3 +1610,9 @@
 1609|Objek di luar area kerja sisinya: {}. Objek ini tidak termasuk dalam pekerjaan.
 1610|Objek yang melewati tepi area kerja: {}.
 1611|Objek yang melewati tepi area kerja sisinya: {}.
+1612|Pemeriksaan ($C) menemukan kesalahan di {} baris (yang pertama: {}).
+1613|Mesin menjawab {} baris dengan kesalahan (yang pertama: {}).
+1614|Kesalahan berikutnya
+1615|Tampilkan baris berikutnya yang berisi kesalahan
+1616|Hapus tanda
+1617|Hapus tanda merah sampai pekerjaan berikutnya

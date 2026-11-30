@@ -84,6 +84,10 @@ pub trait EditorHost: Sized {
     fn view_options_extra(&mut self, _ui: &mut egui::Ui) {}
     /// The colour a layer's shapes are drawn in, or `None` when the layer is hidden. Dimmed layers return a dimmed colour.
     fn shape_color(&self, layer: usize) -> Option<egui::Color32>;
+    /// Is the shape drawn with a dashed line (a shape the program uses but does not make, such as the boundary of a carving)?
+    fn shape_dashed(&self, _s: &base_core::scene::Shape) -> bool {
+        false
+    }
     /// The plain colour of a layer (for the outline of a shape being drawn).
     fn layer_color(&self, layer: usize) -> egui::Color32;
     /// The radius the window of the dogbone corners starts with (the radius of the bit of the layer, in a milling program).

@@ -1610,3 +1610,9 @@
 1609|Predmeti zunaj delovnih območij svojih strani: {}. Niso del opravila.
 1610|Predmeti, ki segajo čez rob delovnega območja: {}.
 1611|Predmeti, ki segajo čez robove delovnih območij svojih strani: {}.
+1612|Preverjanje ($C) je našlo napako v {} vrsticah (prva: {}).
+1613|Stroj je z napako odgovoril na {} vrstic (prva: {}).
+1614|Naslednja napaka
+1615|Pokaži naslednjo vrstico z napako
+1616|Počisti oznake
+1617|Odstrani rdeče oznake do naslednjega posla

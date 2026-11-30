@@ -1610,3 +1610,9 @@
 1609|Objektai už savo pusių darbo sričių ribų: {}. Jie neįtraukti į darbą.
 1610|Objektai, išeinantys už darbo srities krašto: {}.
 1611|Objektai, išeinantys už savo pusių darbo sričių kraštų: {}.
+1612|Patikra ($C) rado klaidą {} eilutėse (pirmoji: {}).
+1613|Mašina atsakė klaida į {} eilutes (pirmoji: {}).
+1614|Kita klaida
+1615|Rodyti kitą eilutę su klaida
+1616|Išvalyti žymes
+1617|Pašalinti raudonas žymes iki kito darbo

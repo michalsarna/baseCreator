@@ -1610,3 +1610,9 @@
 1609|Objekt utanför sina sidors arbetsområden: {}. De ingår inte i jobbet.
 1610|Objekt som når utanför kanten av arbetsområdet: {}.
 1611|Objekt som når utanför kanterna av sina sidors arbetsområden: {}.
+1612|Kontrollen ($C) hittade ett fel på {} rader (den första: {}).
+1613|Maskinen svarade med ett fel på {} rader (den första: {}).
+1614|Nästa fel
+1615|Visa nästa rad med ett fel
+1616|Ta bort markeringarna
+1617|Ta bort de röda markeringarna till nästa jobb

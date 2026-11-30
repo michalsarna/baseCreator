@@ -1610,3 +1610,9 @@
 1609|Oma külgede tööaladest väljas olevaid objekte: {}. Need ei ole töös.
 1610|Tööala servast üle ulatuvaid objekte: {}.
 1611|Oma külgede tööalade servadest üle ulatuvaid objekte: {}.
+1612|Kontroll ($C) leidis vea {} real (esimene: {}).
+1613|Masin vastas veaga {} reale (esimene: {}).
+1614|Järgmine viga
+1615|Näita järgmist veaga rida
+1616|Eemalda märgid
+1617|Eemalda punased märgid järgmise tööni

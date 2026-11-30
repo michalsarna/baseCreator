@@ -1610,3 +1610,9 @@
 1609|Objetos fora das áreas de trabalho dos seus lados: {}. Não fazem parte do trabalho.
 1610|Objetos que ultrapassam a borda da área de trabalho: {}.
 1611|Objetos que ultrapassam as bordas das áreas de trabalho dos seus lados: {}.
+1612|A verificação ($C) encontrou um erro em {} linhas (a primeira: {}).
+1613|A máquina respondeu com um erro a {} linhas (a primeira: {}).
+1614|Erro seguinte
+1615|Mostrar a linha seguinte com um erro
+1616|Limpar as marcas
+1617|Retirar as marcas vermelhas até ao próximo trabalho

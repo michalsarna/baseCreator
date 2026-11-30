@@ -1610,3 +1610,9 @@
 1609|Hlutir utan vinnusvæða sinna hliða: {}. Þeir eru ekki í verkinu.
 1610|Hlutir sem ná út fyrir brún vinnusvæðisins: {}.
 1611|Hlutir sem ná út fyrir brúnir vinnusvæða sinna hliða: {}.
+1612|Prófunin ($C) fann villu í {} línum (sú fyrsta: {}).
+1613|Vélin svaraði {} línum með villu (sú fyrsta: {}).
+1614|Næsta villa
+1615|Sýna næstu línu með villu
+1616|Hreinsa merkingar
+1617|Fjarlægja rauðu merkingarnar fram að næsta verki

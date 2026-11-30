@@ -1610,3 +1610,9 @@
 1609|Objekty mimo pracovných plôch svojich strán: {}. Nie sú súčasťou úlohy.
 1610|Objekty presahujúce okraj pracovnej plochy: {}.
 1611|Objekty presahujúce okraje pracovných plôch svojich strán: {}.
+1612|Kontrola ($C) našla chybu v {} riadkoch (prvý: {}).
+1613|Stroj odpovedal chybou na {} riadkov (prvý: {}).
+1614|Ďalšia chyba
+1615|Ukázať ďalší riadok s chybou
+1616|Zmazať označenia
+1617|Odstrániť červené označenia do ďalšej úlohy
