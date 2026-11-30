@@ -105,7 +105,11 @@ pub fn marked(text: &str, job: &JobErrors) -> Vec<(usize, u32)> {
     if job.errors.is_empty() {
         return vec![];
     }
-    let map = text_lines(text, &job.lines);
+    marked_with(&text_lines(text, &job.lines), job)
+}
+
+/// [`marked`] with the lines of the text already found (`text_lines`).
+pub fn marked_with(map: &[Option<usize>], job: &JobErrors) -> Vec<(usize, u32)> {
     let mut out: Vec<(usize, u32)> = job.errors.iter().filter_map(|&(j, code)| map.get(j).copied().flatten().map(|l| (l, code))).collect();
     out.sort_unstable();
     out.dedup_by_key(|e| e.0);
