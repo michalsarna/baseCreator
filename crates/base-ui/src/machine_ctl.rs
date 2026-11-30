@@ -221,6 +221,8 @@ pub struct Machine {
     pub fw: Fw,
     pub barrier: Option<Barrier>,
     pub issues: Vec<Issue>,
+    /// The lines of the last job (or check run) and the ones the machine answered with an error: the G-code editor marks them.
+    pub job_errors: base_core::job_errors::JobErrors,
     /// The last alarm that was seen and not yet cleared by an unlock.
     pub alarm: Option<u32>,
     job: Option<Job>,
@@ -267,6 +269,7 @@ impl Machine {
             fw: Fw::default(),
             barrier: None,
             issues: vec![],
+            job_errors: Default::default(),
             alarm: None,
             job: None,
             tls_run: None,
@@ -711,6 +714,7 @@ impl Machine {
                 grbl_codes::Kind::Error => {
                     notices.push(Notice::Error { code: x.code, line });
                     if let Some(n) = line {
+                        self.job_errors.error(n, x.code);
                         self.issues.push(Issue {
                             line: n,
                             code: x.code,
@@ -744,6 +748,7 @@ impl Machine {
             self.own_notices.push(Notice::JobFinished { seconds: 0, issues: 0, checked: true });
             return;
         }
+        self.job_errors.start(&lines, check);
         let mut after = after;
         if check {
             self.line("$C");
@@ -1515,6 +1520,11 @@ mod tests {
             "the explanation is in the console"
         );
         assert!(!m.job_active());
+        // The G-code editor marks the line of its text the error came from.
+        assert_eq!((m.job_errors.errors.clone(), m.job_errors.lines.len(), m.job_errors.check), (vec![(1, 20)], 3, false));
+        let mut g = crate::gcode_text_ui::GcodeText::new(0, "job.nc", "; start\nG0 X1\nG99 ; odd\nG0 X2\n".into());
+        g.mark_errors(&m.job_errors);
+        assert_eq!(g.errors(), &[(2, 20)]);
     }
 
     #[test]

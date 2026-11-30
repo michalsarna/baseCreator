@@ -30,6 +30,7 @@ pub mod grbl_codes;
 pub mod grbl_settings;
 pub mod grbl_status;
 pub mod image;
+pub mod job_errors;
 pub mod join;
 pub mod machine;
 pub mod mesh;

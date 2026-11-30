@@ -1610,3 +1610,9 @@
 1609	{} object(s) lie outside the work areas of their sides and are not in the job.
 1610	{} object(s) reach beyond the edge of the work area.
 1611	{} object(s) reach beyond the edges of the work areas of their sides.
+1612	The check run ($C) found an error in {} lines (the first: {}).
+1613	The machine answered {} lines with an error (the first: {}).
+1614	Next error
+1615	Bring the next line with an error into view
+1616	Clear the marks
+1617	Take the red marks away until the next job

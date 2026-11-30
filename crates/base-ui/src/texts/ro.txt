@@ -1610,3 +1610,9 @@
 1609|Obiecte în afara zonelor de lucru ale fețelor lor: {}. Nu fac parte din lucrare.
 1610|Obiecte care depășesc marginea zonei de lucru: {}.
 1611|Obiecte care depășesc marginile zonelor de lucru ale fețelor lor: {}.
+1612|Verificarea ($C) a găsit o eroare în {} linii (prima: {}).
+1613|Mașina a răspuns cu o eroare la {} linii (prima: {}).
+1614|Eroarea următoare
+1615|Arată următoarea linie cu o eroare
+1616|Șterge marcajele
+1617|Elimină marcajele roșii până la următoarea lucrare

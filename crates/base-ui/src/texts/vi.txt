@@ -1610,3 +1610,9 @@
 1609|Đối tượng nằm ngoài vùng làm việc của mặt chứa chúng: {}. Chúng không có trong công việc.
 1610|Đối tượng vượt ra ngoài mép vùng làm việc: {}.
 1611|Đối tượng vượt ra ngoài mép vùng làm việc của mặt chứa chúng: {}.
+1612|Lần kiểm tra ($C) tìm thấy lỗi ở {} dòng (dòng đầu: {}).
+1613|Máy trả lời lỗi cho {} dòng (dòng đầu: {}).
+1614|Lỗi tiếp theo
+1615|Hiện dòng có lỗi tiếp theo
+1616|Xóa đánh dấu
+1617|Bỏ các đánh dấu đỏ cho đến lần chạy tiếp theo

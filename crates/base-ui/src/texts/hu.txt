@@ -1610,3 +1610,9 @@
 1609|Az oldaluk munkaterületén kívüli objektumok: {}. Nem részei a munkának.
 1610|A munkaterület szélén túlnyúló objektumok: {}.
 1611|Az oldaluk munkaterületének szélén túlnyúló objektumok: {}.
+1612|Az ellenőrzés ($C) {} sorban talált hibát (az első: {}).
+1613|A gép {} sorra hibával válaszolt (az első: {}).
+1614|Következő hiba
+1615|A következő hibás sor megjelenítése
+1616|Jelölések törlése
+1617|A piros jelölések eltávolítása a következő feladatig

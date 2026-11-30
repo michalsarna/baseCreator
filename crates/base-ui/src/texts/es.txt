@@ -1610,3 +1610,9 @@
 1609|Objetos fuera de las áreas de trabajo de sus caras: {}. No forman parte del trabajo.
 1610|Objetos que sobresalen del borde del área de trabajo: {}.
 1611|Objetos que sobresalen de los bordes de las áreas de trabajo de sus caras: {}.
+1612|La comprobación ($C) encontró un error en {} líneas (la primera: {}).
+1613|La máquina respondió con un error a {} líneas (la primera: {}).
+1614|Siguiente error
+1615|Mostrar la siguiente línea con un error
+1616|Quitar las marcas
+1617|Quitar las marcas rojas hasta el siguiente trabajo

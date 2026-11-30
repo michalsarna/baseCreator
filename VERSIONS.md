@@ -3,6 +3,11 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.0.7
+
+- **The lines the machine answered with an error are red in the G-code editor**, in a job and in a check run (`$C`): the code of the error and what it means are written beside the line, a line over the text says how many there are and which is the first, **Next error** brings them into view one after the other and **Clear the marks** takes them away until the next job. The lines sent are found in the text without its comments, also when long moves were split, the speed of the spindle was scaled or the job was started in the middle (`job_errors`, `Machine::job_errors`, `GcodeText::mark_errors`).
+- A program can draw a shape with a dashed line (`EditorHost::shape_dashed`): MillCreator draws the boundary of a carving so.
+
 ## v3.0.6
 
 - An animation of the job stops when the person clicks away from it: `playback::clicked_away(ui, rect)` is true on a press of the mouse outside the picture (a popup such as the list of speeds does not count) or when its window loses the focus.

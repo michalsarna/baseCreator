@@ -1610,3 +1610,9 @@
 1609|Objekti ārpus savu pušu darba laukumiem: {}. Tie nav iekļauti darbā.
 1610|Objekti, kas sniedzas pāri darba laukuma malai: {}.
 1611|Objekti, kas sniedzas pāri savu pušu darba laukumu malām: {}.
+1612|Pārbaude ($C) atrada kļūdu {} rindās (pirmā: {}).
+1613|Mašīna atbildēja ar kļūdu uz {} rindām (pirmā: {}).
+1614|Nākamā kļūda
+1615|Parādīt nākamo rindu ar kļūdu
+1616|Notīrīt atzīmes
+1617|Noņemt sarkanās atzīmes līdz nākamajam darbam

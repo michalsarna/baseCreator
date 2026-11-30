@@ -1610,3 +1610,9 @@
 1609|Objets hors des zones de travail de leurs faces : {}. Ils ne font pas partie du travail.
 1610|Objets qui dépassent le bord de la zone de travail : {}.
 1611|Objets qui dépassent les bords des zones de travail de leurs faces : {}.
+1612|La vérification ($C) a trouvé une erreur dans {} lignes (la première : {}).
+1613|La machine a répondu par une erreur à {} lignes (la première : {}).
+1614|Erreur suivante
+1615|Afficher la ligne suivante avec une erreur
+1616|Effacer les marques
+1617|Retirer les marques rouges jusqu’au prochain travail

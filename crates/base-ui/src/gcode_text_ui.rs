@@ -52,6 +52,12 @@ pub struct GcodeText {
     folded: BTreeSet<usize>,
     /// A shape (or a layer, a side) shown alone, in its own window: its title and the viewer.
     preview: Option<(String, crate::gcode_view_ui::GcodeViewer)>,
+    /// The lines the machine answered with an error (from 0, with the code), and what they were worked out for: the job, its number
+    /// of errors and the length of the text (`mark_errors`). Put away by hand until the next job.
+    errors: Vec<(usize, u32)>,
+    errors_of: Option<(u64, usize, usize)>,
+    errors_check: bool,
+    errors_hidden: Option<u64>,
 }
 
 /// A block of lines that folds to its first line: a side, an element, a layer, a pass of a layer, a shape, a pass of a shape.
@@ -284,7 +290,7 @@ pub enum TextAction {
 
 impl GcodeText {
     pub fn new(slot: usize, name: &str, text: String) -> GcodeText {
-        GcodeText { slot, name: name.to_string(), original: text.clone(), text, confirm_again: false, saved_as: None, stamp: 0, waiting: None, sides: None, stages: vec![], stages_of: None, goto: Some(0), marked: None, top_line: 0, bottom_line: 0, drawn: None, drawn_at: (egui::Pos2::ZERO, 0.0), folds: vec![], folded: BTreeSet::new(), preview: None }
+        GcodeText { slot, name: name.to_string(), original: text.clone(), text, confirm_again: false, saved_as: None, stamp: 0, waiting: None, sides: None, stages: vec![], stages_of: None, goto: Some(0), marked: None, top_line: 0, bottom_line: 0, drawn: None, drawn_at: (egui::Pos2::ZERO, 0.0), folds: vec![], folded: BTreeSet::new(), preview: None, errors: vec![], errors_of: None, errors_check: false, errors_hidden: None }
     }
 
     /// Does Save G-code ask how to save (a text of a two-sided job without edits by hand), instead of writing the text as it is?
@@ -403,6 +409,34 @@ impl GcodeText {
         self.folded.retain(|&s| !folds.iter().any(|f| f.start == s && s < line && line <= f.end));
         self.goto = Some(line);
         self.marked = Some(line);
+    }
+
+    /// Mark the lines of the text the machine answered with an error in the job `job` (a run or a check run, `$C`); worked out again
+    /// only when the job, its errors or the text changed. Called every frame with the last job of the machine.
+    pub fn mark_errors(&mut self, job: &base_core::job_errors::JobErrors) {
+        if self.errors_hidden == Some(job.id) {
+            self.errors.clear();
+            return;
+        }
+        let key = (job.id, job.errors.len(), self.text.len());
+        if self.errors_of != Some(key) {
+            self.errors = base_core::job_errors::marked(&self.text, job);
+            self.errors_of = Some(key);
+            self.errors_check = job.check;
+        }
+    }
+
+    /// The lines marked with an error (from 0) and their codes.
+    pub fn errors(&self) -> &[(usize, u32)] {
+        &self.errors
+    }
+
+    /// Bring the next line with an error after the one marked (or the first) into view.
+    fn next_error(&mut self) {
+        let from = self.marked.map_or(0, |m| m + 1);
+        if let Some(&(l, _)) = self.errors.iter().find(|e| e.0 >= from).or(self.errors.first()) {
+            self.go_to(l);
+        }
     }
 
     /// Write the text to `path`; the text is not "changed" afterwards.
@@ -781,6 +815,22 @@ pub fn show(ui: &mut egui::Ui, g: &mut GcodeText) -> TextAction {
     if let Some(e) = ui.ctx().data(|d| d.get_temp::<String>(egui::Id::unique("gcode_text_error"))) {
         ui.label(RichText::new(crate::i18n::trf("Could not save: {}", &[&e])).small().color(Color32::from_rgb(0xc0, 0x30, 0x30)));
     }
+    if !g.errors.is_empty() {
+        let red = Color32::from_rgb(0xd0, 0x30, 0x30);
+        ui.horizontal(|ui| {
+            ui.add_space(6.0);
+            let first = g.errors[0].0 + 1;
+            let text = if g.errors_check { crate::i18n::trf("The check run ($C) found an error in {} lines (the first: {}).", &[&g.errors.len(), &first]) } else { crate::i18n::trf("The machine answered {} lines with an error (the first: {}).", &[&g.errors.len(), &first]) };
+            ui.label(RichText::new(text).color(red));
+            if ui.button(tr("Next error")).on_hover_text(tr("Bring the next line with an error into view")).clicked() {
+                g.next_error();
+            }
+            if ui.button(tr("Clear the marks")).on_hover_text(tr("Take the red marks away until the next job")).clicked() {
+                g.errors_hidden = g.errors_of.map(|k| k.0);
+                g.errors.clear();
+            }
+        });
+    }
     ui.separator();
     let panel = if g.stages().len() > 1 { (ui.available_width() * 0.3).clamp(140.0, 240.0) } else { 0.0 };
     let full = ui.available_size();
@@ -897,11 +947,24 @@ fn text_area(ui: &mut egui::Ui, g: &mut GcodeText) {
                 break;
             }
             g.bottom_line = i;
+            let error = g.errors.binary_search_by_key(&i, |e| e.0).ok().map(|k| g.errors[k].1);
+            let mut x = r.max.x + 16.0;
+            if let Some(code) = error {
+                // A line the machine answered with an error: red, with the code and what it means on its right.
+                let red = Color32::from_rgb(0xd0, 0x30, 0x30);
+                painter.rect_filled(egui::Rect::from_min_max(egui::pos2(clip.min.x, r.min.y), egui::pos2(clip.max.x, r.max.y)), 0.0, red.gamma_multiply(0.28));
+                let words = base_core::grbl_codes::error(code).map(|t| format!("error:{code} · {}", tr(t))).unwrap_or_else(|| format!("error:{code}"));
+                let galley = painter.layout_no_wrap(words, FontId::new((font.size * 0.85).max(8.0), font.family.clone()), red);
+                let at = egui::pos2(r.max.x + 16.0, r.center().y - galley.size().y / 2.0);
+                let pill = egui::Rect::from_min_size(at, galley.size()).expand2(egui::vec2(5.0, 1.0));
+                painter.rect_filled(pill, 4.0, red.gamma_multiply(0.15));
+                painter.galley(at, galley, red);
+                x = pill.max.x + 12.0;
+            }
             if g.marked == Some(i) {
                 painter.rect_filled(egui::Rect::from_min_max(egui::pos2(clip.min.x, r.min.y), egui::pos2(clip.max.x, r.max.y)), 0.0, theme::accent().gamma_multiply(0.15));
             }
             painter.text(egui::pos2(out.galley_pos.x - 6.0 - arrow_w, r.center().y), egui::Align2::RIGHT_CENTER, (i + 1).to_string(), small.clone(), colours.number);
-            let mut x = r.max.x + 16.0;
             while folds.peek().is_some_and(|f| f.start < i) {
                 folds.next();
             }
@@ -1040,6 +1103,58 @@ mod tests {
     use std::time::Duration;
 
     /// The text of a two-sided job is saved the way the person chooses; once it is edited by hand, as it is.
+    #[test]
+    fn the_lines_with_an_error_are_marked_found_one_after_the_other_and_put_away_until_the_next_job() {
+        let mut job = base_core::job_errors::JobErrors::default();
+        job.start(&["G21".to_string(), "G99".into(), "G1 X5".into(), "G98".into()], true);
+        job.error(1, 20);
+        let mut g = GcodeText::new(0, "a.nc", "; LightCreator\nG21\nG99\nG1 X5\nG98\nM30\n".into());
+        g.mark_errors(&job);
+        assert_eq!(g.errors(), &[(2, 20)]);
+        // An error that comes later in the job is marked too.
+        job.error(3, 20);
+        g.mark_errors(&job);
+        assert_eq!(g.errors(), &[(2, 20), (4, 20)]);
+        g.next_error();
+        assert_eq!(g.marked, Some(2));
+        g.next_error();
+        assert_eq!(g.marked, Some(4));
+        g.next_error();
+        assert_eq!(g.marked, Some(2), "after the last one the first again");
+        // Cleared by hand: not marked again for this job, but for the next one.
+        g.errors_hidden = Some(job.id);
+        g.mark_errors(&job);
+        assert!(g.errors().is_empty());
+        job.start(&["G21".to_string(), "G99".into()], false);
+        job.error(1, 20);
+        g.mark_errors(&job);
+        assert_eq!(g.errors(), &[(2, 20)]);
+        assert!(!g.errors_check);
+    }
+
+    #[test]
+    fn the_red_lines_show_in_the_editor() {
+        let mut job = base_core::job_errors::JobErrors::default();
+        job.start(&["G21".to_string(), "G99".into()], false);
+        job.error(1, 20);
+        let mut g = GcodeText::new(0, "a.nc", "G21\nG99\nM30\n".into());
+        g.mark_errors(&job);
+        let ctx = egui::Context::default();
+        crate::fonts::install(&ctx);
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 600.0))), ..Default::default() };
+        let mut texts = vec![];
+        for _ in 0..2 {
+            let mut out = ctx.run_ui(input.clone(), |ui| {
+                show(ui, &mut g);
+            });
+            out.textures_delta.clear();
+            texts = out.shapes.iter().filter_map(|c| if let egui::Shape::Text(t) = &c.shape { Some(t.galley.job.text.clone()) } else { None }).collect::<Vec<_>>();
+        }
+        assert!(texts.iter().any(|t| t.starts_with("error:20 · ")), "the code and its meaning beside the line: {texts:?}");
+        assert!(texts.iter().any(|t| t.contains("answered 1 lines with an error (the first: 2)")), "{texts:?}");
+        assert!(texts.iter().any(|t| t == "Next error") && texts.iter().any(|t| t == "Clear the marks"), "{texts:?}");
+    }
+
     #[test]
     fn the_text_of_a_two_sided_job_asks_how_to_save_until_it_is_edited() {
         let mut g = super::GcodeText::new(0, "job.nc", "G21\n".to_string());

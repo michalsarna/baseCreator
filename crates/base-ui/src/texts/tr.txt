@@ -1610,3 +1610,9 @@
 1609|Kendi yüzlerinin çalışma alanları dışındaki nesneler: {}. İşe dahil değiller.
 1610|Çalışma alanının kenarını aşan nesneler: {}.
 1611|Kendi yüzlerinin çalışma alanlarının kenarlarını aşan nesneler: {}.
+1612|Kontrol çalıştırması ($C) {} satırda hata buldu (ilki: {}).
+1613|Makine {} satıra hata ile yanıt verdi (ilki: {}).
+1614|Sonraki hata
+1615|Hatalı sonraki satırı göster
+1616|İşaretleri temizle
+1617|Kırmızı işaretleri bir sonraki işe kadar kaldır
