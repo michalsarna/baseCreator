@@ -1,5 +1,6 @@
 //! Tools of a machine: calibration of the steps per millimetre and of the squareness of the axes, and the diagnostics
 //! window with the input pins, the statistics of the machine and its maintenance reminders.
+use crate::units_ui::UnitAfter;
 use crate::i18n::{tr, trf};
 use crate::machine_ctl::Machine;
 use crate::theme;
@@ -117,7 +118,7 @@ pub fn calibration_window<H: CalHost>(
                 ui.add(
                     egui::DragValue::new(&mut st.distance)
                         .range(1.0..=2000.0)
-                        .suffix(" mm"),
+                        .unit(" mm"),
                 );
             });
             let id = 100 + st.axis as u32;
@@ -161,7 +162,7 @@ pub fn calibration_window<H: CalHost>(
                     egui::DragValue::new(&mut st.measured)
                         .range(0.0..=5000.0)
                         .speed(0.1)
-                        .suffix(" mm"),
+                        .unit(" mm"),
                 );
             });
             let new =
@@ -197,13 +198,13 @@ pub fn calibration_window<H: CalHost>(
                     ui.add(
                         egui::DragValue::new(&mut st.width)
                             .range(1.0..=5000.0)
-                            .suffix(" mm"),
+                            .unit(" mm"),
                     );
                     ui.label(tr("Height"));
                     ui.add(
                         egui::DragValue::new(&mut st.height)
                             .range(1.0..=5000.0)
-                            .suffix(" mm"),
+                            .unit(" mm"),
                     );
                     ui.end_row();
                     ui.label(tr("Diagonal A"));
@@ -211,14 +212,14 @@ pub fn calibration_window<H: CalHost>(
                         egui::DragValue::new(&mut st.d1)
                             .range(0.0..=10000.0)
                             .speed(0.1)
-                            .suffix(" mm"),
+                            .unit(" mm"),
                     );
                     ui.label(tr("Diagonal B"));
                     ui.add(
                         egui::DragValue::new(&mut st.d2)
                             .range(0.0..=10000.0)
                             .speed(0.1)
-                            .suffix(" mm"),
+                            .unit(" mm"),
                     );
                     ui.end_row();
                 });

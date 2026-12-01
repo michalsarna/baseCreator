@@ -2,6 +2,7 @@
 //!
 //! The application implements the required methods of `EditorHost` (where its scene and its `EditorState` are, how
 //! its undo works, which layers are shown); everything else is provided here.
+use crate::units_ui::UnitAfter;
 use super::canvas::CanvasView;
 use super::{handle_pts, EditorState, NodeRef, Tool};
 use base_core::bezier::{Contour, Node};
@@ -794,7 +795,7 @@ pub trait EditorHost: Sized {
             let r = self.ed().fillet_radius;
             self.round_selected_nodes(r);
         }
-        ui.add(egui::DragValue::new(&mut self.ed_mut().fillet_radius).range(0.05..=500.0).speed(0.1).suffix(" mm")).on_hover_text(tr("Radius for rounding"));
+        ui.add(egui::DragValue::new(&mut self.ed_mut().fillet_radius).range(0.05..=500.0).speed(0.1).unit(" mm")).on_hover_text(tr("Radius for rounding"));
         if ui.add_enabled(has_nodes, egui::Button::new(named("Break", "B"))).on_hover_text(tr("Break the path at the selected node: a closed one opens there, an open one is cut in two")).clicked() {
             ran = true;
             self.nodes_break();

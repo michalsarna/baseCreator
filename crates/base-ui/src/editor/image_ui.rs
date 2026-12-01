@@ -1,4 +1,5 @@
 //! Image dialogs: import / adjust a bitmap (rotate, flip, brightness, contrast ...) and trace it into curves.
+use crate::units_ui::UnitAfter;
 use super::EditorHost;
 use crate::i18n::{tr, trf};
 use crate::theme;
@@ -153,7 +154,7 @@ fn image_controls(ui: &mut egui::Ui, d: &mut ImgDlg, units: base_core::units::Un
     });
     ui.horizontal(|ui| {
         ui.label(tr("Angle"));
-        ui.add(egui::Slider::new(&mut d.adj.angle_deg, -45.0..=45.0).suffix("°"));
+        ui.add(egui::Slider::new(&mut d.adj.angle_deg, -45.0..=45.0).unit("°"));
     });
     ui.add_space(4.0);
     ui.label(RichText::new(tr("Tone")).strong());
@@ -525,7 +526,7 @@ pub trait EditorImages: EditorHost {
                             d.params.threshold = th as u8;
                             ui.end_row();
                             ui.label(tr("Ignore small areas"));
-                            ui.add(egui::DragValue::new(&mut d.params.min_area).range(0.0..=5000.0).suffix(" px²"));
+                            ui.add(egui::DragValue::new(&mut d.params.min_area).range(0.0..=5000.0).unit(" px²"));
                             ui.end_row();
                             ui.label(tr("Simplify"));
                             ui.add(egui::Slider::new(&mut d.params.tolerance, 0.0..=5.0));

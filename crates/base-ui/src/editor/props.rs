@@ -1,5 +1,6 @@
 //! The sections of the Properties tab that every application shows for a selection: position and size, rotation,
 //! mirror and centre, alignment. An application adds its own sections (a layer, text, picture) below.
+use crate::units_ui::UnitAfter;
 use super::{EditorCommands, EditorHost};
 use crate::i18n::tr;
 use crate::units_ui::drag_len;
@@ -85,7 +86,7 @@ pub fn properties_sections<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) -> bool 
     egui::Grid::new("props_rotate").num_columns(3).spacing([6.0, 6.0]).show(ui, |ui| {
         ui.allocate_ui_with_layout(egui::vec2(bw, 24.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
             // A label as well would not fit in every language; the section title says what this is.
-            ui.add(egui::DragValue::new(&mut rot).suffix("°")).on_hover_text(tr("Rotate"));
+            ui.add(egui::DragValue::new(&mut rot).unit("°")).on_hover_text(tr("Rotate"));
         });
         let ink = theme::text();
         apply = ui.add_sized([bw, 24.0], crate::widgets::apply_widget(Some("check"), &tr("Apply")).truncate()).clicked();

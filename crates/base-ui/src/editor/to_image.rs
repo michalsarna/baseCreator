@@ -1,6 +1,7 @@
 //! The selected shapes as one picture: a window with the preview, the resolution and the size, the fill of the closed shapes and
 //! the width of the lines. The picture takes the place of the shapes (they may be deleted then). "Hide the objects" leaves their
 //! outlines out of the preview only.
+use crate::units_ui::UnitAfter;
 use super::image_ui::{column, PictureView};
 use super::EditorHost;
 use crate::i18n::{tr, trf};
@@ -249,7 +250,7 @@ pub fn open<H: EditorHost + ?Sized>(h: &mut H) {
 fn controls(ui: &mut egui::Ui, d: &mut ToImageDlg, units: base_core::units::Units) {
     ui.label(RichText::new(tr("Resolution")).strong());
     ui.horizontal(|ui| {
-        ui.add(egui::DragValue::new(&mut d.raster.dpi).range(25.0..=1200.0).speed(1.0).suffix(" DPI").max_decimals(0));
+        ui.add(egui::DragValue::new(&mut d.raster.dpi).range(25.0..=1200.0).speed(1.0).max_decimals(0).unit(" DPI"));
         for v in [127.0, 254.0, 318.0, 508.0] {
             if ui.selectable_label(d.raster.dpi == v, format!("{v:.0}")).clicked() {
                 d.raster.dpi = v;

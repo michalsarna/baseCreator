@@ -1,6 +1,7 @@
 //! The photo editor: simple tools on the pixels of a picture that is on the page. A brush and an eraser, a clone stamp and a fill
 //! of an area, all in greys only (the pictures of the programs are grey). The scroll wheel zooms, the right or the middle button
 //! moves the picture, and nothing changes in the drawing until Apply.
+use crate::units_ui::UnitAfter;
 use super::image_ui::{column, PictureView};
 use super::EditorHost;
 use crate::i18n::tr;
@@ -477,7 +478,7 @@ fn tools_column(ui: &mut egui::Ui, d: &mut PhotoDlg) {
             ui.painter().rect_stroke(r, 3.0, Stroke::new(1.0, theme::text_dim()), egui::StrokeKind::Inside);
             // How dark: 0 % is white, 100 % black.
             let mut dark = 100.0 - d.shade as f32 / 2.55;
-            if ui.add(egui::Slider::new(&mut dark, 0.0..=100.0).suffix(" %").fixed_decimals(0)).on_hover_text(tr("How dark: 0 % is white, 100 % black")).changed() {
+            if ui.add(egui::Slider::new(&mut dark, 0.0..=100.0).fixed_decimals(0).unit(" %")).on_hover_text(tr("How dark: 0 % is white, 100 % black")).changed() {
                 d.shade = (255.0 - dark * 2.55).round().clamp(0.0, 255.0) as u8;
             }
         });
@@ -485,10 +486,10 @@ fn tools_column(ui: &mut egui::Ui, d: &mut PhotoDlg) {
     }
     if d.tool != PhotoTool::Fill {
         ui.label(tr("Size"));
-        ui.add(egui::Slider::new(&mut d.brush.size, 1.0..=400.0).logarithmic(true).suffix(" px").fixed_decimals(0));
+        ui.add(egui::Slider::new(&mut d.brush.size, 1.0..=400.0).logarithmic(true).fixed_decimals(0).unit(" px"));
         ui.label(tr("Hardness"));
         let mut hard = d.brush.hardness * 100.0;
-        if ui.add(egui::Slider::new(&mut hard, 0.0..=100.0).suffix(" %").fixed_decimals(0)).changed() {
+        if ui.add(egui::Slider::new(&mut hard, 0.0..=100.0).fixed_decimals(0).unit(" %")).changed() {
             d.brush.hardness = hard / 100.0;
         }
     } else {
@@ -497,7 +498,7 @@ fn tools_column(ui: &mut egui::Ui, d: &mut PhotoDlg) {
     }
     ui.label(tr("Opacity"));
     let mut op = d.brush.opacity * 100.0;
-    if ui.add(egui::Slider::new(&mut op, 1.0..=100.0).suffix(" %").fixed_decimals(0)).changed() {
+    if ui.add(egui::Slider::new(&mut op, 1.0..=100.0).fixed_decimals(0).unit(" %")).changed() {
         d.brush.opacity = op / 100.0;
     }
     if d.tool == PhotoTool::Clone {

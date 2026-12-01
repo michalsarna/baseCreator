@@ -1,5 +1,6 @@
 //! Recording what a camera sees: single photos, a video (Motion-JPEG in an AVI file, written here, no codec needed) and time-lapse
 //! pictures, every few seconds or after each layer of a job, into a folder the person chooses.
+use crate::units_ui::UnitAfter;
 use crate::i18n::{tr, trf};
 use crate::theme;
 use egui::{RichText, Ui};
@@ -692,7 +693,7 @@ impl Recorder {
             ui.label(tr("Time-lapse"));
             changed |= ui.selectable_value(&mut self.settings.mode, LapseMode::Interval, tr("Every")).changed();
             ui.add_enabled_ui(self.settings.mode == LapseMode::Interval, |ui| {
-                changed |= ui.add(egui::DragValue::new(&mut self.settings.interval).range(0.2..=86_400.0).speed(0.5).suffix(" s")).changed();
+                changed |= ui.add(egui::DragValue::new(&mut self.settings.interval).range(0.2..=86_400.0).speed(0.5).unit(" s")).changed();
             });
             changed |= ui.selectable_value(&mut self.settings.mode, LapseMode::PerLayer, tr("After each layer")).on_hover_text(tr("Needs a job sent to the machine from the program (Start)")).changed();
             if self.lift_mode || self.settings.mode == LapseMode::EveryLift {

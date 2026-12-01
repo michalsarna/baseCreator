@@ -1,5 +1,6 @@
 //! The plugins window and the generator window, the same in every program. The program owns a [`PluginsUi`], shows the
 //! two windows each frame, and asks it to run importers and postprocessors (`base_core::plugins`).
+use crate::units_ui::UnitAfter;
 use crate::i18n::{tr, trf};
 use crate::theme;
 use crate::window::{delete_button, import_button, popup};
@@ -700,11 +701,8 @@ pub fn form_ui(ui: &mut egui::Ui, id: &str, registry: &Registry, params: &[base_
             match p.kind {
                 ParamKind::Number => {
                     let mut v = values.get(&p.id).and_then(|v| v.as_f64()).unwrap_or(0.0);
-                    let mut d = egui::DragValue::new(&mut v).speed(0.1).range(p.min.unwrap_or(f64::MIN)..=p.max.unwrap_or(f64::MAX));
-                    if !p.unit.is_empty() {
-                        d = d.suffix(format!(" {}", p.unit));
-                    }
-                    if ui.add(d).changed() {
+                    let d = egui::DragValue::new(&mut v).speed(0.1).range(p.min.unwrap_or(f64::MIN)..=p.max.unwrap_or(f64::MAX));
+                    if ui.add(d.unit(p.unit.as_str())).changed() {
                         values.insert(p.id.clone(), serde_json::json!(v));
                         changed = true;
                     }
