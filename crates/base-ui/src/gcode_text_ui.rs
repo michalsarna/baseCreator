@@ -3,6 +3,7 @@
 //! G-code. Closing the tab with edits asks whether to save them. Its blocks (a side, a layer, a shape, a pass) fold to their first line,
 //! a shape can be previewed alone, and its colours, typeface and size are those of the scheme and of the *G-code editor* part of Program
 //! options.
+use crate::units_ui::UnitAfter;
 use crate::i18n::tr;
 use crate::theme;
 use egui::text::{LayoutJob, TextFormat};
@@ -762,7 +763,7 @@ pub fn options_section(ui: &mut egui::Ui) -> bool {
         ui.end_row();
         ui.label(tr("Font size"));
         let mut size = if p.size > 0.0 { p.size } else { interface };
-        if ui.add(egui::DragValue::new(&mut size).range(6.0..=48.0).speed(0.25).max_decimals(1).suffix(" pt")).changed() {
+        if ui.add(egui::DragValue::new(&mut size).range(6.0..=48.0).speed(0.25).max_decimals(1).unit(" pt")).changed() {
             p.size = size;
             changed = true;
         }

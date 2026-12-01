@@ -1,5 +1,6 @@
 //! Pages of the device window for the things a machine needs besides its size: jogging, the probe, macros and the
 //! G-code around a job, maintenance reminders, and the values read from the controller. Shared by the programs that drive a machine.
+use crate::units_ui::UnitAfter;
 use crate::i18n::{tr, trf};
 use crate::machine_ctl::Machine;
 use crate::theme;
@@ -57,14 +58,14 @@ pub fn jog_page(ui: &mut Ui, c: &mut Control) {
             egui::DragValue::new(&mut c.jog.xy_feed)
                 .range(1.0..=100_000.0)
                 .speed(50.0)
-                .suffix(" mm/min"),
+                .unit(" mm/min"),
         );
         ui.label(tr("Speed Z"));
         ui.add(
             egui::DragValue::new(&mut c.jog.z_feed)
                 .range(1.0..=100_000.0)
                 .speed(10.0)
-                .suffix(" mm/min"),
+                .unit(" mm/min"),
         );
     });
     ui.add_space(6.0);
@@ -92,7 +93,7 @@ pub fn probe_page(ui: &mut Ui, c: &mut Control) {
                 .range(0.0..=hi)
                 .speed(0.1)
                 .max_decimals(3)
-                .suffix(" mm"),
+                .unit(" mm"),
         );
         ui.end_row();
     };
@@ -123,7 +124,7 @@ pub fn probe_page(ui: &mut Ui, c: &mut Control) {
                 egui::DragValue::new(&mut p.seek_feed)
                     .range(1.0..=10_000.0)
                     .speed(5.0)
-                    .suffix(" mm/min"),
+                    .unit(" mm/min"),
             );
             ui.end_row();
             ui.label(tr("Slow touch"));
@@ -131,7 +132,7 @@ pub fn probe_page(ui: &mut Ui, c: &mut Control) {
                 egui::DragValue::new(&mut p.slow_feed)
                     .range(1.0..=10_000.0)
                     .speed(1.0)
-                    .suffix(" mm/min"),
+                    .unit(" mm/min"),
             );
             ui.end_row();
         });
@@ -235,7 +236,7 @@ pub fn maintenance_page(ui: &mut Ui, c: &mut Control) {
                 egui::DragValue::new(&mut r.every_hours)
                     .range(0.0..=100_000.0)
                     .speed(1.0)
-                    .suffix(" h"),
+                    .unit(" h"),
             );
             if ui
                 .small_button(tr("Done"))
@@ -350,12 +351,12 @@ pub fn motion_rows(ui: &mut Ui, m: &mut base_core::motion::Motion) -> bool {
     ui.horizontal(|ui| {
         for (i, axis) in ["X", "Y", "Z"].iter().enumerate() {
             ui.label(*axis);
-            changed |= ui.add(egui::DragValue::new(&mut m.accel[i]).range(0.0..=100_000.0).speed(5.0).suffix(" mm/s²")).on_hover_text(hint).changed();
+            changed |= ui.add(egui::DragValue::new(&mut m.accel[i]).range(0.0..=100_000.0).speed(5.0).unit(" mm/s²")).on_hover_text(hint).changed();
         }
     });
     ui.end_row();
     ui.label(tr("Junction deviation")).on_hover_text(hint);
-    changed |= ui.add(egui::DragValue::new(&mut m.junction).range(0.0..=10.0).speed(0.001).max_decimals(3).suffix(" mm")).on_hover_text(hint).changed();
+    changed |= ui.add(egui::DragValue::new(&mut m.junction).range(0.0..=10.0).speed(0.001).max_decimals(3).unit(" mm")).on_hover_text(hint).changed();
     ui.end_row();
     changed
 }

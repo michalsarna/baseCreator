@@ -251,6 +251,10 @@ pub const NEW_BLUE: egui::Color32 = egui::Color32::from_rgb(0x3b, 0x93, 0xf5);
 /// The icon of opening a project on the tool bar.
 pub const OPEN_ORANGE: egui::Color32 = egui::Color32::from_rgb(0xf0, 0x8c, 0x1e);
 pub const IMPORT_BLUE: egui::Color32 = egui::Color32::from_rgb(0x2f, 0x6f, 0xc0);
+/// A light (sky) blue: exporting, writing something out to a file of its own.
+pub const EXPORT_SKY: egui::Color32 = egui::Color32::from_rgb(0x1f, 0x9b, 0xd7);
+/// An orange: cancelling, leaving without keeping the changes.
+pub const CANCEL_ORANGE: egui::Color32 = egui::Color32::from_rgb(0xe0, 0x7a, 0x1f);
 
 fn filled_button(ui: &mut egui::Ui, enabled: bool, text: egui::RichText, fill: egui::Color32) -> egui::Response {
     ui.add_enabled(enabled, egui::Button::new(text.color(egui::Color32::WHITE)).fill(fill))
@@ -268,6 +272,20 @@ pub fn save_button_enabled(ui: &mut egui::Ui, enabled: bool, text: &str) -> egui
 /// A blue button: everything that imports or reads from a file.
 pub fn import_button(ui: &mut egui::Ui, text: &str) -> egui::Response {
     filled_button(ui, true, egui::RichText::new(text), IMPORT_BLUE)
+}
+
+/// A light blue button: exporting to a file.
+pub fn export_button(ui: &mut egui::Ui, text: &str) -> egui::Response {
+    export_button_enabled(ui, true, text)
+}
+
+pub fn export_button_enabled(ui: &mut egui::Ui, enabled: bool, text: &str) -> egui::Response {
+    filled_button(ui, enabled, egui::RichText::new(text), EXPORT_SKY)
+}
+
+/// An orange button: cancelling the changes.
+pub fn cancel_button(ui: &mut egui::Ui, text: &str) -> egui::Response {
+    filled_button(ui, true, egui::RichText::new(text), CANCEL_ORANGE)
 }
 
 /// A small red button with only the bin icon, for lists; `tip` says what it deletes.

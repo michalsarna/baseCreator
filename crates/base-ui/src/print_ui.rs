@@ -1,5 +1,6 @@
 //! File > Print…: the design on a paper printer. The page is a PDF made by `base_core::print`; it goes to the
 //! system printer (`lp` on macOS and Linux, the Print verb of the PDF viewer on Windows) or is saved or opened.
+use crate::units_ui::UnitAfter;
 use crate::i18n::{tr, trf};
 use crate::theme;
 use crate::window::{popup, save_button_enabled};
@@ -91,7 +92,7 @@ pub fn window(ctx: &egui::Context, dlg: &mut Option<PrintDlg>, src: &PrintSource
             ui.selectable_value(&mut d.opts.paper, Paper::A4, "A4");
             ui.selectable_value(&mut d.opts.paper, Paper::Letter, "Letter");
             ui.label(tr("Margin"));
-            ui.add(egui::DragValue::new(&mut d.opts.margin_mm).range(0.0..=40.0).suffix(" mm"));
+            ui.add(egui::DragValue::new(&mut d.opts.margin_mm).range(0.0..=40.0).unit(" mm"));
         });
         if !d.printers.is_empty() {
             ui.horizontal(|ui| {

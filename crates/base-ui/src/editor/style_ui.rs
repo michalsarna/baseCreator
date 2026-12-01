@@ -1,6 +1,7 @@
 //! The style trace window: a picture drawn again as lines in a style (base_core::style_trace), with a live preview. The lines
 //! are made in a thread of their own, so a slow style never stops the window; what the preview shows is what is put on the
 //! drawing.
+use crate::units_ui::UnitAfter;
 use super::image_ui::{column, PictureView};
 use super::EditorHost;
 use crate::i18n::{tr, trf};
@@ -276,7 +277,7 @@ fn controls(ui: &mut egui::Ui, d: &mut StyleDlg, layers: &[(usize, String, Color
     for k in p.style.knobs() {
         ui.label(tr(k.label));
         let mut v = p.get(k.knob);
-        let mut s = egui::Slider::new(&mut v, k.min..=k.max).fixed_decimals(k.decimals).suffix(k.unit);
+        let mut s = egui::Slider::new(&mut v, k.min..=k.max).fixed_decimals(k.decimals);
         if k.max / k.min.abs().max(1e-3) > 200.0 && k.min > 0.0 {
             s = s.logarithmic(true);
         }
@@ -286,7 +287,7 @@ fn controls(ui: &mut egui::Ui, d: &mut StyleDlg, layers: &[(usize, String, Color
         // The width only for this slider (the sliders of the tone keep theirs).
         ui.scope(|ui| {
             ui.spacing_mut().slider_width = wide(ui);
-            ui.add(s);
+            ui.add(s.unit(k.unit));
         });
         p.set(k.knob, v);
         ui.add_space(2.0);

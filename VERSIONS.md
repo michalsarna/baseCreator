@@ -3,6 +3,11 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.0.9
+
+- **The units are written after the fields, not inside them**: in every field of a number with a unit (mm, mm/min, rpm, %, °, s and the others) and on the sliders the field holds only the number and the unit stands beside it (`units_ui::UnitAfter`, `.unit(" mm")` in place of `.suffix`).
+- Light blue buttons for exporting and orange ones for cancelling (`window::export_button`, `window::cancel_button`).
+
 ## v3.0.8
 
 - The G-code editor finds the lines sent in its text once for a job: a check run of a long program that reports many errors one after the other no longer goes through the whole text again at each of them.

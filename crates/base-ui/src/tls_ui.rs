@@ -1,5 +1,6 @@
 //! The wizard of the tool length sensor: where the sensor is, the first (reference) tool, and the measuring of every
 //! tool after it, so that a new bit gets the same Z as the one before.
+use crate::units_ui::UnitAfter;
 use crate::i18n::{tr, trf};
 use crate::machine_ctl::{Machine, TlsMode};
 use crate::theme;
@@ -58,17 +59,17 @@ pub fn window(ctx: &egui::Context, st: &mut TlsUi, m: &mut Machine, tls: &mut Tl
         egui::Grid::new("tls_settings").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
             let mm = |ui: &mut egui::Ui, label: &str, v: &mut f64, lo: f64, hi: f64| {
                 ui.label(label);
-                ui.add(egui::DragValue::new(v).range(lo..=hi).speed(0.5).max_decimals(3).suffix(" mm"));
+                ui.add(egui::DragValue::new(v).range(lo..=hi).speed(0.5).max_decimals(3).unit(" mm"));
                 ui.end_row();
             };
             mm(ui, &tr("Travel height (machine Z)"), &mut tls.clear_z, -5000.0, 5000.0);
             mm(ui, &tr("Fail distance"), &mut tls.fail_distance, 1.0, 1000.0);
             mm(ui, &tr("Retract between the touches"), &mut tls.retract, 0.1, 100.0);
             ui.label(tr("Quick touch"));
-            ui.add(egui::DragValue::new(&mut tls.seek_feed).range(1.0..=10_000.0).speed(5.0).suffix(" mm/min"));
+            ui.add(egui::DragValue::new(&mut tls.seek_feed).range(1.0..=10_000.0).speed(5.0).unit(" mm/min"));
             ui.end_row();
             ui.label(tr("Slow touch"));
-            ui.add(egui::DragValue::new(&mut tls.slow_feed).range(1.0..=10_000.0).speed(1.0).suffix(" mm/min"));
+            ui.add(egui::DragValue::new(&mut tls.slow_feed).range(1.0..=10_000.0).speed(1.0).unit(" mm/min"));
             ui.end_row();
         });
         if let Err(e) = tls.check() {

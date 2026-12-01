@@ -1,4 +1,5 @@
 //! The rows of a layer's settings that set its leads (`base_core::lead`), the same in every program.
+use crate::units_ui::UnitAfter;
 use crate::i18n::tr;
 use crate::units_ui::drag_len;
 use base_core::lead::{Lead, LeadKind};
@@ -25,7 +26,7 @@ pub fn rows(ui: &mut egui::Ui, units: Units, l: &mut Lead) -> bool {
     }
     if any(LeadKind::Line) {
         ui.label(tr("Lead angle"));
-        changed |= ui.add(egui::DragValue::new(&mut l.angle).range(5.0..=90.0).suffix(" °")).on_hover_text(tr("90° comes straight at the line, a small angle almost along it.")).changed();
+        changed |= ui.add(egui::DragValue::new(&mut l.angle).range(5.0..=90.0).unit(" °")).on_hover_text(tr("90° comes straight at the line, a small angle almost along it.")).changed();
         ui.end_row();
     }
     ui.label(tr("Overlap"));

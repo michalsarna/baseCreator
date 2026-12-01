@@ -1,6 +1,7 @@
 //! The design commands of the editor: grid and circular arrays, copies along a path, text on a path, trimming lines by a shape,
 //! removing duplicates, breaking shapes apart, simplifying, serial texts, barcodes and QR codes, nesting and measuring. The geometry is
 //! in `base_core::design`; this file picks the shapes, asks for the numbers and puts the results on the page.
+use crate::units_ui::UnitAfter;
 use super::EditorHost;
 use crate::i18n::{tr, trf};
 use crate::theme;
@@ -536,7 +537,7 @@ pub trait EditorDesign: EditorHost {
                         ui.add(egui::DragValue::new(&mut st.count).range(2..=500));
                         ui.end_row();
                         ui.label(tr("Total angle"));
-                        ui.add(egui::DragValue::new(&mut st.total).range(-360.0..=360.0).suffix(" °"));
+                        ui.add(egui::DragValue::new(&mut st.total).range(-360.0..=360.0).unit(" °"));
                         ui.end_row();
                         ui.label("");
                         ui.checkbox(&mut st.turn, tr("Turn the copies"));

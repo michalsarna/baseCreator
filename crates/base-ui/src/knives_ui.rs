@@ -1,5 +1,6 @@
 //! The window of the knife library, the rows of the values of a drag knife and the choice of a knife of the library, shared by
 //! the programs that cut with a drag knife (a cutter, a holder in a CNC machine).
+use crate::units_ui::UnitAfter;
 use crate::i18n::tr;
 use crate::theme;
 use crate::window::{bottom, delete_button_enabled, fill_size, height_above, popup};
@@ -28,13 +29,13 @@ pub struct KnivesWindow {
 pub fn knife_rows(ui: &mut egui::Ui, k: &mut Knife) -> bool {
     let mut changed = false;
     ui.label(tr("Offset of the tip"));
-    changed |= ui.add(egui::DragValue::new(&mut k.offset).range(0.0..=3.0).speed(0.01).suffix(" mm")).on_hover_text(tr("How far the tip of the blade is behind its axis: the maker of the blade gives it")).changed();
+    changed |= ui.add(egui::DragValue::new(&mut k.offset).range(0.0..=3.0).speed(0.01).unit(" mm")).on_hover_text(tr("How far the tip of the blade is behind its axis: the maker of the blade gives it")).changed();
     ui.end_row();
     ui.label(tr("Turn round corners sharper than"));
-    changed |= ui.add(egui::DragValue::new(&mut k.swivel_deg).range(1.0..=90.0).speed(0.5).suffix("°")).changed();
+    changed |= ui.add(egui::DragValue::new(&mut k.swivel_deg).range(1.0..=90.0).speed(0.5).unit("°")).changed();
     ui.end_row();
     ui.label(tr("Cut on past the start"));
-    changed |= ui.add(egui::DragValue::new(&mut k.overcut).range(0.0..=5.0).speed(0.05).suffix(" mm")).on_hover_text(tr("A closed outline is cut on this far past its start, so it closes")).changed();
+    changed |= ui.add(egui::DragValue::new(&mut k.overcut).range(0.0..=5.0).speed(0.05).unit(" mm")).on_hover_text(tr("A closed outline is cut on this far past its start, so it closes")).changed();
     ui.end_row();
     changed
 }

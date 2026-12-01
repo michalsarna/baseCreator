@@ -1,4 +1,5 @@
 //! The start screen's offer to recover a project that was not saved (see `base_core::autosave`).
+use crate::units_ui::UnitAfter;
 use crate::i18n::{tr, trf};
 use crate::{icons, theme};
 use base_core::autosave::Found;
@@ -48,7 +49,7 @@ pub fn options_rows(ui: &mut egui::Ui, o: &mut base_core::autosave::Options) -> 
     let mut changed = ui.checkbox(&mut o.on, tr("Save the work automatically")).on_hover_text(tr("Work without a file name goes to a temporary folder; a file with a name is saved in place")).changed();
     ui.end_row();
     ui.label(tr("Auto-save every"));
-    changed |= ui.add_enabled(o.on, egui::DragValue::new(&mut o.secs).range(Options::MIN_SECS..=Options::MAX_SECS).suffix(" s")).changed();
+    changed |= ui.add_enabled(o.on, egui::DragValue::new(&mut o.secs).range(Options::MIN_SECS..=Options::MAX_SECS).unit(" s")).changed();
     ui.end_row();
     changed
 }

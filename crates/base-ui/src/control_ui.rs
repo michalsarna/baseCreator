@@ -1,6 +1,7 @@
 //! The Control tab of a machine: the position (work and machine), the work coordinate system and its zero, the steps and
 //! speed of jogging, the big jog buttons, the spindle, the probe and the macros. The same in every program that drives a
 //! GRBL machine.
+use crate::units_ui::UnitAfter;
 use crate::i18n::{tr, trf};
 use crate::machine_ctl::Machine;
 use crate::theme;
@@ -606,11 +607,11 @@ fn body(ui: &mut Ui, m: &mut dyn ControlTarget, st: &mut ControlUi, c: &ControlC
     ui.add_space(2.0);
     ui.horizontal_wrapped(|ui| {
         ui.label(RichText::new("XY").strong());
-        ui.add(egui::DragValue::new(&mut feed_xy).range(1.0..=100_000.0).speed(50.0).suffix(" mm/min"));
+        ui.add(egui::DragValue::new(&mut feed_xy).range(1.0..=100_000.0).speed(50.0).unit(" mm/min"));
         if c.z_axis {
             ui.add_space(10.0);
             ui.label(RichText::new("Z").strong());
-            ui.add(egui::DragValue::new(&mut feed_z).range(1.0..=100_000.0).speed(10.0).suffix(" mm/min"));
+            ui.add(egui::DragValue::new(&mut feed_z).range(1.0..=100_000.0).speed(10.0).unit(" mm/min"));
         }
     });
     if feed_xy != cfg.0 {
@@ -661,7 +662,7 @@ fn body(ui: &mut Ui, m: &mut dyn ControlTarget, st: &mut ControlUi, c: &ControlC
         let mut rpm = st.spindle_rpm.unwrap_or((sp.max_rpm * 0.5).max(sp.min_rpm));
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(tr("Spindle speed")).color(theme::text_dim()));
-            ui.add(egui::DragValue::new(&mut rpm).range(0.0..=1_000_000.0).speed(100.0).suffix(" rpm"));
+            ui.add(egui::DragValue::new(&mut rpm).range(0.0..=1_000_000.0).speed(100.0).unit(" rpm"));
         });
         let half = ((ui.available_width() - ui.spacing().item_spacing.x) / 2.0).max(60.0);
         egui::Grid::new("spindle_switch").num_columns(2).show(ui, |ui| {
@@ -803,9 +804,9 @@ pub fn park_and_split_ui(ui: &mut Ui, park: &mut base_core::photo_park::ParkSett
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Place (machine coordinates)"));
             ui.label(RichText::new("X").strong());
-            changed |= ui.add(egui::DragValue::new(&mut park.x).range(-100_000.0..=100_000.0).speed(1.0).suffix(" mm")).changed();
+            changed |= ui.add(egui::DragValue::new(&mut park.x).range(-100_000.0..=100_000.0).speed(1.0).unit(" mm")).changed();
             ui.label(RichText::new("Y").strong());
-            changed |= ui.add(egui::DragValue::new(&mut park.y).range(-100_000.0..=100_000.0).speed(1.0).suffix(" mm")).changed();
+            changed |= ui.add(egui::DragValue::new(&mut park.y).range(-100_000.0..=100_000.0).speed(1.0).unit(" mm")).changed();
             if ui.add_enabled(mpos.is_some(), egui::Button::new(tr("Use the current position"))).clicked() {
                 if let Some(p) = mpos {
                     park.x = (p[0] * 1000.0).round() / 1000.0;
@@ -817,7 +818,7 @@ pub fn park_and_split_ui(ui: &mut Ui, park: &mut base_core::photo_park::ParkSett
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Wait before the photo"));
             changed |= tip(
-                ui.add(egui::DragValue::new(&mut park.settle).range(0.0..=base_core::photo_park::MAX_SETTLE).speed(0.1).suffix(" s")),
+                ui.add(egui::DragValue::new(&mut park.settle).range(0.0..=base_core::photo_park::MAX_SETTLE).speed(0.1).unit(" s")),
                 &tr("The machine stops shaking and the stream of the camera catches up. A plotter that answers nothing (HPGL) needs the time of the way aside too."),
             )
             .changed();
@@ -837,7 +838,7 @@ pub fn park_and_split_ui(ui: &mut Ui, park: &mut base_core::photo_park::ParkSett
             ui.label(tr("Into"));
             changed |= ui.add(egui::DragValue::new(&mut split.parts).range(base_core::gcode_split::MIN_PARTS..=base_core::gcode_split::MAX_PARTS)).changed();
             ui.label(tr("parts, each at least"));
-            changed |= ui.add(egui::DragValue::new(&mut split.min_part).range(0.1..=10_000.0).speed(0.1).suffix(" mm")).changed();
+            changed |= ui.add(egui::DragValue::new(&mut split.min_part).range(0.1..=10_000.0).speed(0.1).unit(" mm")).changed();
         });
     });
     changed

@@ -1,6 +1,7 @@
 //! The picture of the camera of a device, kept up to date: the worker that reads it (an address, an RTSP stream, a camera of the
 //! computer), the picture as it is shown (lens correction, adjustments, the turn) as a texture, and the last picture for whoever needs
 //! it (a background, a recording). One of these serves every view of the camera.
+use crate::units_ui::UnitAfter;
 use crate::camera::{self, rotate_rgb};
 use crate::camera_stream::{self, Msg};
 use base_core::camimg::{CameraKind, CameraSource};
@@ -211,7 +212,7 @@ pub fn camera_page(ui: &mut egui::Ui, cameras: &mut Vec<CameraSource>, active: &
                             c.image.white_balance = if auto { None } else { Some(6500) };
                         }
                         if let Some(k) = &mut c.image.white_balance {
-                            ui.add(egui::DragValue::new(k).range(2500..=10_000).speed(50.0).suffix(" K"));
+                            ui.add(egui::DragValue::new(k).range(2500..=10_000).speed(50.0).unit(" K"));
                         }
                     });
                     ui.end_row();

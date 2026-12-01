@@ -1,4 +1,5 @@
 //! The settings of a plotter that does not speak G-code (EBB, HPGL), as rows of the grid of a device's connection page.
+use crate::units_ui::UnitAfter;
 use crate::i18n::tr;
 use base_core::machine::GrblVersion;
 use base_core::plotter::{FlowControl, Kinematics, PlotterSettings};
@@ -21,10 +22,10 @@ pub fn settings_rows(ui: &mut egui::Ui, version: GrblVersion, s: &mut PlotterSet
             ui.add(egui::DragValue::new(&mut s.steps_per_mm).range(1.0..=10_000.0).speed(0.5)).on_hover_text(tr("The AxiDraw has 80 steps per mm and counts Y towards the front, so its Y is reversed."));
             ui.end_row();
             ui.label(tr("Pen up"));
-            ui.add(egui::Slider::new(&mut s.pen_up_pct, 0.0..=100.0).suffix(" %"));
+            ui.add(egui::Slider::new(&mut s.pen_up_pct, 0.0..=100.0).unit(" %"));
             ui.end_row();
             ui.label(tr("Pen down"));
-            ui.add(egui::Slider::new(&mut s.pen_down_pct, 0.0..=100.0).suffix(" %"));
+            ui.add(egui::Slider::new(&mut s.pen_down_pct, 0.0..=100.0).unit(" %"));
             ui.end_row();
             ui.label(tr("Reverse"));
             ui.horizontal(|ui| {
@@ -85,7 +86,7 @@ pub fn hpgl_page(ui: &mut egui::Ui, h: &mut base_core::plotter::HpglCommands) {
         ui.horizontal(|ui| {
             field(ui, &mut h.speed, "VS{speed};");
             ui.label(tr("at most"));
-            ui.add(egui::DragValue::new(&mut h.max_speed).range(1..=1000).suffix(" cm/s"));
+            ui.add(egui::DragValue::new(&mut h.max_speed).range(1..=1000).unit(" cm/s"));
         })
         .response
         .on_hover_text(tr("Sent when the speed of the drawing changes; empty: never (the plotter keeps its own)."));
@@ -93,7 +94,7 @@ pub fn hpgl_page(ui: &mut egui::Ui, h: &mut base_core::plotter::HpglCommands) {
         ui.label(tr("Force"));
         ui.horizontal(|ui| {
             field(ui, &mut h.force, "FS{force};");
-            ui.add(egui::DragValue::new(&mut h.force_value).range(0..=10_000).suffix(" g"));
+            ui.add(egui::DragValue::new(&mut h.force_value).range(0..=10_000).unit(" g"));
         })
         .response
         .on_hover_text(tr("How hard the pen or the knife presses, sent once at the start; 0: never (the plotter keeps its own)."));
