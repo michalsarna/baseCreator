@@ -3,6 +3,11 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.1.0
+
+- **A text no longer vanishes when another font is chosen**: the letters a font does not have (a font of one script without Latin letters, such as many fonts of Arabic, Hebrew or Indic scripts) come from the fonts of the program, and a font of signs (Wingdings, Webdings, Symbol and the like) gives its signs for the letters typed, as in other programs. A font is found by the name the list shows: a font of ornaments that gives the same family as its second name is not taken for it.
+- **The list of fonts shows each font**: beside the name, ABCabc written in that font.
+
 ## v3.0.9
 
 - **The units are written after the fields, not inside them**: in every field of a number with a unit (mm, mm/min, rpm, %, °, s and the others) and on the sliders the field holds only the number and the unit stands beside it (`units_ui::UnitAfter`, `.unit(" mm")` in place of `.suffix`).
