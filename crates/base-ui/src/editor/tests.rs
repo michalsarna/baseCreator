@@ -771,6 +771,12 @@ fn the_arrows_change_the_font_in_the_open_list_and_it_shows_ten() {
     assert!(row > 0.0, "the list is open");
     let seen = popup.height() / row;
     assert!((10.5..13.5).contains(&seen), "about ten names and the search field: {seen} rows of {row}");
+    // Beside each name a sample of the font, made for the names in sight a few at a time.
+    for _ in 0..4 {
+        frame(&mut h, vec![]);
+    }
+    let (made, pictures) = super::text_ui::samples_made(&ctx);
+    assert!((10..=30).contains(&made) && pictures >= 8, "samples of the fonts in sight only: {made} made, {pictures} pictures");
 }
 
 /// The picture of the import window zooms and moves as in the trace window: the zoom button, a drag, a double click.

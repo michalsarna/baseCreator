@@ -24,6 +24,95 @@ pub fn place<H: EditorHost>(h: &mut H, at: Pt) {
 /// How many fonts the open list shows at once.
 const FONTS_SEEN: usize = 10;
 
+/// The sample of each font in the open list, written in that font.
+const SAMPLE: &str = "ABCabc";
+
+/// The sample of `family` as a picture `h` points high (white, tinted when drawn), made from the outlines of its letters;
+/// `None` when the font gives nothing.
+fn sample_image(family: &str, h: f32, ppp: f32) -> Option<egui::ColorImage> {
+    let t = TextData { text: SAMPLE.into(), family: family.into(), size: 1.0, ..Default::default() };
+    let contours = base_core::text::contours(&t);
+    let (mut x1, mut y0, mut y1) = (0.0f64, f64::MAX, f64::MIN);
+    for n in contours.iter().flat_map(|c| c.nodes.iter()) {
+        x1 = x1.max(n.p.x);
+        y0 = y0.min(n.p.y);
+        y1 = y1.max(n.p.y);
+    }
+    if contours.is_empty() || y1 <= y0 {
+        return None;
+    }
+    // The letters fill the height, the line is cut at six times the height (a very wide font).
+    let k = (h * ppp) as f64 / (y1 - y0).max(1e-6);
+    let (pw, ph) = (((x1 * k).ceil() as u32 + 2).min((h * ppp * 6.0) as u32), (h * ppp).ceil() as u32 + 2);
+    let mut pb = resvg::tiny_skia::PathBuilder::new();
+    let at = |p: base_core::geom::Pt| ((p.x * k) as f32 + 1.0, ((p.y - y0) * k) as f32 + 1.0);
+    for c in contours.iter() {
+        let Some(first) = c.nodes.first() else { continue };
+        let (x, y) = at(first.p);
+        pb.move_to(x, y);
+        let segs = c.nodes.windows(2).map(|w| (w[0], w[1])).chain(c.closed.then(|| (c.nodes[c.nodes.len() - 1], *first)));
+        for (a, b) in segs {
+            let ((ax, ay), (bx, by), (x, y)) = (at(a.hout), at(b.hin), at(b.p));
+            pb.cubic_to(ax, ay, bx, by, x, y);
+        }
+        pb.close();
+    }
+    let path = pb.finish()?;
+    let mut pm = resvg::tiny_skia::Pixmap::new(pw, ph)?;
+    let mut paint = resvg::tiny_skia::Paint::default();
+    paint.set_color(resvg::tiny_skia::Color::WHITE);
+    paint.anti_alias = true;
+    pm.fill_path(&path, &paint, resvg::tiny_skia::FillRule::Winding, resvg::tiny_skia::Transform::identity(), None);
+    Some(egui::ColorImage::from_rgba_premultiplied([pw as usize, ph as usize], pm.data()))
+}
+
+/// The samples made so far, by font; a few new ones each frame so that the list opens at once.
+#[derive(Clone, Default)]
+struct Samples(std::sync::Arc<std::sync::Mutex<std::collections::HashMap<String, Option<egui::TextureHandle>>>>);
+
+/// How many samples of fonts were made, and how many of them are pictures.
+#[cfg(test)]
+pub(super) fn samples_made(ctx: &egui::Context) -> (usize, usize) {
+    let s: Samples = ctx.data_mut(|d| d.get_temp_mut_or_default::<Samples>(egui::Id::unique("font_samples")).clone());
+    let m = s.0.lock().unwrap();
+    (m.len(), m.values().filter(|t| t.is_some()).count())
+}
+
+/// One row of the open list: the name of the font, and its sample beside it once it is made.
+fn font_row(ui: &mut egui::Ui, fam: &str, selected: bool, samples: &Samples, budget: &mut usize) -> egui::Response {
+    let h = ui.spacing().interact_size.y;
+    let (rect, r) = ui.allocate_exact_size(egui::vec2(ui.available_width(), h), egui::Sense::click());
+    if !ui.is_rect_visible(rect) {
+        return r;
+    }
+    let vis = ui.style().interact_selectable(&r, selected);
+    if selected || r.hovered() || r.highlighted() || r.has_focus() {
+        ui.painter().rect_filled(rect, vis.corner_radius, vis.weak_bg_fill);
+    }
+    let tex = {
+        let mut map = samples.0.lock().unwrap_or_else(|e| e.into_inner());
+        if !map.contains_key(fam) && *budget > 0 {
+            *budget -= 1;
+            let img = sample_image(fam, h * 0.7, ui.ctx().pixels_per_point());
+            map.insert(fam.to_string(), img.map(|i| ui.ctx().load_texture(format!("font-sample-{fam}"), i, egui::TextureOptions::LINEAR)));
+        } else if !map.contains_key(fam) {
+            ui.ctx().request_repaint();
+        }
+        map.get(fam).cloned().flatten()
+    };
+    // The sample at the right end of the row, the name before it (cut when it is long).
+    let ppp = ui.ctx().pixels_per_point();
+    let size = tex.as_ref().map_or(egui::vec2(h * 3.6, h), |t| egui::vec2(t.size()[0] as f32 / ppp, t.size()[1] as f32 / ppp));
+    let img = egui::Rect::from_min_size(egui::pos2(rect.right() - 4.0 - size.x, rect.center().y - size.y / 2.0), size);
+    let name_rect = egui::Rect::from_min_max(rect.min, egui::pos2(img.left() - 8.0, rect.bottom()));
+    let galley = ui.painter().layout_no_wrap(fam.to_string(), egui::TextStyle::Button.resolve(ui.style()), vis.text_color());
+    ui.painter().with_clip_rect(name_rect.intersect(ui.clip_rect())).galley(egui::pos2(rect.left() + 4.0, rect.center().y - galley.size().y / 2.0), galley, vis.text_color());
+    if let Some(tex) = tex {
+        ui.painter().image(tex.id(), img, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), vis.text_color());
+    }
+    r
+}
+
 /// The font `by` places down (negative: up) the list from `current`, kept inside the list; the first one when `current` is
 /// not in it (it was filtered out). `None` when there is nothing to move.
 fn step_family(list: &[String], current: &str, by: i32) -> Option<String> {
@@ -59,6 +148,10 @@ pub fn section<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
         let row = ui.spacing().interact_size.y + ui.spacing().item_spacing.y;
         let list_h = row * FONTS_SEEN as f32;
         egui::ComboBox::from_id_salt("font_family").width(190.0).height(list_h + 3.0 * row).selected_text(t.family.clone()).show_ui(ui, |ui| {
+            // Wider than the button: the name of each font and its sample beside it.
+            ui.set_min_width(340.0);
+            let samples: Samples = ui.ctx().data_mut(|d| d.get_temp_mut_or_default::<Samples>(egui::Id::unique("font_samples")).clone());
+            let mut budget = 6;
             // The arrows go through the open list and change the font at once (taken before the search field sees them).
             let (down, up) = ui.input_mut(|i| (i.count_and_consume_key(egui::Modifiers::NONE, egui::Key::ArrowDown), i.count_and_consume_key(egui::Modifiers::NONE, egui::Key::ArrowUp)));
             ui.add(egui::TextEdit::singleline(&mut h.ed_mut().font_filter).hint_text(tr("Search")));
@@ -71,7 +164,7 @@ pub fn section<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
             }
             egui::ScrollArea::vertical().max_height(list_h).auto_shrink([false, true]).show(ui, |ui| {
                 for fam in shown {
-                    let r = ui.selectable_label(t.family == fam, &fam);
+                    let r = font_row(ui, &fam, t.family == fam, &samples, &mut budget);
                     if stepped.as_ref() == Some(&fam) {
                         r.scroll_to_me(None);
                     }
@@ -128,7 +221,18 @@ pub fn section<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
 
 #[cfg(test)]
 mod tests {
-    use super::step_family;
+    use super::{sample_image, step_family};
+
+    /// The sample of a font is a picture of ABCabc in it, as high as asked, wider than high, and not the same in another font.
+    #[test]
+    fn the_sample_of_a_font_is_its_letters() {
+        let a = sample_image("Noto Sans", 14.0, 2.0).expect("a sample");
+        assert!((28..=32).contains(&a.size[1]) && a.size[0] > a.size[1] * 2, "{:?}", a.size);
+        let ink = |i: &egui::ColorImage| i.pixels.iter().filter(|p| p.a() > 128).count();
+        assert!(ink(&a) > 100, "the letters are drawn");
+        let b = sample_image("Noto Sans Mono", 14.0, 2.0).expect("a sample");
+        assert!(a.size != b.size || ink(&a) != ink(&b), "another font, another sample");
+    }
 
     #[test]
     fn the_arrows_step_through_the_fonts_and_stop_at_the_ends() {

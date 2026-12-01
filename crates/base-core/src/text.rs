@@ -61,17 +61,60 @@ pub fn families() -> Vec<String> {
     v
 }
 
-fn find_face(t: &TextData) -> Option<fontdb::ID> {
+/// The face of `name` closest to the weight and style asked for. A face counts when the family is its first name (the one the
+/// list of fonts shows): a font of ornaments may give a text family as its second name, and it has no letters.
+fn face_of(name: &str, bold: bool, italic: bool) -> Option<fontdb::ID> {
     let db = db();
-    let q = |name: &str| {
+    let weight = if bold { 700i32 } else { 400 };
+    let own = db
+        .faces()
+        .filter(|f| f.families.first().is_some_and(|(n, _)| n == name))
+        .min_by_key(|f| ((f.style != fontdb::Style::Normal) != italic, f.stretch != fontdb::Stretch::Normal, (f.weight.0 as i32 - weight).abs()))
+        .map(|f| f.id);
+    own.or_else(|| {
         db.query(&fontdb::Query {
             families: &[fontdb::Family::Name(name)],
-            weight: if t.bold { fontdb::Weight::BOLD } else { fontdb::Weight::NORMAL },
+            weight: if bold { fontdb::Weight::BOLD } else { fontdb::Weight::NORMAL },
             stretch: fontdb::Stretch::Normal,
-            style: if t.italic { fontdb::Style::Italic } else { fontdb::Style::Normal },
+            style: if italic { fontdb::Style::Italic } else { fontdb::Style::Normal },
         })
+    })
+}
+
+fn find_face(t: &TextData) -> Option<fontdb::ID> {
+    face_of(&t.family, t.bold, t.italic).or_else(|| face_of(DEFAULT_FAMILY, t.bold, t.italic))
+}
+
+/// The fonts of the program, in the order they are asked for a letter the font of the text does not have.
+const FALLBACK_FAMILIES: [&str; 3] = [DEFAULT_FAMILY, "Noto Sans SC", "Noto Sans Devanagari"];
+
+/// The data of a face, read once (system fonts are files, read again at every use otherwise).
+fn face_data(id: fontdb::ID) -> Option<(Arc<dyn AsRef<[u8]> + Send + Sync>, u32)> {
+    static CACHE: OnceLock<Mutex<HashMap<fontdb::ID, (Arc<dyn AsRef<[u8]> + Send + Sync>, u32)>>> = OnceLock::new();
+    let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Some(hit) = cache.lock().ok().and_then(|c| c.get(&id).cloned()) {
+        return Some(hit);
+    }
+    let got: (Arc<dyn AsRef<[u8]> + Send + Sync>, u32) = match db().face_source(id)? {
+        (fontdb::Source::Binary(b), i) => (b, i),
+        _ => db().with_face_data(id, |d, i| (Arc::new(d.to_vec()) as Arc<dyn AsRef<[u8]> + Send + Sync>, i))?,
     };
-    q(&t.family).or_else(|| q(DEFAULT_FAMILY))
+    if let Ok(mut c) = cache.lock() {
+        c.insert(id, got.clone());
+    }
+    Some(got)
+}
+
+/// The glyph of `c` in `face`. A symbol font (Wingdings, Symbol, Webdings and the like) keeps its signs at U+F000 + the code of
+/// the letter: typed letters give its signs, as in other programs.
+fn glyph_of(face: &ttf_parser::Face, c: char) -> Option<ttf_parser::GlyphId> {
+    face.glyph_index(c).filter(|g| g.0 != 0).or_else(|| {
+        let code = c as u32;
+        if code >= 0x100 {
+            return None;
+        }
+        face.tables().cmap?.subtables.into_iter().filter(|s| s.platform_id == ttf_parser::PlatformId::Windows && s.encoding_id == 0).find_map(|s| s.glyph_index(0xF000 + code).filter(|g| g.0 != 0))
+    })
 }
 
 struct Collector {
@@ -136,36 +179,45 @@ impl ttf_parser::OutlineBuilder for Collector {
 fn layout(t: &TextData) -> Vec<Contour> {
     let Some(id) = find_face(t) else { return vec![] };
     let size = t.size.max(0.1);
-    let mut out = vec![];
-    db().with_face_data(id, |data, index| {
-        let Ok(face) = ttf_parser::Face::parse(data, index) else { return };
-        let upem = face.units_per_em().max(1) as f64;
-        let s = size / upem;
-        let advance_of = |c: char| face.glyph_index(c).and_then(|g| face.glyph_hor_advance(g)).map(|a| a as f64 * s).unwrap_or(size * 0.3);
-        let lines: Vec<&str> = t.text.split('\n').collect();
-        let widths: Vec<f64> = lines.iter().map(|l| l.chars().map(|c| advance_of(c) + t.spacing * size).sum::<f64>()).collect();
-        let max_w = widths.iter().cloned().fold(0.0, f64::max);
-        let ascent = face.ascender() as f64 * s;
-        for (li, line) in lines.iter().enumerate() {
-            let shift = match t.align {
-                1 => (max_w - widths[li]) / 2.0,
-                2 => max_w - widths[li],
-                _ => 0.0,
-            };
-            let mut pen = shift;
-            let baseline = ascent + li as f64 * t.line_spacing * size;
-            for c in line.chars() {
-                if let Some(g) = face.glyph_index(c) {
-                    let mut col = Collector { contours: vec![], cur: vec![], last: Pt::default(), ox: pen, oy: baseline, s };
-                    if face.outline_glyph(g, &mut col).is_some() {
-                        col.end(false);
-                        out.extend(col.contours);
-                    }
-                }
-                pen += advance_of(c) + t.spacing * size;
-            }
+    // The font of the text first, then the fonts of the program for the letters it does not have (a font of one script
+    // without Latin letters, a font of signs): a text never comes out empty because of its font.
+    let mut ids = vec![id];
+    for f in FALLBACK_FAMILIES {
+        if let Some(fid) = face_of(f, t.bold, t.italic).filter(|fid| !ids.contains(fid)) {
+            ids.push(fid);
         }
-    });
+    }
+    let data: Vec<_> = ids.iter().filter_map(|&i| face_data(i)).collect();
+    let faces: Vec<ttf_parser::Face> = data.iter().filter_map(|(d, i)| ttf_parser::Face::parse((**d).as_ref(), *i).ok()).collect();
+    let Some(main) = faces.first() else { return vec![] };
+    // The face and the glyph of each letter; a letter no font has takes the room of a narrow space.
+    let pick = |c: char| faces.iter().find_map(|f| glyph_of(f, c).map(|g| (f, g)));
+    let scale = |f: &ttf_parser::Face| size / f.units_per_em().max(1) as f64;
+    let advance_of = |c: char| pick(c).and_then(|(f, g)| f.glyph_hor_advance(g).map(|a| a as f64 * scale(f))).unwrap_or(size * 0.3);
+    let lines: Vec<&str> = t.text.split('\n').collect();
+    let widths: Vec<f64> = lines.iter().map(|l| l.chars().map(|c| advance_of(c) + t.spacing * size).sum::<f64>()).collect();
+    let max_w = widths.iter().cloned().fold(0.0, f64::max);
+    let ascent = main.ascender() as f64 * scale(main);
+    let mut out = vec![];
+    for (li, line) in lines.iter().enumerate() {
+        let shift = match t.align {
+            1 => (max_w - widths[li]) / 2.0,
+            2 => max_w - widths[li],
+            _ => 0.0,
+        };
+        let mut pen = shift;
+        let baseline = ascent + li as f64 * t.line_spacing * size;
+        for c in line.chars() {
+            if let Some((f, g)) = pick(c) {
+                let mut col = Collector { contours: vec![], cur: vec![], last: Pt::default(), ox: pen, oy: baseline, s: scale(f) };
+                if f.outline_glyph(g, &mut col).is_some() {
+                    col.end(false);
+                    out.extend(col.contours);
+                }
+            }
+            pen += advance_of(c) + t.spacing * size;
+        }
+    }
     out
 }
 
@@ -198,4 +250,38 @@ pub fn contours(t: &TextData) -> Arc<Vec<Contour>> {
         c.insert(key, v.clone());
     }
     v
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn outline(family: &str, text: &str) -> Vec<usize> {
+        contours(&TextData { text: text.into(), family: family.into(), ..Default::default() }).iter().map(|c| c.nodes.len()).collect()
+    }
+
+    /// A font without some letters (one script only, or signs only) takes them from the fonts of the program: the text does not
+    /// vanish when such a font is chosen.
+    #[test]
+    fn letters_a_font_does_not_have_come_from_the_fonts_of_the_program() {
+        let devanagari = outline("Noto Sans Devanagari", "अ");
+        assert!(!devanagari.is_empty());
+        assert_eq!(outline("Noto Sans SC", "अ"), devanagari, "the Chinese font has no Devanagari: the letter comes from the Devanagari font");
+        assert_eq!(outline("Noto Sans Mono", "अ"), devanagari);
+        assert!(!outline("Noto Sans Devanagari", "Great intentions").is_empty());
+        // Every font of the machine gives a text with Latin letters.
+        for f in families() {
+            assert!(!outline(&f, "Great intentions").is_empty(), "{f} gives an empty text");
+        }
+    }
+
+    /// A font of signs (Wingdings and the like) keeps them under U+F000 + the code of the letter: a typed letter gives its sign,
+    /// not a letter of another font.
+    #[test]
+    fn a_symbol_font_gives_its_signs_for_the_letters() {
+        let Some(f) = ["Wingdings", "Webdings", "Symbol"].into_iter().find(|f| families().iter().any(|g| g == f)) else { return };
+        let sign = outline(f, "A");
+        assert!(!sign.is_empty(), "{f}");
+        assert_ne!(sign, outline(DEFAULT_FAMILY, "A"), "{f} gives its own sign");
+    }
 }
