@@ -228,7 +228,7 @@ pub enum Answer {
 /// The question: save the work of this tab before closing? `None` while nothing was chosen (Escape is Cancel).
 pub fn ask_save(ctx: &egui::Context, title: &str, green: Color32) -> Option<Answer> {
     let mut choice = None;
-    egui::Window::new("close_dialog").title_bar(false).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+    let shown = egui::Window::new("close_dialog").title_bar(false).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
         ui.set_min_width(420.0);
         ui.add_space(6.0);
         ui.label(RichText::new(tr("Save your work before closing?")).size(18.0).strong());
@@ -239,21 +239,45 @@ pub fn ask_save(ctx: &egui::Context, title: &str, green: Color32) -> Option<Answ
         ui.horizontal(|ui| {
             let size = egui::vec2((ui.available_width() - 2.0 * ui.spacing().item_spacing.x) / 3.0, 38.0);
             let save = egui::Button::new(RichText::new(tr("Save")).size(15.0).color(Color32::WHITE).strong()).fill(green);
-            if ui.add_sized(size, save).clicked() {
-                choice = Some(Answer::Save);
-            }
+            let save = ui.add_sized(size, save);
             let discard = egui::Button::new(RichText::new(tr("Discard")).size(15.0).color(Color32::WHITE).strong()).fill(Color32::from_rgb(0xc0, 0x30, 0x30));
-            if ui.add_sized(size, discard).clicked() {
-                choice = Some(Answer::Discard);
-            }
-            if ui.add_sized(size, egui::Button::new(RichText::new(tr("Cancel")).size(15.0))).clicked() {
-                choice = Some(Answer::Cancel);
+            let discard = ui.add_sized(size, discard);
+            let cancel = ui.add_sized(size, egui::Button::new(RichText::new(tr("Cancel")).size(15.0)));
+            let buttons = [(&save, Answer::Save), (&discard, Answer::Discard), (&cancel, Answer::Cancel)];
+            // Save is chosen when the question comes (Enter saves); Tab and Shift+Tab (or the arrows) go through the three, round
+            // and round, and Enter or Space takes the one with the frame.
+            let at = egui::Id::unique("close_dialog_choice");
+            let (fwd, back) = ui.input(|i| {
+                let tab = |shift: bool| i.events.iter().any(|e| matches!(e, egui::Event::Key { key: egui::Key::Tab, pressed: true, modifiers, .. } if modifiers.shift == shift));
+                (tab(false) || i.key_pressed(egui::Key::ArrowRight), tab(true) || i.key_pressed(egui::Key::ArrowLeft))
+            });
+            let mut k: usize = ui.data(|d| d.get_temp(at)).unwrap_or(0);
+            k = (k + 3 + fwd as usize - back as usize) % 3;
+            ui.data_mut(|d| d.insert_temp(at, k));
+            buttons[k].0.request_focus();
+            let take = ui.input(|i| i.key_pressed(egui::Key::Enter) || i.key_pressed(egui::Key::Space));
+            for (i, (b, answer)) in buttons.into_iter().enumerate() {
+                if i == k {
+                    ui.painter().rect_stroke(b.rect.expand(3.0), 6.0, egui::Stroke::new(2.0, theme::text()), egui::StrokeKind::Outside);
+                }
+                // The key takes the one with the frame, whichever button egui itself gave the keyboard to.
+                if if take { i == k } else { b.clicked() } {
+                    choice = Some(answer);
+                }
             }
         });
         ui.add_space(4.0);
     });
+    // Nothing behind the question takes the keyboard (Tab stays among its buttons) or the mouse.
+    if let Some(w) = shown {
+        ctx.memory_mut(|m| m.set_modal_layer(w.response.layer_id));
+    }
     if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
         choice = Some(Answer::Cancel);
+    }
+    if choice.is_some() {
+        // The next question starts on Save again.
+        ctx.data_mut(|d| d.remove::<usize>(egui::Id::unique("close_dialog_choice")));
     }
     choice
 }
@@ -375,6 +399,55 @@ pub fn quit_tick<H: TabHost>(h: &mut H, ctx: &egui::Context, green: Color32) -> 
 
 #[cfg(test)]
 mod tests {
+    /// The answer given to the question about saving after the keys `keys` (one per frame), each followed by a frame without
+    /// keys. A text field behind the question has the keyboard when it comes.
+    fn answer_after(keys: &[(egui::Key, bool)]) -> (Option<Answer>, String) {
+        let ctx = egui::Context::default();
+        let mut text = String::new();
+        let field = egui::Id::unique("field_behind");
+        let mut got = None;
+        let mut frame = |events: Vec<egui::Event>, text: &mut String, ask: bool| {
+            let mut out = ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    let r = ui.add(egui::TextEdit::singleline(text).id(field));
+                    if !ask {
+                        r.request_focus();
+                    }
+                });
+                if ask {
+                    if let Some(a) = ask_save(ui.ctx(), "Drawing", Color32::GREEN) {
+                        got.get_or_insert(a);
+                    }
+                }
+            });
+            out.textures_delta.clear();
+        };
+        frame(vec![], &mut text, false);
+        frame(vec![], &mut text, false);
+        frame(vec![], &mut text, true);
+        frame(vec![], &mut text, true);
+        let key = |k: egui::Key, shift: bool| egui::Event::Key { key: k, physical_key: None, pressed: true, repeat: false, modifiers: if shift { egui::Modifiers::SHIFT } else { egui::Modifiers::NONE } };
+        for &(k, shift) in keys {
+            frame(vec![key(k, shift)], &mut text, true);
+            frame(vec![], &mut text, true);
+        }
+        (got, text)
+    }
+
+    /// Save is chosen when the question comes: Enter saves. Tab goes on to Discard and Cancel and back to Save, Shift+Tab goes
+    /// back; the text field behind gets none of the keys.
+    #[test]
+    fn enter_saves_and_tab_goes_through_the_answers() {
+        use egui::Key::{Enter, Space, Tab};
+        assert_eq!(answer_after(&[(Enter, false)]), (Some(Answer::Save), String::new()));
+        assert_eq!(answer_after(&[(Tab, false), (Enter, false)]).0, Some(Answer::Discard));
+        assert_eq!(answer_after(&[(Tab, false), (Tab, false), (Enter, false)]).0, Some(Answer::Cancel));
+        assert_eq!(answer_after(&[(Tab, false), (Tab, false), (Tab, false), (Enter, false)]).0, Some(Answer::Save), "after the last the first");
+        assert_eq!(answer_after(&[(Tab, false), (Tab, false), (Tab, true), (Space, false)]), (Some(Answer::Discard), String::new()), "Shift+Tab goes back");
+        assert_eq!(answer_after(&[(Tab, true), (Enter, false)]).0, Some(Answer::Cancel), "before the first the last");
+        assert_eq!(answer_after(&[]).0, None, "nothing without a key");
+    }
+
     #[test]
     fn the_extra_tab_is_drawn_after_the_drawings_and_takes_the_active_mark() {
         let ctx = egui::Context::default();

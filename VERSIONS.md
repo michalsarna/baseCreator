@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.1.1
+
+- **The question about saving before closing answers to the keyboard**: **Save** has the frame when it comes, so Enter (or Space) saves; Tab and Shift+Tab (or the arrows) move the frame through Save, Discard and Cancel, round and round, and Escape cancels. Nothing behind the question takes the keys or the mouse while it is open.
+
 ## v3.1.0
 
 - **A text no longer vanishes when another font is chosen**: the letters a font does not have (a font of one script without Latin letters, such as many fonts of Arabic, Hebrew or Indic scripts) come from the fonts of the program, and a font of signs (Wingdings, Webdings, Symbol and the like) gives its signs for the letters typed, as in other programs. A font is found by the name the list shows: a font of ornaments that gives the same family as its second name is not taken for it.
