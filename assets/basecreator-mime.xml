@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The project files of BaseCreator, LightCreator, MillCreator and PenCreator (each program installs the same type). -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-creator-project">
+    <comment>Creator project</comment>
+    <glob pattern="*.cre"/>
+  </mime-type>
+</mime-info>

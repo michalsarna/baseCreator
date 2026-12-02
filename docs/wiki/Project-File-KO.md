@@ -26,6 +26,15 @@ BaseCreator는 LightCreator, MillCreator, PenCreator도 저장하는 프로젝�
 
 파일이 있는 프로젝트는 변경 후 약 20초가 지나면 저절로 그 파일에 저장됩니다. [설정과 파일](Settings-and-Files-KO)을 참고하십시오.
 
+## 프로젝트 그림
+
+저장할 때마다 파일에 도면의 작은 그림을 넣습니다(PNG, 파일 맨 앞, 저장할 때마다 새로 만듦). 보호된 프로젝트에서는 암호화 안에 들어 있으므로 비밀번호 없이는 도면의 어떤 부분도 보이지 않습니다.
+
+* **시작 화면**은 최근 프로젝트마다 옆에 그림을 보여 주고, 프로젝트를 가리키면 파일 위치와 함께 더 큰 그림을 보여 줍니다.
+* **macOS**: Finder가 프로그램이 저장한 프로젝트의 아이콘으로 그림을 보여 줍니다.
+* **Linux**: 패키지(.deb, .rpm)에 파일 형식 `application/x-creator-project`와 썸네일러가 들어 있어 파일 관리자(Files, Dolphin, Thunar…)가 `.cre`의 도면을 보여 줍니다. 직접 실행: `basecreator --thumbnail project.cre picture.png [size]`.
+* **Windows**: 탐색기는 파일 형식의 아이콘을 보여 줍니다.
+
 ## 비밀번호 보호
 
 > ⚠️ 이 절은 영어판을 기계 번역한 것입니다.

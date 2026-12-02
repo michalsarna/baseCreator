@@ -37,6 +37,8 @@ extended-description = "Draw shapes or import SVG, PDF, DXF and LightBurn files,
 assets = [
   ["target/release/basecreator", "usr/bin/", "755"],
   ["../../assets/basecreator.desktop", "usr/share/applications/", "644"],
+  ["../../assets/basecreator-mime.xml", "usr/share/mime/packages/basecreator.xml", "644"],
+  ["../../assets/basecreator.thumbnailer", "usr/share/thumbnailers/basecreator.thumbnailer", "644"],
   ["../../assets/icons/icon-48.png", "usr/share/icons/hicolor/48x48/apps/basecreator.png", "644"],
   ["../../assets/icons/icon-128.png", "usr/share/icons/hicolor/128x128/apps/basecreator.png", "644"],
   ["../../assets/icons/icon-256.png", "usr/share/icons/hicolor/256x256/apps/basecreator.png", "644"],
@@ -51,6 +53,8 @@ assets = [
 assets = [
   { source = "target/release/basecreator", dest = "/usr/bin/basecreator", mode = "755" },
   { source = "assets/basecreator.desktop", dest = "/usr/share/applications/basecreator.desktop", mode = "644" },
+  { source = "assets/basecreator-mime.xml", dest = "/usr/share/mime/packages/basecreator.xml", mode = "644" },
+  { source = "assets/basecreator.thumbnailer", dest = "/usr/share/thumbnailers/basecreator.thumbnailer", mode = "644" },
   { source = "assets/icons/icon-48.png", dest = "/usr/share/icons/hicolor/48x48/apps/basecreator.png", mode = "644" },
   { source = "assets/icons/icon-128.png", dest = "/usr/share/icons/hicolor/128x128/apps/basecreator.png", mode = "644" },
   { source = "assets/icons/icon-256.png", dest = "/usr/share/icons/hicolor/256x256/apps/basecreator.png", mode = "644" },

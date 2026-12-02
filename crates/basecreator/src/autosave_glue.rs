@@ -36,6 +36,7 @@ impl App {
                 let r = autosave::write_atomic(p, &text);
                 if r.is_ok() {
                     self.saved_rev = self.rev;
+                    base_ui::start::set_file_icon(p);
                 }
                 r
             }

@@ -24,6 +24,15 @@ Każdy wpis ma imię i nazwisko, e-mail i dowolny tekst (firma, strona WWW…), 
 
 Projekt mający plik jest zapisywany sam około 20 sekund po zmianie. Zobacz [Ustawienia i pliki](Ustawienia-i-pliki).
 
+## Obrazek projektu
+
+Każdy zapis umieszcza w pliku mały obrazek rysunku (PNG, na początku pliku, robiony od nowa przy każdym zapisie). W projekcie chronionym hasłem jest wewnątrz szyfrowania, więc bez hasła nic z rysunku nie widać.
+
+* **Ekran startowy** pokazuje go przy każdym ostatnim projekcie; wskazanie projektu pokazuje większy, z miejscem pliku.
+* **macOS**: Finder pokazuje obrazek jako ikonę projektu zapisanego przez program.
+* **Linux**: pakiety (.deb, .rpm) przynoszą typ pliku `application/x-creator-project` i program miniatur, więc menedżery plików (Pliki, Dolphin, Thunar…) pokazują rysunek pliku `.cre`. Ręcznie: `basecreator --thumbnail projekt.cre obrazek.png [rozmiar]`.
+* **Windows**: Eksplorator pokazuje ikonę rodzaju pliku.
+
 ## Ochrona hasłem
 
 Projekt można chronić hasłami: w **Ustawieniach projektu…** LightCreatora, MillCreatora i PenCreatora oraz w **Plik → Ustawienia strony…** BaseCreatora, w części **Ochrona**.

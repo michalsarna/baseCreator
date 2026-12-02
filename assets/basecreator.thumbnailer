@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=basecreator
+Exec=basecreator --thumbnail %i %o %s
+MimeType=application/x-creator-project;

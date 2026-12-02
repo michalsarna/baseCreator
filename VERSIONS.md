@@ -3,6 +3,11 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.5.2 (not released yet)
+
+- **The start screen shows the picture of each recent project** (a bigger one when pointed at), as in the other programs.
+- **BaseCreator shows the pictures of projects outside the program too**, as LightCreator, MillCreator and PenCreator do: on a Mac a saved project gets the picture of its drawing as its icon in the Finder, and on Linux the packages (.deb, .rpm) bring the type of file `application/x-creator-project` and a thumbnailer (`basecreator --thumbnail <project> <picture.png> [size]`), so the file browsers show the drawing of a `.cre`.
+
 ## v3.5.1
 
 - **BaseCreator has the MCP server too**: `basecreator --mcp` lets an AI assistant (Claude Desktop, Claude Code and others) draw, open and save projects, with the same tools as LightCreator, MillCreator and PenCreator, and *Program options* has the *MCP server* switch under the web server. See the wiki page *AI assistants (MCP)*.
