@@ -47,6 +47,9 @@ struct SceneWire {
 #[derive(Serialize)]
 struct WireRef<'a> {
     format: u32,
+    /// The small picture of the drawing (PNG in base64, `thumbnail`), first in the file so that file browsers find it at once.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    thumbnail: Option<String>,
     description: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     authorship: Option<&'a Authorship>,
@@ -66,6 +69,10 @@ struct SceneRef<'a> {
 #[derive(Deserialize)]
 struct Wire {
     format: u32,
+    /// Made again at every save: not kept.
+    #[serde(default)]
+    #[allow(dead_code)]
+    thumbnail: Option<serde::de::IgnoredAny>,
     #[serde(default)]
     description: String,
     #[serde(default)]
@@ -87,7 +94,9 @@ impl Project {
         let (next_id, next_group) = self.scene.counters();
         // A block of a later version, kept as it was read (in `extra`), is written instead of ours.
         let authorship = (!self.authorship.is_empty() && !self.extra.contains_key(AUTHORSHIP)).then_some(&self.authorship);
-        let wire = WireRef { format: FORMAT, description: &self.description, authorship, scene: SceneRef { shapes: &self.scene.shapes, next_id, next_group }, sections: &self.sections, extra: &self.extra };
+        use base64::Engine;
+        let thumbnail = crate::thumbnail::png(&self.scene).map(|png| base64::engine::general_purpose::STANDARD.encode(png));
+        let wire = WireRef { format: FORMAT, thumbnail, description: &self.description, authorship, scene: SceneRef { shapes: &self.scene.shapes, next_id, next_group }, sections: &self.sections, extra: &self.extra };
         serde_json::to_string_pretty(&wire).unwrap_or_default()
     }
 
