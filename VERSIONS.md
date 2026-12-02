@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.4.0
+
+- **A 3D mouse (3Dconnexion SpaceMouse, SpaceNavigator and the like) turns and moves the 3D views** (`spacemouse`): twist the cap to turn the object round, tilt it forward or back to tip it, push it sideways or lift and press it to move the view, pull or push it to zoom. It is read as HID, without the driver of the maker (when that driver holds the device, it may not be seen); it is looked for when a 3D view is first shown and every few seconds after, and nothing happens without one. Not on FreeBSD.
+
 ## v3.1.2
 
 - The work of the program shared out among the cores with **rayon** (a pool that steals work): the rows of the picture of a block in 3D (a row through the cuts takes longer than one through the air, so each core takes the next row when it is done), and `ops::par_map`, whose calls may now nest (the faces of a block, each with its islands) without starting more threads than there are cores.
