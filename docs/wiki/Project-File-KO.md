@@ -31,8 +31,9 @@ BaseCreator는 LightCreator, MillCreator, PenCreator도 저장하는 프로젝�
 저장할 때마다 파일에 도면의 작은 그림을 넣습니다(PNG, 파일 맨 앞, 저장할 때마다 새로 만듦). 보호된 프로젝트에서는 암호화 안에 들어 있으므로 비밀번호 없이는 도면의 어떤 부분도 보이지 않습니다.
 
 * **시작 화면**은 최근 프로젝트마다 옆에 그림을 보여 주고, 프로젝트를 가리키면 파일 위치와 함께 더 큰 그림을 보여 줍니다.
-* **macOS**: Finder가 프로그램이 저장한 프로젝트의 아이콘으로 그림을 보여 줍니다.
-* **Linux**: 패키지(.deb, .rpm)에 파일 형식 `application/x-creator-project`와 썸네일러가 들어 있어 파일 관리자(Files, Dolphin, Thunar…)가 `.cre`의 도면을 보여 줍니다. 직접 실행: `basecreator --thumbnail project.cre picture.png [size]`.
+* **macOS**: Finder가 프로그램이 저장한 프로젝트를 그 프로젝트를 만든 프로그램(LightCreator, MillCreator, PenCreator 또는 BaseCreator)의 아이콘으로 보여 줍니다.
+* **Linux**: 패키지(.deb, .rpm)에 파일 형식 `application/x-creator-project`와 썸네일러가 들어 있어 파일 관리자(Files, Dolphin, Thunar…)가 `.cre`를 그 프로젝트를 만든 프로그램의 아이콘으로 보여 줍니다. 직접 실행: `basecreator --thumbnail project.cre picture.png [size]`.
+* **보호된 프로젝트**는 파일 형식의 아이콘을 유지합니다. 누가 만들었는지는 암호화 안에 있습니다.
 * **Windows**: 탐색기는 파일 형식의 아이콘을 보여 줍니다.
 
 ## 비밀번호 보호

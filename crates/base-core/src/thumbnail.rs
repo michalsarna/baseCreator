@@ -1,6 +1,7 @@
 //! The small picture of a project kept in its file (the way SolidCraft keeps one in a design, for file browsers): the outlines of
 //! the drawing, dark on a light card, at most 256 pixels a side. A program saves it with the project ([`crate::project`]); the start
-//! screen of the programs, the thumbnailers of Linux and the icons of the Finder show it without opening the project.
+//! screen of the programs shows it without opening the project. (The Finder and the file browsers of Linux show the icon of the
+//! program that created the project instead: [`crate::file_icon`].)
 //!
 //! A protected project keeps its picture inside the encrypted text, so nothing of a protected drawing is seen without a password.
 use crate::geom::Polyline;
@@ -104,8 +105,9 @@ pub fn of_text(text: &str) -> Option<Vec<u8>> {
 }
 
 /// The thumbnailer of the programs for the file browsers of Linux (a `.thumbnailer` file names it):
-/// `<program> --thumbnail <project> <picture.png> [size]` writes the picture of the project, at most `size` pixels a side. Returns
-/// the exit code when the arguments ask for it, `None` otherwise (the program starts as usual).
+/// `<program> --thumbnail <project> <picture.png> [size]` writes the icon of the program that created the project
+/// ([`crate::file_icon`]), at most `size` pixels a side; nothing for a protected project (the icon of the kind of file stays).
+/// Returns the exit code when the arguments ask for it, `None` otherwise (the program starts as usual).
 pub fn cli(args: &[String]) -> Option<i32> {
     if args.get(1).map(String::as_str) != Some("--thumbnail") {
         return None;
@@ -116,8 +118,8 @@ pub fn cli(args: &[String]) -> Option<i32> {
     };
     let input = input.strip_prefix("file://").unwrap_or(input);
     let size: u32 = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(SIZE).clamp(16, 1024);
-    let Some(png) = of_file(std::path::Path::new(input)) else { return Some(1) };
-    let Ok(img) = image::load_from_memory(&png) else { return Some(1) };
+    let Some(png) = crate::file_icon::of_file(std::path::Path::new(input)) else { return Some(1) };
+    let Ok(img) = image::load_from_memory(png) else { return Some(1) };
     let img = if img.width().max(img.height()) > size { img.thumbnail(size, size) } else { img };
     Some(if img.save_with_format(output, image::ImageFormat::Png).is_ok() { 0 } else { 1 })
 }
@@ -143,20 +145,27 @@ mod tests {
         assert!(img.get_pixel(30, img.height() / 2).0[0] > 200);
     }
 
-    /// The thumbnailer writes the picture of a project file at the size asked, and says when it cannot.
+    /// The thumbnailer writes the icon of the program that created a project file at the size asked, and says when it cannot.
     #[test]
-    fn the_thumbnailer_writes_the_picture_of_a_file() {
+    fn the_thumbnailer_writes_the_icon_of_the_creator() {
         let dir = std::env::temp_dir().join(format!("thumbs-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut s = Scene::default();
         s.add(0, Kind::Rect { w: 100.0, h: 50.0 }, Xf::translate(0.0, 0.0));
         let cre = dir.join("a.cre");
-        std::fs::write(&cre, crate::project::Project::new(s).to_json()).unwrap();
+        let mut p = crate::project::Project::new(s);
+        let none = dir.join("none.cre");
+        std::fs::write(&none, p.to_json()).unwrap();
+        p.authorship.stamp(crate::authorship::Signer { name: "", email: "", other: "", program: "MillCreator", version: "v1" }, 1_700_000_000, false);
+        std::fs::write(&cre, p.to_json()).unwrap();
         let out = dir.join("a.png");
         let args = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         assert_eq!(cli(&args(&["lc", "--thumbnail", &format!("file://{}", cre.display()), &out.display().to_string(), "128"])), Some(0));
         let img = image::open(&out).unwrap();
-        assert_eq!(img.width(), 128);
+        assert_eq!((img.width(), img.height()), (128, 128));
+        let icon = image::load_from_memory(crate::file_icon::program_icon("MillCreator").unwrap()).unwrap().thumbnail(128, 128);
+        assert_eq!(img.to_rgba8(), icon.to_rgba8(), "the icon of MillCreator, which created it");
+        assert_eq!(cli(&args(&["lc", "--thumbnail", &none.display().to_string(), &out.display().to_string()])), Some(1), "no creator");
         assert_eq!(cli(&args(&["lc", "--thumbnail", "/no/such.cre", &out.display().to_string()])), Some(1));
         assert_eq!(cli(&args(&["lc", "drawing.cre"])), None, "a file to open is not this");
         let _ = std::fs::remove_dir_all(&dir);
