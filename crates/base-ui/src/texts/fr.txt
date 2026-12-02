@@ -1616,3 +1616,6 @@
 1615|Afficher la ligne suivante avec une erreur
 1616|Effacer les marques
 1617|Retirer les marques rouges jusqu’au prochain travail
+1618|Dessiner la vue 3D avec la carte graphique
+1619|Plus rapide et fluide pendant la rotation de la vue. Désactivé : le processeur la dessine.
+1620|La carte graphique n'a pas pu dessiner la vue 3D : le processeur la dessine.

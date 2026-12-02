@@ -1616,3 +1616,6 @@
 1615|A következő hibás sor megjelenítése
 1616|Jelölések törlése
 1617|A piros jelölések eltávolítása a következő feladatig
+1618|A 3D nézet rajzolása a videokártyával
+1619|Gyorsabb, és a nézet forgatásakor is gördülékeny. Kikapcsolva: a processzor rajzolja.
+1620|A videokártya nem tudta megrajzolni a 3D nézetet: a processzor rajzolja.

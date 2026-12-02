@@ -1616,3 +1616,6 @@
 1615|Rodyti kitą eilutę su klaida
 1616|Išvalyti žymes
 1617|Pašalinti raudonas žymes iki kito darbo
+1618|Piešti 3D vaizdą vaizdo plokšte
+1619|Greičiau ir sklandžiai sukant vaizdą. Išjungta: piešia procesorius.
+1620|Vaizdo plokštė negalėjo nupiešti 3D vaizdo: piešia procesorius.

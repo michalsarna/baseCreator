@@ -1616,3 +1616,6 @@
 1615|Näita järgmist veaga rida
 1616|Eemalda märgid
 1617|Eemalda punased märgid järgmise tööni
+1618|Joonista 3D-vaade graafikakaardiga
+1619|Kiirem ja sujuv vaate pööramisel. Väljas: joonistab protsessor.
+1620|Graafikakaart ei suutnud 3D-vaadet joonistada: joonistab protsessor.

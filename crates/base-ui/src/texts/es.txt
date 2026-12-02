@@ -1616,3 +1616,6 @@
 1615|Mostrar la siguiente línea con un error
 1616|Quitar las marcas
 1617|Quitar las marcas rojas hasta el siguiente trabajo
+1618|Dibujar la vista 3D con la tarjeta gráfica
+1619|Más rápido y fluido al girar la vista. Desactivado: la dibuja el procesador.
+1620|La tarjeta gráfica no pudo dibujar la vista 3D: la dibuja el procesador.

@@ -1616,3 +1616,6 @@
 1615|De volgende regel met een fout tonen
 1616|Markeringen wissen
 1617|De rode markeringen weghalen tot de volgende taak
+1618|3D-weergave tekenen met de grafische kaart
+1619|Sneller en vloeiend tijdens het draaien van de weergave. Uit: de processor tekent hem.
+1620|De grafische kaart kon de 3D-weergave niet tekenen: de processor tekent hem.

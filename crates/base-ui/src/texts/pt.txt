@@ -1616,3 +1616,6 @@
 1615|Mostrar a linha seguinte com um erro
 1616|Limpar as marcas
 1617|Retirar as marcas vermelhas até ao próximo trabalho
+1618|Desenhar a vista 3D com a placa gráfica
+1619|Mais rápido e suave ao rodar a vista. Desligado: o processador desenha-a.
+1620|A placa gráfica não conseguiu desenhar a vista 3D: o processador desenha-a.

@@ -1616,3 +1616,6 @@
 1615|Ukázat další řádek s chybou
 1616|Smazat označení
 1617|Odstranit červená označení do další úlohy
+1618|Kreslit 3D pohled grafickou kartou
+1619|Rychlejší a plynulé při otáčení pohledu. Vypnuto: kreslí procesor.
+1620|Grafická karta nemohla nakreslit 3D pohled: kreslí ho procesor.
