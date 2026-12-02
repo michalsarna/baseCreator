@@ -94,31 +94,14 @@ pub fn islands(polys: &[Polyline]) -> Vec<Vec<Polyline>> {
     shapes.into_iter().map(|s| to_polys(vec![s])).collect()
 }
 
-/// `f` of every item, on all the cores, in the order of the items.
+/// `f` of every item, on all the cores, in the order of the items. Calls may nest (the faces of a block, each with its islands): the
+/// work of an inner one is shared out among the same cores, not on more threads than there are cores.
 pub fn par_map<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
-    let workers = std::thread::available_parallelism().map_or(1, |n| n.get()).min(items.len());
-    if workers <= 1 {
+    use rayon::prelude::*;
+    if items.len() <= 1 {
         return items.iter().map(f).collect();
     }
-    let next = std::sync::atomic::AtomicUsize::new(0);
-    let mut parts: Vec<(usize, R)> = std::thread::scope(|sc| {
-        let handles: Vec<_> = (0..workers)
-            .map(|_| {
-                sc.spawn(|| {
-                    let mut got = vec![];
-                    loop {
-                        let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                        let Some(item) = items.get(i) else { break };
-                        got.push((i, f(item)));
-                    }
-                    got
-                })
-            })
-            .collect();
-        handles.into_iter().flat_map(|h| h.join().expect("a worker of par_map")).collect()
-    });
-    parts.sort_by_key(|(i, _)| *i);
-    parts.into_iter().map(|(_, r)| r).collect()
+    items.par_iter().map(&f).collect()
 }
 
 /// Concentric inward rings of the closed `polys`, `step` millimetres apart, outermost first.

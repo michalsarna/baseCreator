@@ -511,20 +511,17 @@ pub fn solid_picture_rays(pj: &Projector, solid: &SolidView, rect: Rect, s: f32,
             shade_of(n, -q[2] / f.depth.max(0.1))
         }
     };
-    // The rows shared out among the cores, so that a fine picture does not hold the program up for long.
+    // The rows shared out among the cores, so that a fine picture does not hold the program up for long; a row through the cuts
+    // takes longer than one through the air, so each core takes the next row when it is done.
     let mut px = vec![Color32::TRANSPARENT; iw * ih];
-    let threads = std::thread::available_parallelism().map_or(1, |n| n.get()).clamp(1, 16);
-    let rows = ih.div_ceil(threads).max(1);
-    std::thread::scope(|sc| {
-        for (k, chunk) in px.chunks_mut(rows * iw.max(1)).enumerate() {
-            let pixel = &pixel;
-            sc.spawn(move || {
-                for (n, p) in chunk.iter_mut().enumerate() {
-                    *p = pixel(n % iw, k * rows + n / iw);
-                }
-            });
-        }
-    });
+    {
+        use rayon::prelude::*;
+        px.par_chunks_mut(iw.max(1)).enumerate().for_each(|(j, row)| {
+            for (i, p) in row.iter_mut().enumerate() {
+                *p = pixel(i, j);
+            }
+        });
+    }
     egui::ColorImage::new([iw, ih], px)
 }
 
