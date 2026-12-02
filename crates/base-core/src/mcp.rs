@@ -1,5 +1,5 @@
 //! A server of the Model Context Protocol (MCP), so that an AI assistant (Claude Desktop, Claude Code and others) can draw with a
-//! program: `lightcreator --mcp` (or `millcreator`, `pencreator`) speaks JSON-RPC 2.0 on its standard input and output, as an MCP
+//! program: `lightcreator --mcp` (or `millcreator`, `pencreator`, `basecreator`) speaks JSON-RPC 2.0 on its standard input and output, as an MCP
 //! client starts it. The way of the MCP server of SolidCraft (`crates/mcp-server`, MIT or Apache-2.0).
 //!
 //! **Only the tools of the drawing.** It works on a project file in memory: open or start one, add shapes, text and SVG drawings,

@@ -1295,6 +1295,10 @@ pub fn data_paths() -> &'static base_core::paths::DataPaths {
 }
 
 fn main() -> eframe::Result {
+    // `basecreator --mcp`: only the MCP server for AI assistants, no window (when it is not switched off in Program options).
+    if let Some(code) = base_core::mcp::cli(&std::env::args().collect::<Vec<_>>(), "BaseCreator", VERSION) {
+        std::process::exit(code);
+    }
     let mut viewport = egui::ViewportBuilder::default()
         .with_title(format!("BaseCreator {VERSION}"))
         .with_app_id("basecreator")
