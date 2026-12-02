@@ -204,7 +204,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "base-core"
-version = "3.3.0"
+version = "3.4.0"
 dependencies = [
  "argon2",
  "base64 0.23.1",
@@ -230,7 +230,7 @@ dependencies = [
 
 [[package]]
 name = "base-ui"
-version = "3.3.0"
+version = "3.4.0"
 dependencies = [
  "arboard",
  "base-core",
@@ -239,6 +239,7 @@ dependencies = [
  "egui_glow",
  "gilrs",
  "glow",
+ "hidapi",
  "image",
  "log",
  "muda",
@@ -276,7 +277,7 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
 name = "basecreator"
-version = "3.3.0"
+version = "3.4.0"
 dependencies = [
  "base-core",
  "base-ui",
@@ -1800,6 +1801,19 @@ name = "hermit-abi"
 version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
+
+[[package]]
+name = "hidapi"
+version = "2.6.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "818c0e1d27887aaf76fe737042e27a66b796a7b099e6d2e1a72d106c2dff3fa6"
+dependencies = [
+ "cc",
+ "cfg-if 1.0.5",
+ "libc",
+ "pkg-config",
+ "windows-sys 0.61.2",
+]
 
 [[package]]
 name = "home"
