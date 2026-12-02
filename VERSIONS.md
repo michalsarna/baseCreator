@@ -3,6 +3,15 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.3.0
+
+- **A project file keeps a small picture of its drawing** (`thumbnail`, first in the file; a protected project keeps it inside the encryption, so nothing of it is seen without a password). It is made again at every save.
+  - **The start screen shows it** beside each recent project, and a bigger one with the place of the file over it (`start::recent_button`).
+  - **Linux**: the programs are thumbnailers (`<program> --thumbnail <project> <picture.png> [size]`, `thumbnail::cli`), so the file browsers (Files, Dolphin, Thunar…) show the drawing of a `.cre`; the packages bring the type `application/x-creator-project` and the `.thumbnailer` files.
+  - **macOS**: a saved project gets the picture as its icon in the Finder (`start::set_file_icon`).
+  - Windows shows the icon of the kind of file: a picture there would need a library of the Explorer installed with the program.
+- **The drawing tools for an AI assistant** (`mcp`, the Model Context Protocol): `<program> --mcp` is a server an MCP client (Claude Desktop, Claude Code and others) starts. It opens, starts and saves projects, adds rectangles, ellipses, lines, texts and SVG drawings, moves, turns, scales and deletes them, puts them on layers, lists the fonts and gives a picture of the drawing. **Only the drawing**: no tool reaches a machine (a test checks the list), no window opens, and protected projects are neither opened nor overwritten.
+
 ## v3.2.0
 
 - **The 3D view of a block or a post is drawn by the graphics card** (`gl3d`), with the OpenGL the programs already draw their windows with, so nothing changes in how they start: the meshes of the object go to the card once, and turning the view only draws them again, smoothly and at the full quality. Where the card cannot (no OpenGL, a shader it does not take, an error), the processor draws it, as before, for the rest of the run; the program options have **Draw the 3D view with the graphics card** to turn it off, and `CREATOR_3D=cpu` in the environment does the same. The programs say they draw with OpenGL with `gl3d::offer`.
