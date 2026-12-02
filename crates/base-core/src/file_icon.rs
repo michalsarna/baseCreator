@@ -67,7 +67,7 @@ mod tests {
         assert!(program_icon("SolidCraft").is_none());
         assert!(creator_of_text(&Project::default().to_json()).is_none(), "never saved: no creator");
         assert!(creator_of_text("not json").is_none());
-        let lock = crate::protect::Protection::with_kdf("owner-pass-1", None, crate::protect::Kdf { m_kib: 8 * 1024, t: 1, p: 1 }).unwrap();
+        let lock = crate::protect::Protection::with_kdf(&crate::protect::random_password(), None, crate::protect::Kdf { m_kib: 8 * 1024, t: 1, p: 1 }).unwrap();
         let sealed = lock.seal(&saved_by("LightCreator"));
         assert!(creator_of_text(&sealed).is_none(), "a protected project shows nothing of itself");
     }
