@@ -7,6 +7,7 @@ license.workspace = true
 [dependencies]
 zeroize = "1.9"
 base-core = { path = "../base-core" }
+rayon = "1.10"
 egui = "0.37"
 gilrs = "0.11"
 # Pictures from the system clipboard (egui passes only text).
