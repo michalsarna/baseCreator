@@ -257,6 +257,13 @@ pub struct GridPrefs {
     /// The quality of the rendering of the previews, 1 (quick, coarse) to 5 (sharp, slower); see `view3d::quality_row`.
     #[serde(default = "default_render_quality")]
     pub render_quality: u8,
+    /// Draw the object of the 3D view with the graphics card when it can (`gl3d`); off: the processor draws it.
+    #[serde(default = "default_true")]
+    pub gpu_3d: bool,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 fn default_render_quality() -> u8 {
@@ -293,7 +300,7 @@ impl GridPrefs {
 
 impl Default for GridPrefs {
     fn default() -> Self {
-        GridPrefs { main_color: [0xc4, 0xc4, 0xcc, 0xff], minor_on: false, minor_mm: 2.0, minor_color: [0xe6, 0xe6, 0xea, 0xff], bed_color: None, workspace_color: None, units: None, preview_color: None, line_width: 1.0, layer_names: false, gcode_preview_after_save: false, variable_names: false, console: Default::default(), render_quality: crate::view3d::QUALITY_DEFAULT }
+        GridPrefs { main_color: [0xc4, 0xc4, 0xcc, 0xff], minor_on: false, minor_mm: 2.0, minor_color: [0xe6, 0xe6, 0xea, 0xff], bed_color: None, workspace_color: None, units: None, preview_color: None, line_width: 1.0, layer_names: false, gcode_preview_after_save: false, variable_names: false, console: Default::default(), render_quality: crate::view3d::QUALITY_DEFAULT, gpu_3d: true }
     }
 }
 

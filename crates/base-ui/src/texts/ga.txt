@@ -1616,3 +1616,6 @@
 1615|Taispeáin an chéad líne eile a bhfuil earráid inti
 1616|Glan na marcanna
 1617|Bain na marcanna dearga go dtí an chéad jab eile
+1618|Tarraing an t-amharc 3D leis an gcárta grafaicí
+1619|Níos tapúla, agus réidh agus an t-amharc á chasadh. As: tarraingíonn an próiseálaí é.
+1620|Níorbh fhéidir leis an gcárta grafaicí an t-amharc 3D a tharraingt: tarraingíonn an próiseálaí é.

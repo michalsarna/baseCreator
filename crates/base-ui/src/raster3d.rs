@@ -146,8 +146,8 @@ impl Vert {
 }
 
 /// The meshes of `solid`: the sides of its block (only those `facing` says are seen, all of them when it is `None`) and the carved
-/// surface of every face, a point of it every `step(face)` millimetres.
-pub fn solid_mesh(solid: &SolidView, step: &dyn Fn(&dyn crate::view3d::Carved) -> f64, facing: Option<&Projector>) -> SolidMesh {
+/// surface of every face, a point of it every `step(face)` millimetres (asked for the faces that are carved).
+pub fn solid_mesh(solid: &SolidView, step: &dyn Fn(usize) -> f64, facing: Option<&Projector>) -> SolidMesh {
     let faces = &solid.faces;
     let colour = solid.colour;
     let mut m = SolidMesh { verts: vec![], tris: vec![] };
@@ -179,13 +179,12 @@ pub fn solid_mesh(solid: &SolidView, step: &dyn Fn(&dyn crate::view3d::Carved) -
     // and that part is not drawn (`material`).
     for (g, f) in faces.iter().enumerate() {
         let Some(c) = f.carved else { continue };
-        let step = step(c);
+        let step = step(g);
         let (cols, rows) = (((f.size[0] / step).ceil() as usize).max(1) + 1, ((f.size[1] / step).ceil() as usize).max(1) + 1);
         let (sx, sy) = (f.size[0] / (cols - 1) as f64, f.size[1] / (rows - 1) as f64);
         let e = c.step();
         let depth = |x: f64, y: f64| c.depth_at(x, y).min(f.depth);
         let zs: Vec<f64> = (0..rows * cols).map(|k| depth((k % cols) as f64 * sx, (k / cols) as f64 * sy)).collect();
-        let base = m.verts.len() as u32;
         // Only the points of the cells with a cut in them get a place in the mesh (the rest of the face is its side of the block).
         let cut_cell = |r: usize, col: usize| [r * cols + col, r * cols + col + 1, (r + 1) * cols + col, (r + 1) * cols + col + 1].iter().any(|k| zs[*k] > 1e-9);
         let mut index = vec![u32::MAX; rows * cols];
@@ -211,7 +210,6 @@ pub fn solid_mesh(solid: &SolidView, step: &dyn Fn(&dyn crate::view3d::Carved) -
                 m.tris.push(([a, d, c2], Some(g)));
             }
         }
-        let _ = base;
     }
     m
 }
@@ -231,7 +229,7 @@ pub fn solid_picture_raster(pj: &Projector, solid: &SolidView, rect: Rect, s: f3
     };
     // A millimetre of the object is this many pixels: a mesh finer than a pixel is no better.
     let px_per_mm = (scale * s64).max(1e-6);
-    let mesh = solid_mesh(solid, &|c| (c.step() / detail.clamp(0.1, 4.0)).max(1.0 / px_per_mm), Some(pj));
+    let mesh = solid_mesh(solid, &|g| solid.faces[g].carved.map_or(1.0, |c| (c.step() / detail.clamp(0.1, 4.0)).max(1.0 / px_per_mm)), Some(pj));
     let on_screen: Vec<[f32; 3]> = mesh.verts.iter().map(|v| to_px(v.p)).collect();
     let cuts = Cuts::of(&solid.faces);
     let mut px = vec![Color32::TRANSPARENT; iw * ih];

@@ -288,6 +288,20 @@ pub fn quality_detail(q: u8) -> f64 {
 }
 
 /// The row of the program options: the quality of the rendering of the previews, a slider 1 to 5.
+/// The row of the program options that lets the graphics card draw the 3D view (see `gl3d`); it says when the card could not.
+pub fn gpu_row(ui: &mut egui::Ui, on: &mut bool) -> bool {
+    ui.label("");
+    let r = ui.checkbox(on, tr("Draw the 3D view with the graphics card")).on_hover_text(tr("Quicker, and smooth while the view turns. Off: the processor draws it."));
+    ui.end_row();
+    if crate::gl3d::failed() && *on {
+        ui.label("");
+        ui.label(egui::RichText::new(tr("The graphics card could not draw the 3D view: the processor draws it.")).color(crate::theme::text_dim()));
+        ui.end_row();
+    }
+    crate::gl3d::set_wanted(*on);
+    r.changed()
+}
+
 pub fn quality_row(ui: &mut egui::Ui, q: &mut u8) -> bool {
     ui.label(tr("Rendering quality"));
     let r = ui
@@ -338,6 +352,12 @@ pub fn draw_solid(painter: &egui::Painter, pj: &Projector, solid: &SolidView, qu
     use std::hash::{Hash, Hasher};
     let rect = painter.clip_rect();
     if rect.width() < 2.0 || rect.height() < 2.0 {
+        return;
+    }
+    // The graphics card draws it when it can (and keeps the full quality while the view turns); else the processor.
+    if crate::gl3d::try_draw(painter, rect, pj, solid, quality) {
+        let letters: Vec<(Affine3, [f64; 2], char)> = solid.faces.iter().map(|f| (f.to_view, f.size, f.letter)).collect();
+        paint_letters(painter, pj, &letters, solid.colour);
         return;
     }
     let q = if moving { quality.min(2) } else { quality };

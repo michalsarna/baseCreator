@@ -1616,3 +1616,6 @@
 1615|Arată următoarea linie cu o eroare
 1616|Șterge marcajele
 1617|Elimină marcajele roșii până la următoarea lucrare
+1618|Desenează vederea 3D cu placa grafică
+1619|Mai rapid și fluid la rotirea vederii. Oprit: o desenează procesorul.
+1620|Placa grafică nu a putut desena vederea 3D: o desenează procesorul.
