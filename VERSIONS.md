@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.1.2
+
+- The work of the program shared out among the cores with **rayon** (a pool that steals work): the rows of the picture of a block in 3D (a row through the cuts takes longer than one through the air, so each core takes the next row when it is done), and `ops::par_map`, whose calls may now nest (the faces of a block, each with its islands) without starting more threads than there are cores.
+
 ## v3.1.1
 
 - **The question about saving before closing answers to the keyboard**: **Save** has the frame when it comes, so Enter (or Space) saves; Tab and Shift+Tab (or the arrows) move the frame through Save, Discard and Cancel, round and round, and Escape cancels. Nothing behind the question takes the keys or the mouse while it is open.
