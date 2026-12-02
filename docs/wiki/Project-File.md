@@ -29,8 +29,9 @@ A project that has a file is saved to it by itself about 20 seconds after a chan
 Every save puts a small picture of the drawing into the file (a PNG, first in the file, made again at each save). In a protected project it is inside the encryption, so nothing of the drawing is seen without a password.
 
 * **The start screen** shows it beside every recent project; pointing at a project shows a bigger one, with the place of the file.
-* **macOS**: the Finder shows the picture as the icon of a project the program saved.
-* **Linux**: the packages (.deb, .rpm) bring the type of file `application/x-creator-project` and a thumbnailer, so the file browsers (Files, Dolphin, Thunar…) show the drawing of a `.cre`. By hand: `basecreator --thumbnail project.cre picture.png [size]`.
+* **macOS**: the Finder shows a project the program saved with the icon of the program that created it (LightCreator, MillCreator, PenCreator or BaseCreator).
+* **Linux**: the packages (.deb, .rpm) bring the type of file `application/x-creator-project` and a thumbnailer, so the file browsers (Files, Dolphin, Thunar…) show a `.cre` with the icon of the program that created it. By hand: `basecreator --thumbnail project.cre picture.png [size]`.
+* **A protected project** keeps the icon of the kind of file: who made it is inside the encryption.
 * **Windows**: the Explorer shows the icon of the kind of file.
 
 ## Password protection

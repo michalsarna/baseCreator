@@ -92,21 +92,18 @@ pub fn recent_button(ui: &mut egui::Ui, path: &std::path::Path) -> egui::Respons
     })
 }
 
-/// After a project was saved to `path`: on a Mac its icon in the Finder becomes the picture of its drawing (kept in the file, see
-/// `base_core::thumbnail`), as the file browsers of Linux show it with the thumbnailer of the program. Nothing elsewhere, and nothing
-/// for a protected project or an empty drawing (the icon of the kind of file stays).
+/// After a project was saved to `path`: on a Mac its icon in the Finder becomes the icon of the program that created it
+/// (`base_core::file_icon`), as the file browsers of Linux show it with the thumbnailer of the program. Nothing elsewhere; a
+/// protected project gets back the icon of the kind of file (an icon given before, when it was not protected, is taken away).
 pub fn set_file_icon(path: &std::path::Path) {
     #[cfg(target_os = "macos")]
     {
         use objc2::AllocAnyThread as _;
         use objc2_app_kit::{NSImage, NSWorkspace, NSWorkspaceIconCreationOptions};
         use objc2_foundation::{NSData, NSString};
-        let Some(png) = base_core::thumbnail::of_file(path) else { return };
         let Some(full) = std::fs::canonicalize(path).ok().map(|p| p.display().to_string()) else { return };
-        let data = NSData::with_bytes(&png);
-        if let Some(img) = NSImage::initWithData(NSImage::alloc(), &data) {
-            NSWorkspace::sharedWorkspace().setIcon_forFile_options(Some(&img), &NSString::from_str(&full), NSWorkspaceIconCreationOptions(0));
-        }
+        let img = base_core::file_icon::of_file(path).and_then(|png| NSImage::initWithData(NSImage::alloc(), &NSData::with_bytes(png)));
+        NSWorkspace::sharedWorkspace().setIcon_forFile_options(img.as_deref(), &NSString::from_str(&full), NSWorkspaceIconCreationOptions(0));
     }
     #[cfg(not(target_os = "macos"))]
     let _ = path;

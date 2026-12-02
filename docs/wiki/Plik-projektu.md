@@ -29,8 +29,9 @@ Projekt mający plik jest zapisywany sam około 20 sekund po zmianie. Zobacz [Us
 Każdy zapis umieszcza w pliku mały obrazek rysunku (PNG, na początku pliku, robiony od nowa przy każdym zapisie). W projekcie chronionym hasłem jest wewnątrz szyfrowania, więc bez hasła nic z rysunku nie widać.
 
 * **Ekran startowy** pokazuje go przy każdym ostatnim projekcie; wskazanie projektu pokazuje większy, z miejscem pliku.
-* **macOS**: Finder pokazuje obrazek jako ikonę projektu zapisanego przez program.
-* **Linux**: pakiety (.deb, .rpm) przynoszą typ pliku `application/x-creator-project` i program miniatur, więc menedżery plików (Pliki, Dolphin, Thunar…) pokazują rysunek pliku `.cre`. Ręcznie: `basecreator --thumbnail projekt.cre obrazek.png [rozmiar]`.
+* **macOS**: Finder pokazuje projekt zapisany przez program z ikoną programu, w którym projekt powstał (LightCreator, MillCreator, PenCreator lub BaseCreator).
+* **Linux**: pakiety (.deb, .rpm) przynoszą typ pliku `application/x-creator-project` i program miniatur, więc menedżery plików (Pliki, Dolphin, Thunar…) pokazują plik `.cre` z ikoną programu, w którym powstał. Ręcznie: `basecreator --thumbnail projekt.cre obrazek.png [rozmiar]`.
+* **Projekt chroniony hasłem** ma ikonę rodzaju pliku: to, kto go zrobił, jest wewnątrz szyfrowania.
 * **Windows**: Eksplorator pokazuje ikonę rodzaju pliku.
 
 ## Ochrona hasłem
