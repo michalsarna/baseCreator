@@ -391,7 +391,7 @@ mod tests {
         let d = call(&mut t, 13, "describe", json!({}));
         assert!(d["result"]["content"][0]["text"].as_str().unwrap().contains("\"rectangle\""));
         // A protected project is neither opened nor overwritten.
-        let sealed = crate::protect::Protection::with_kdf("owner password", None, crate::protect::Kdf { m_kib: 8, t: 1, p: 1 }).unwrap().seal(&t.project.to_json());
+        let sealed = crate::protect::Protection::with_kdf(&crate::protect::random_password(), None, crate::protect::Kdf { m_kib: 8, t: 1, p: 1 }).unwrap().seal(&t.project.to_json());
         let prot = dir.join("protected.cre");
         std::fs::write(&prot, &sealed).unwrap();
         assert_eq!(call(&mut t, 14, "open_project", json!({ "path": prot.display().to_string() }))["result"]["isError"], true);

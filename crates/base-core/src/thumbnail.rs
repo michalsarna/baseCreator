@@ -182,7 +182,7 @@ mod in_the_file {
         let again = Project::from_json(&json).unwrap().to_json();
         assert_eq!(again.matches("\"thumbnail\"").count(), 1, "one picture, not one more each save");
         assert_eq!(again, json);
-        let sealed = crate::protect::Protection::with_kdf("owner password", None, crate::protect::Kdf { m_kib: 8, t: 1, p: 1 }).unwrap().seal(&json);
+        let sealed = crate::protect::Protection::with_kdf(&crate::protect::random_password(), None, crate::protect::Kdf { m_kib: 8, t: 1, p: 1 }).unwrap().seal(&json);
         assert!(super::of_text(&sealed).is_none(), "nothing of a protected drawing");
         assert!(Project::new(Scene::default()).to_json().find("\"thumbnail\"").is_none(), "an empty drawing has none");
     }
