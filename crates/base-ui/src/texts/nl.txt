@@ -1619,3 +1619,6 @@
 1618|3D-weergave tekenen met de grafische kaart
 1619|Sneller en vloeiend tijdens het draaien van de weergave. Uit: de processor tekent hem.
 1620|De grafische kaart kon de 3D-weergave niet tekenen: de processor tekent hem.
+1621|MCP-server
+1622|AI-assistenten laten tekenen met dit programma (MCP)
+1623|Een AI-assistent (Claude en andere) kan het programma met --mcp starten om projecten te tekenen, te openen en op te slaan, zonder venster en zonder machine. Uit: het programma start er niet voor en een server die al draait weigert elk gereedschap.

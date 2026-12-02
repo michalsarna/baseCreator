@@ -1619,3 +1619,6 @@
 1618|Riši 3D pogled z grafično kartico
 1619|Hitreje in gladko med vrtenjem pogleda. Izklopljeno: riše procesor.
 1620|Grafična kartica ni mogla narisati 3D pogleda: riše ga procesor.
+1621|Strežnik MCP
+1622|Dovoli pomočnikom UI, da rišejo s tem programom (MCP)
+1623|Pomočnik UI (Claude in drugi) lahko zažene program z --mcp, da riše, odpira in shranjuje projekte, brez okna in brez stroja. Izklopljeno: program se zanj ne zažene, strežnik, ki že teče, pa zavrne vsako orodje.

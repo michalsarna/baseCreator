@@ -1619,3 +1619,6 @@
 1618|Dibuixa la vista 3D amb la targeta gràfica
 1619|Més ràpid i suau mentre la vista gira. Desactivat: la dibuixa el processador.
 1620|La targeta gràfica no ha pogut dibuixar la vista 3D: la dibuixa el processador.
+1621|Servidor MCP
+1622|Permet que els assistents d'IA dibuixin amb aquest programa (MCP)
+1623|Un assistent d'IA (Claude i altres) pot iniciar el programa amb --mcp per dibuixar, obrir i desar projectes, sense finestra i sense màquina. Desactivat: el programa no s'inicia per a ell i un servidor que ja funciona rebutja totes les eines.

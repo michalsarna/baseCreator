@@ -1619,3 +1619,6 @@
 1618|Gambar tampilan 3D dengan kartu grafis
 1619|Lebih cepat, dan mulus saat tampilan diputar. Mati: prosesor yang menggambar.
 1620|Kartu grafis tidak dapat menggambar tampilan 3D: prosesor yang menggambar.
+1621|Server MCP
+1622|Izinkan asisten AI menggambar dengan program ini (MCP)
+1623|Asisten AI (Claude dan lainnya) dapat menjalankan program dengan --mcp untuk menggambar, membuka, dan menyimpan proyek, tanpa jendela dan tanpa mesin. Mati: program tidak berjalan untuknya, dan server yang sudah berjalan menolak setiap alat.

@@ -1619,3 +1619,6 @@
 1618|Ippinġi l-veduta 3D bil-karta grafika
 1619|Aktar malajr, u bla tfixkil waqt li titdawwar il-veduta. Mitfi: il-proċessur jpinġiha.
 1620|Il-karta grafika ma setgħetx tpinġi l-veduta 3D: il-proċessur jpinġiha.
+1621|Server MCP
+1622|Ħalli lill-assistenti tal-IA jpinġu b'dan il-programm (MCP)
+1623|Assistent tal-IA (Claude u oħrajn) jista' jibda l-programm b'--mcp biex ipinġi, jiftaħ u jissejvja proġetti, mingħajr tieqa u mingħajr magna. Mitfi: il-programm ma jibdiex għalih, u server li diġà għaddej jirrifjuta kull għodda.

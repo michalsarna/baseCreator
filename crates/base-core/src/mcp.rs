@@ -6,6 +6,9 @@
 //! move, turn, scale and delete them, put them on layers, look at the picture, save. It has no tool for a machine (no connection, no
 //! jog, no job, no G-code sent, no console), and it never opens a window: the program does not start, only this server runs. A
 //! protected project is not opened.
+//!
+//! **It can be switched off** in *Program options* (next to the web server): the setting [`KEY_ON`] in the settings file of the
+//! program. Switched off, `--mcp` does not start, and a server that runs already refuses every tool from then on.
 use crate::geom::{Polyline, Pt, Rect, Xf};
 use crate::project::Project;
 use crate::scene::{Kind, Scene};
@@ -303,6 +306,30 @@ pub fn answer(session: &mut Session, server: &str, version: &str, msg: &Value) -
 }
 
 /// Serve on standard input and output until the client closes them: one JSON message a line.
+/// The key of the setting (in `app.ron`, with the settings of the web server) that allows the MCP server: `"0"` switches it off.
+pub const KEY_ON: &str = "mcp_on";
+
+/// Whether the settings (the text of `app.ron`, a map of key / value strings) allow the MCP server: yes unless switched off.
+pub fn allowed_by(settings_text: &str) -> bool {
+    let map: std::collections::HashMap<String, String> = ron::from_str(settings_text).unwrap_or_default();
+    map.get(KEY_ON).is_none_or(|v| v != "0")
+}
+
+/// Whether the settings of the program `server` (LightCreator, MillCreator...) allow the MCP server. Read anew each time, so that
+/// switching it off counts at once; no settings file (the program never ran) means allowed.
+pub fn allowed(server: &str) -> bool {
+    let Some(base) = crate::paths::base_dir() else { return true };
+    match std::fs::read_to_string(crate::paths::settings_file(&base, &server.to_lowercase())) {
+        Ok(text) => allowed_by(&text),
+        Err(_) => true,
+    }
+}
+
+/// What a client hears when the server is switched off.
+fn switched_off(server: &str) -> String {
+    format!("The MCP server of {server} is switched off. Switch it on in {server}: Program options, MCP server.")
+}
+
 pub fn serve(server: &str, version: &str) {
     let stdin = std::io::stdin();
     let mut out = std::io::stdout().lock();
@@ -313,6 +340,9 @@ pub fn serve(server: &str, version: &str) {
             continue;
         }
         let reply = match serde_json::from_str::<Value>(&line) {
+            Ok(msg) if msg.get("method").and_then(Value::as_str) == Some("tools/call") && msg.get("id").is_some() && !allowed(server) => {
+                Some(json!({ "jsonrpc": "2.0", "id": msg["id"], "result": { "content": [{ "type": "text", "text": switched_off(server) }], "isError": true } }))
+            }
             Ok(msg) => answer(&mut session, server, version, &msg),
             Err(e) => Some(json!({ "jsonrpc": "2.0", "id": null, "error": { "code": -32700, "message": format!("not JSON: {e}") } })),
         };
@@ -329,6 +359,10 @@ pub fn cli(args: &[String], server: &str, version: &str) -> Option<i32> {
     if args.get(1).map(String::as_str) != Some("--mcp") {
         return None;
     }
+    if !allowed(server) {
+        eprintln!("{}", switched_off(server));
+        return Some(2);
+    }
     serve(server, version);
     Some(0)
 }
@@ -339,6 +373,16 @@ mod tests {
 
     fn call(s: &mut Session, id: u64, name: &str, args: Value) -> Value {
         answer(s, "LightCreator", "v0", &json!({ "jsonrpc": "2.0", "id": id, "method": "tools/call", "params": { "name": name, "arguments": args } })).unwrap()
+    }
+
+    /// Allowed unless the setting says "0"; settings that cannot be read do not switch it off.
+    #[test]
+    fn the_setting_switches_it_off() {
+        assert!(allowed_by(r#"{"api_on":"1"}"#));
+        assert!(allowed_by(r#"{"mcp_on":"1"}"#));
+        assert!(!allowed_by(r#"{"api_on":"0","mcp_on":"0"}"#));
+        assert!(allowed_by("not ron"));
+        assert!(allowed_by(""));
     }
 
     /// The tools are those of the drawing only: none of them reaches a machine.

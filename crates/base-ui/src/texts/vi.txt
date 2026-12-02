@@ -1619,3 +1619,6 @@
 1618|Vẽ chế độ xem 3D bằng card đồ họa
 1619|Nhanh hơn và mượt khi xoay chế độ xem. Tắt: bộ xử lý vẽ.
 1620|Card đồ họa không vẽ được chế độ xem 3D: bộ xử lý vẽ.
+1621|Máy chủ MCP
+1622|Cho phép trợ lý AI vẽ bằng chương trình này (MCP)
+1623|Trợ lý AI (Claude và các trợ lý khác) có thể khởi động chương trình với --mcp để vẽ, mở và lưu dự án, không có cửa sổ và không có máy. Tắt: chương trình không khởi động cho nó, và máy chủ đang chạy sẽ từ chối mọi công cụ.
