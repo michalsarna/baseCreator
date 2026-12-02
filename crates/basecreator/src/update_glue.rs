@@ -27,6 +27,8 @@ impl App {
             options_grid(ui, "program_options_grid", |ui| {
                 self.web.options_ui(ui, false);
                 ui.end_row();
+                self.web.mcp_options_ui(ui);
+                ui.end_row();
             });
             base_ui::authorship_ui::options_section(ui);
         });

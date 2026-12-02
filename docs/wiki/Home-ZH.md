@@ -26,6 +26,7 @@
 | 与其他程序共享项目 | [项目文件](Project-File-ZH) |
 | 看看程序的样子 | [截图](Screenshots-ZH) |
 | 添加生成器和导入器 | [插件](Plugins-ZH) |
+| 让 AI 助手绘图 | [AI 助手（MCP）](AI-Assistants-ZH) |
 | 找到设置文件 | [设置与文件](Settings-and-Files-ZH) |
 | 了解代码 | [架构](Architecture-ZH) |
 | 了解缺少哪些功能 | [限制](Limitations-ZH) |

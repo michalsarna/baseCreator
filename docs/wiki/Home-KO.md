@@ -26,6 +26,7 @@ Rust로 작성된 오픈 소스 드로잉 프로그램으로, 기계와 관련�
 | 다른 프로그램과 프로젝트 공유 | [프로젝트 파일](Project-File-KO) |
 | 어떻게 생겼는지 보기 | [스크린샷](Screenshots-KO) |
 | 생성기와 가져오기 도구 추가 | [플러그인](Plugins-KO) |
+| AI 어시스턴트가 그리게 하기 | [AI 어시스턴트 (MCP)](AI-Assistants-KO) |
 | 설정 파일 찾기 | [설정과 파일](Settings-and-Files-KO) |
 | 코드에 대해 읽기 | [아키텍처](Architecture-KO) |
 | 없는 기능 알아보기 | [제한 사항](Limitations-KO) |

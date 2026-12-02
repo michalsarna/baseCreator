@@ -24,6 +24,7 @@ Otwartoźródłowy program do rysowania napisany w Ruście, bez żadnej części
 | Dzielić projekt z innymi programami | [Plik projektu](Plik-projektu) |
 | Zobaczyć, jak to wygląda | [Zrzuty ekranu](Zrzuty-ekranu) |
 | Dodać generatory i importery | [Wtyczki](Wtyczki) |
+| Pozwolić asystentowi AI rysować | [Asystenci AI (MCP)](Asystenci-AI) |
 | Znaleźć plik ustawień | [Ustawienia i pliki](Ustawienia-i-pliki) |
 | Poczytać o kodzie | [Architektura](Architektura) |
 | Wiedzieć, czego nie ma | [Ograniczenia](Ograniczenia) |

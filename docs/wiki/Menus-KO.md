@@ -62,7 +62,7 @@
 | 항목 | 하는 일 |
 |---|---|
 | **보기 옵션…**(**View options…**) | 그리드, 작업 영역의 색, 선 두께, **레이어 이름 표시**(**Show layer names**). |
-| **프로그램 옵션…**(**Program options…**) | **프로그램 시작 시 새 버전 확인**(**Look for a newer version when the program starts**, 기본값은 켜짐), 그리고 **웹 서버와 API**(**web server and API**): 프로젝트가 담긴 페이지(그림을 따라 바뀌는 SVG)와 `http://localhost:8768`의 API(기본값은 꺼짐. 포트, 네트워크의 다른 컴퓨터 허용, 그리고 접근 문구를 설정합니다. 접근 문구는 처음에 `BaseCreator`이며, 브라우저가 아무 사용자 이름과 함께 묻습니다). 다른 프로그램에도 같은 서버가 8765(LightCreator), 8766(MillCreator), 8767(PenCreator) 포트에 있습니다. |
+| **프로그램 옵션…**(**Program options…**) | **프로그램 시작 시 새 버전 확인**(**Look for a newer version when the program starts**, 기본값은 켜짐), 그리고 **웹 서버와 API**(**web server and API**): 프로젝트가 담긴 페이지(그림을 따라 바뀌는 SVG)와 `http://localhost:8768`의 API(기본값은 꺼짐. 포트, 네트워크의 다른 컴퓨터 허용, 그리고 접근 문구를 설정합니다. 접근 문구는 처음에 `BaseCreator`이며, 브라우저가 아무 사용자 이름과 함께 묻습니다). 다른 프로그램에도 같은 서버가 8765(LightCreator), 8766(MillCreator), 8767(PenCreator) 포트에 있습니다. 그 아래에 **MCP 서버**(**MCP server**, 기본값은 켜짐)가 있어 AI 어시스턴트가 `basecreator --mcp`로 그릴 수 있습니다. [AI 어시스턴트 (MCP)](AI-Assistants-KO)를 참고하세요. |
 | **플러그인…**(**Plugins…**) | [플러그인](Plugins-KO)을 참고하십시오. |
 | **언어**(**Language**) | 38개 언어. |
 | **색 구성표**(**Colour scheme**) | 18개의 색 구성표, 그리고 크리스마스, 새해, 핼러윈, 부활절, 춘절 무렵의 축제용 구성표 두 개. |

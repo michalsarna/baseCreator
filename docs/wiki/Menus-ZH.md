@@ -62,7 +62,7 @@
 | 条目 | 作用 |
 |---|---|
 | **视图选项…**（**View options…**） | 网格、工作区的颜色、线条粗细、**显示图层名称**（**Show layer names**）。 |
-| **程序选项…**（**Program options…**） | **程序启动时检查新版本**（**Look for a newer version when the program starts**，默认开启），以及 **Web 服务器和 API**（**web server and API**）：一个显示项目的页面（一个随图纸更新的 SVG）和一个位于 `http://localhost:8768` 的 API（默认关闭；可设置端口、是否允许网络中的其他计算机访问，以及访问口令，初始为 `BaseCreator`，浏览器会要求输入它，用户名任意）。其他程序也有同样的服务器，端口分别为 8765（LightCreator）、8766（MillCreator）和 8767（PenCreator）。 |
+| **程序选项…**（**Program options…**） | **程序启动时检查新版本**（**Look for a newer version when the program starts**，默认开启），以及 **Web 服务器和 API**（**web server and API**）：一个显示项目的页面（一个随图纸更新的 SVG）和一个位于 `http://localhost:8768` 的 API（默认关闭；可设置端口、是否允许网络中的其他计算机访问，以及访问口令，初始为 `BaseCreator`，浏览器会要求输入它，用户名任意）。其他程序也有同样的服务器，端口分别为 8765（LightCreator）、8766（MillCreator）和 8767（PenCreator）。其下是 **MCP 服务器**（**MCP server**，默认开启）：AI 助手可以通过 `basecreator --mcp` 绘图，见 [AI 助手（MCP）](AI-Assistants-ZH)。 |
 | **插件…**（**Plugins…**） | 参见[插件](Plugins-ZH)。 |
 | **语言**（**Language**） | 38 种语言。 |
 | **配色方案**（**Colour scheme**） | 18 种配色方案，在圣诞节、新年、万圣节、复活节和春节前后另有两种节日配色方案。 |

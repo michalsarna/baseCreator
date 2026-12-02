@@ -24,6 +24,7 @@ An open-source drawing program written in Rust, with nothing of a machine: no de
 | Share a project with the other programs | [Project File](Project-File) |
 | See what it looks like | [Screenshots](Screenshots) |
 | Add generators and importers | [Plugins](Plugins) |
+| Let an AI assistant draw | [AI assistants (MCP)](AI-Assistants) |
 | Find the settings file | [Settings and Files](Settings-and-Files) |
 | Read about the code | [Architecture](Architecture) |
 | Know what is not there | [Limitations](Limitations) |
