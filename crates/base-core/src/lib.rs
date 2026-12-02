@@ -62,6 +62,7 @@ pub mod snap;
 pub mod style_trace;
 pub mod svg;
 pub mod text;
+pub mod thumbnail;
 pub mod trace;
 pub mod ugsd;
 pub mod zones;
