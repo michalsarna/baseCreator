@@ -1619,3 +1619,6 @@
 1618|Kreslit 3D pohled grafickou kartou
 1619|Rychlejší a plynulé při otáčení pohledu. Vypnuto: kreslí procesor.
 1620|Grafická karta nemohla nakreslit 3D pohled: kreslí ho procesor.
+1621|Server MCP
+1622|Povolit asistentům AI kreslit tímto programem (MCP)
+1623|Asistent AI (Claude a další) může program spustit s --mcp, aby kreslil, otevíral a ukládal projekty, bez okna a bez stroje. Vypnuto: program se pro něj nespustí a již běžící server odmítne každý nástroj.

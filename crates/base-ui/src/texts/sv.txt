@@ -1619,3 +1619,6 @@
 1618|Rita 3D-vyn med grafikkortet
 1619|Snabbare och jämnt medan vyn vrids. Av: processorn ritar den.
 1620|Grafikkortet kunde inte rita 3D-vyn: processorn ritar den.
+1621|MCP-server
+1622|Låt AI-assistenter rita med det här programmet (MCP)
+1623|En AI-assistent (Claude och andra) kan starta programmet med --mcp för att rita, öppna och spara projekt, utan fönster och utan maskin. Av: programmet startar inte för den, och en server som redan körs nekar alla verktyg.

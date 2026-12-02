@@ -1619,3 +1619,6 @@
 1618|Tarraing an t-amharc 3D leis an gcárta grafaicí
 1619|Níos tapúla, agus réidh agus an t-amharc á chasadh. As: tarraingíonn an próiseálaí é.
 1620|Níorbh fhéidir leis an gcárta grafaicí an t-amharc 3D a tharraingt: tarraingíonn an próiseálaí é.
+1621|Freastalaí MCP
+1622|Lig do chúntóirí IS líníocht a dhéanamh leis an ríomhchlár seo (MCP)
+1623|Is féidir le cúntóir IS (Claude agus eile) an ríomhchlár a thosú le --mcp chun tionscadail a líníocht, a oscailt agus a shábháil, gan fhuinneog agus gan meaisín. As: ní thosaíonn an ríomhchlár dó, agus diúltaíonn freastalaí atá ag rith cheana do gach uirlis.

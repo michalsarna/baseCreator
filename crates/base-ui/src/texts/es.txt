@@ -1619,3 +1619,6 @@
 1618|Dibujar la vista 3D con la tarjeta gráfica
 1619|Más rápido y fluido al girar la vista. Desactivado: la dibuja el procesador.
 1620|La tarjeta gráfica no pudo dibujar la vista 3D: la dibuja el procesador.
+1621|Servidor MCP
+1622|Permitir que los asistentes de IA dibujen con este programa (MCP)
+1623|Un asistente de IA (Claude y otros) puede iniciar el programa con --mcp para dibujar, abrir y guardar proyectos, sin ventana y sin máquina. Desactivado: el programa no se inicia para él y un servidor que ya funciona rechaza todas las herramientas.

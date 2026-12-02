@@ -1619,3 +1619,6 @@
 1618|A 3D nézet rajzolása a videokártyával
 1619|Gyorsabb, és a nézet forgatásakor is gördülékeny. Kikapcsolva: a processzor rajzolja.
 1620|A videokártya nem tudta megrajzolni a 3D nézetet: a processzor rajzolja.
+1621|MCP-szerver
+1622|AI-asszisztensek rajzolhatnak ezzel a programmal (MCP)
+1623|Egy AI-asszisztens (Claude és mások) a --mcp kapcsolóval indíthatja a programot, hogy projekteket rajzoljon, nyisson meg és mentsen, ablak és gép nélkül. Ki: a program nem indul el számára, a már futó szerver pedig minden eszközt elutasít.

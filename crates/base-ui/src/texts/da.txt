@@ -1619,3 +1619,6 @@
 1618|Tegn 3D-visningen med grafikkortet
 1619|Hurtigere og jævnt, mens visningen drejes. Fra: processoren tegner den.
 1620|Grafikkortet kunne ikke tegne 3D-visningen: processoren tegner den.
+1621|MCP-server
+1622|Lad AI-assistenter tegne med dette program (MCP)
+1623|En AI-assistent (Claude og andre) kan starte programmet med --mcp for at tegne, åbne og gemme projekter, uden vindue og uden maskine. Fra: programmet starter ikke for den, og en server, der allerede kører, afviser alle værktøjer.

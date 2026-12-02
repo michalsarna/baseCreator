@@ -1619,3 +1619,6 @@
 1618|Teikna þrívíddarsýn með skjákortinu
 1619|Fljótara og mjúkt meðan sýnin snýst. Af: örgjörvinn teiknar hana.
 1620|Skjákortið gat ekki teiknað þrívíddarsýnina: örgjörvinn teiknar hana.
+1621|MCP-þjónn
+1622|Leyfa gervigreindaraðstoðarmönnum að teikna með þessu forriti (MCP)
+1623|Gervigreindaraðstoðarmaður (Claude og fleiri) getur ræst forritið með --mcp til að teikna, opna og vista verkefni, án glugga og án vélar. Af: forritið ræsist ekki fyrir hann og þjónn sem þegar keyrir hafnar öllum verkfærum.

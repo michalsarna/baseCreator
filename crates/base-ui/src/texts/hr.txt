@@ -1619,3 +1619,6 @@
 1618|Crtaj 3D prikaz grafičkom karticom
 1619|Brže i glatko dok se prikaz okreće. Isključeno: crta procesor.
 1620|Grafička kartica nije mogla nacrtati 3D prikaz: crta ga procesor.
+1621|MCP poslužitelj
+1622|Dopusti AI asistentima da crtaju ovim programom (MCP)
+1623|AI asistent (Claude i drugi) može pokrenuti program s --mcp da crta, otvara i sprema projekte, bez prozora i bez stroja. Isključeno: program se ne pokreće za njega, a poslužitelj koji već radi odbija svaki alat.

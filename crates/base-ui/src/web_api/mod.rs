@@ -37,6 +37,8 @@ pub struct WebApi {
     pub access_edit: String,
     pub access_typing: bool,
     pub server: Option<Server>,
+    /// Whether an AI assistant may start the program as an MCP server (`--mcp`, [`base_core::mcp`]); kept with these settings.
+    pub mcp: bool,
     started_with: (u16, bool),
     pub error: String,
     last_publish: Option<Instant>,
@@ -45,7 +47,7 @@ pub struct WebApi {
 impl WebApi {
     /// Off, on the default port of the program, with its name as the access phrase.
     pub fn new(app: &'static str, default_port: u16) -> WebApi {
-        WebApi { app, on: false, port: default_port, lan: false, access: app.to_string(), access_edit: String::new(), access_typing: false, server: None, started_with: (0, false), error: String::new(), last_publish: None }
+        WebApi { app, on: false, port: default_port, lan: false, access: app.to_string(), access_edit: String::new(), access_typing: false, server: None, mcp: true, started_with: (0, false), error: String::new(), last_publish: None }
     }
 
     /// The settings that were kept (`saved` gives the value of a key).
@@ -66,6 +68,9 @@ impl WebApi {
         if let Some(v) = get(KEY_LAN) {
             self.lan = v == "1";
         }
+        if let Some(v) = get(base_core::mcp::KEY_ON) {
+            self.mcp = v != "0";
+        }
         if let Some(v) = get(KEY_ACCESS).and_then(|v| server::access_from_setting(&v)) {
             self.access = v;
             self.access_edit.clear();
@@ -75,7 +80,7 @@ impl WebApi {
     /// What is kept between runs.
     pub fn settings_pairs(&self) -> Vec<(&'static str, String)> {
         let flag = |b: bool| if b { "1" } else { "0" }.to_string();
-        vec![(KEY_ON, flag(self.on)), (KEY_PORT, self.port.to_string()), (KEY_LAN, flag(self.lan)), (KEY_ACCESS, server::access_to_setting(&self.access))]
+        vec![(KEY_ON, flag(self.on)), (KEY_PORT, self.port.to_string()), (KEY_LAN, flag(self.lan)), (KEY_ACCESS, server::access_to_setting(&self.access)), (base_core::mcp::KEY_ON, flag(self.mcp))]
     }
 
     /// Start, restart or stop the server to match the settings. Returns the commands that came in, and the shared state when it is
@@ -224,6 +229,13 @@ impl WebApi {
             }
         });
     }
+
+    /// The row of *Program options* (a grid of two columns, after [`WebApi::options_ui`]) that allows or forbids the MCP server.
+    /// Only the programs that have one (`--mcp`) show it.
+    pub fn mcp_options_ui(&mut self, ui: &mut egui::Ui) {
+        ui.label(tr("MCP server"));
+        ui.checkbox(&mut self.mcp, tr("Let AI assistants draw with this program (MCP)")).on_hover_text(tr("An AI assistant (Claude and others) can start the program with --mcp to draw, open and save projects, without a window and without the machine. Off: the program does not start for it, and a server already running refuses every tool."));
+    }
 }
 
 /// The cameras of a device as the page wants them: each with its address (when it has one), the snapshot of the program, and its turn.
@@ -325,19 +337,23 @@ mod tests {
         w.lan = true;
         w.port = 9000;
         w.access = "my phrase ü".into();
+        assert!(w.mcp, "the MCP server is allowed at first");
+        w.mcp = false;
         let pairs = w.settings_pairs();
         let kept = pairs.iter().find(|(k, _)| *k == KEY_ACCESS).unwrap().1.clone();
         assert!(!kept.contains("phrase"), "not in plain text");
         let get = |k: &str| pairs.iter().find(|(a, _)| *a == k).map(|(_, v)| v.clone());
         let back = WebApi::from_saved("MillCreator", PORT_MILLCREATOR, &get);
-        assert!(back.on && back.lan && back.port == 9000 && back.access == "my phrase ü");
+        assert!(back.on && back.lan && back.port == 9000 && back.access == "my phrase ü" && !back.mcp);
+        let text = format!("{{{}}}", pairs.iter().map(|(k, v)| format!("{k:?}: {v:?}")).collect::<Vec<_>>().join(", "));
+        assert!(!base_core::mcp::allowed_by(&text), "the MCP server reads the same setting");
         // A port below 1024 and a broken phrase are not taken.
         let bad = WebApi::from_saved("MillCreator", PORT_MILLCREATOR, &|k: &str| match k {
             "api_port" => Some("80".into()),
             "api_access" => Some("!!!".into()),
             _ => None,
         });
-        assert!(bad.port == 8766 && bad.access == "MillCreator");
+        assert!(bad.port == 8766 && bad.access == "MillCreator" && bad.mcp);
     }
 
     #[test]

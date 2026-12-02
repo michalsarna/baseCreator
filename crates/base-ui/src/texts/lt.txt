@@ -1619,3 +1619,6 @@
 1618|Piešti 3D vaizdą vaizdo plokšte
 1619|Greičiau ir sklandžiai sukant vaizdą. Išjungta: piešia procesorius.
 1620|Vaizdo plokštė negalėjo nupiešti 3D vaizdo: piešia procesorius.
+1621|MCP serveris
+1622|Leisti DI asistentams piešti šia programa (MCP)
+1623|DI asistentas (Claude ir kiti) gali paleisti programą su --mcp, kad pieštų, atvertų ir įrašytų projektus, be lango ir be staklių. Išjungta: programa jam nepasileidžia, o jau veikiantis serveris atsisako kiekvieno įrankio.

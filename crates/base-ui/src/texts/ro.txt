@@ -1619,3 +1619,6 @@
 1618|Desenează vederea 3D cu placa grafică
 1619|Mai rapid și fluid la rotirea vederii. Oprit: o desenează procesorul.
 1620|Placa grafică nu a putut desena vederea 3D: o desenează procesorul.
+1621|Server MCP
+1622|Permite asistenților AI să deseneze cu acest program (MCP)
+1623|Un asistent AI (Claude și alții) poate porni programul cu --mcp pentru a desena, deschide și salva proiecte, fără fereastră și fără mașină. Oprit: programul nu pornește pentru el, iar un server care rulează deja refuză orice unealtă.

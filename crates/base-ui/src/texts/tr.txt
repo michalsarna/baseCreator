@@ -1619,3 +1619,6 @@
 1618|3B görünümü ekran kartıyla çiz
 1619|Daha hızlı ve görünüm dönerken akıcı. Kapalı: işlemci çizer.
 1620|Ekran kartı 3B görünümü çizemedi: işlemci çiziyor.
+1621|MCP sunucusu
+1622|Yapay zekâ asistanlarının bu programla çizmesine izin ver (MCP)
+1623|Bir yapay zekâ asistanı (Claude ve diğerleri) programı --mcp ile başlatıp pencere ve makine olmadan proje çizebilir, açabilir ve kaydedebilir. Kapalı: program onun için başlamaz ve zaten çalışan bir sunucu her aracı reddeder.
