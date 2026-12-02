@@ -1616,3 +1616,6 @@
 1615|Vis den neste linjen med en feil
 1616|Fjern merkene
 1617|Fjern de røde merkene til neste jobb
+1618|Tegn 3D-visningen med grafikkortet
+1619|Raskere og jevnt mens visningen dreies. Av: prosessoren tegner den.
+1620|Grafikkortet kunne ikke tegne 3D-visningen: prosessoren tegner den.

@@ -1616,3 +1616,6 @@
 1615|Hiện dòng có lỗi tiếp theo
 1616|Xóa đánh dấu
 1617|Bỏ các đánh dấu đỏ cho đến lần chạy tiếp theo
+1618|Vẽ chế độ xem 3D bằng card đồ họa
+1619|Nhanh hơn và mượt khi xoay chế độ xem. Tắt: bộ xử lý vẽ.
+1620|Card đồ họa không vẽ được chế độ xem 3D: bộ xử lý vẽ.

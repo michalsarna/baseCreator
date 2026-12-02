@@ -1616,3 +1616,6 @@
 1615	Bring the next line with an error into view
 1616	Clear the marks
 1617	Take the red marks away until the next job
+1618	Draw the 3D view with the graphics card
+1619	Quicker, and smooth while the view turns. Off: the processor draws it.
+1620	The graphics card could not draw the 3D view: the processor draws it.

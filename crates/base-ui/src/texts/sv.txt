@@ -1616,3 +1616,6 @@
 1615|Visa nästa rad med ett fel
 1616|Ta bort markeringarna
 1617|Ta bort de röda markeringarna till nästa jobb
+1618|Rita 3D-vyn med grafikkortet
+1619|Snabbare och jämnt medan vyn vrids. Av: processorn ritar den.
+1620|Grafikkortet kunde inte rita 3D-vyn: processorn ritar den.

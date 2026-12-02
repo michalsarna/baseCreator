@@ -1616,3 +1616,6 @@
 1615|Pokaži naslednjo vrstico z napako
 1616|Počisti oznake
 1617|Odstrani rdeče oznake do naslednjega posla
+1618|Riši 3D pogled z grafično kartico
+1619|Hitreje in gladko med vrtenjem pogleda. Izklopljeno: riše procesor.
+1620|Grafična kartica ni mogla narisati 3D pogleda: riše ga procesor.

@@ -12,6 +12,12 @@ a tag can be made only for LightCreator, MillCreator and PenCreator. Here is wha
   - Windows shows the icon of the kind of file: a picture there would need a library of the Explorer installed with the program.
 - **The drawing tools for an AI assistant** (`mcp`, the Model Context Protocol): `<program> --mcp` is a server an MCP client (Claude Desktop, Claude Code and others) starts. It opens, starts and saves projects, adds rectangles, ellipses, lines, texts and SVG drawings, moves, turns, scales and deletes them, puts them on layers, lists the fonts and gives a picture of the drawing. **Only the drawing**: no tool reaches a machine (a test checks the list), no window opens, and protected projects are neither opened nor overwritten.
 
+## v3.2.0
+
+- **The 3D view of a block or a post is drawn by the graphics card** (`gl3d`), with the OpenGL the programs already draw their windows with, so nothing changes in how they start: the meshes of the object go to the card once, and turning the view only draws them again, smoothly and at the full quality. Where the card cannot (no OpenGL, a shader it does not take, an error), the processor draws it, as before, for the rest of the run; the program options have **Draw the 3D view with the graphics card** to turn it off, and `CREATOR_3D=cpu` in the environment does the same. The programs say they draw with OpenGL with `gl3d::offer`.
+- **On the processor the object is drawn as triangles into a depth buffer** (`raster3d`, the way of the small rasterizer of SolidCraft, MIT or Apache-2.0), in place of a ray through every pixel: about twice as quick and without the thin false slits the steps of the rays left by the edges of cuts. It is the same object: every point drawn is first asked whether another face has cut it away. The rays stay as `view3d::solid_picture_rays`, and a test checks that the two pictures differ in under one pixel in a hundred.
+- `examples/gl3d_check` of the BaseCreator crate opens a window, draws a block with the graphics card and compares a screenshot with the picture of the processor.
+
 ## v3.1.2
 
 - The work of the program shared out among the cores with **rayon** (a pool that steals work): the rows of the picture of a block in 3D (a row through the cuts takes longer than one through the air, so each core takes the next row when it is done), and `ops::par_map`, whose calls may now nest (the faces of a block, each with its islands) without starting more threads than there are cores.

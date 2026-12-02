@@ -1616,3 +1616,6 @@
 1615|Прикажи следећу линију са грешком
 1616|Уклони ознаке
 1617|Уклони црвене ознаке до следећег посла
+1618|Crtaj 3D prikaz grafičkom karticom
+1619|Brže i glatko dok se prikaz okreće. Isključeno: crta procesor.
+1620|Grafička kartica nije mogla da nacrta 3D prikaz: crta ga procesor.

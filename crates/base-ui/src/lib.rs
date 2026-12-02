@@ -45,6 +45,8 @@ pub mod markdown_ui;
 pub mod menu;
 pub mod options_ui;
 pub mod navicube;
+pub mod gl3d;
+pub mod raster3d;
 pub mod view3d;
 pub mod photo_trip;
 pub mod playback;
