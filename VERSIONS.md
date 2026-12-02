@@ -3,11 +3,11 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
-## v3.5.3 (not released yet)
+## v3.5.3
 
 - **A project file shows the icon of the program that created it** outside the programs (`file_icon`): the Finder of a Mac and the file browsers of Linux (the thumbnailer, `<program> --thumbnail`) show a `.cre` with the icon of LightCreator, MillCreator, PenCreator or BaseCreator, the creator of its authorship, in place of the picture of its drawing. The picture stays in the file for the start screens. A protected project keeps the icon of the kind of file (an icon given to it before is taken away).
 
-## v3.5.2 (not released yet)
+## v3.5.2
 
 - **The start screen shows the picture of each recent project** (a bigger one when pointed at), as in the other programs.
 - **BaseCreator shows the pictures of projects outside the program too**, as LightCreator, MillCreator and PenCreator do: on a Mac a saved project gets the picture of its drawing as its icon in the Finder, and on Linux the packages (.deb, .rpm) bring the type of file `application/x-creator-project` and a thumbnailer (`basecreator --thumbnail <project> <picture.png> [size]`), so the file browsers show the drawing of a `.cre`.
