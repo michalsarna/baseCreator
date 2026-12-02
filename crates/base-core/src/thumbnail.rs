@@ -17,11 +17,16 @@ const MAX_SHAPES: usize = 20_000;
 
 /// The picture of `scene` as PNG: the outlines of its shapes fitted into [`SIZE`] pixels with a margin. `None` for an empty drawing.
 pub fn png(scene: &Scene) -> Option<Vec<u8>> {
+    png_sized(scene, SIZE)
+}
+
+/// The picture of `scene` as PNG, at most `size` pixels a side.
+pub fn png_sized(scene: &Scene, size: u32) -> Option<Vec<u8>> {
     let polys: Vec<Polyline> = scene.shapes.iter().take(MAX_SHAPES).flat_map(|s| s.polys_tol(0.2)).filter(|p| p.pts.len() >= 2).collect();
     let b = polys.iter().filter_map(|p| p.bounds()).reduce(crate::geom::Rect::union)?;
     let (w, h) = ((b.max.x - b.min.x).max(1e-6), (b.max.y - b.min.y).max(1e-6));
     let margin = 10.0;
-    let k = ((SIZE as f64 - 2.0 * margin) / w.max(h)).min(64.0);
+    let k = ((size.max(32) as f64 - 2.0 * margin) / w.max(h)).min(64.0);
     let (iw, ih) = (((w * k) + 2.0 * margin).ceil() as u32, ((h * k) + 2.0 * margin).ceil() as u32);
     let mut img = image::RgbaImage::from_pixel(iw, ih, image::Rgba([246, 244, 240, 255]));
     let at = |x: f64, y: f64| ((x - b.min.x) * k + margin, (y - b.min.y) * k + margin);

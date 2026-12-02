@@ -33,6 +33,7 @@ pub mod image;
 pub mod job_errors;
 pub mod join;
 pub mod machine;
+pub mod mcp;
 pub mod mesh;
 pub mod nest;
 pub mod motion;
