@@ -1616,3 +1616,6 @@
 1615|Tampilkan baris berikutnya yang berisi kesalahan
 1616|Hapus tanda
 1617|Hapus tanda merah sampai pekerjaan berikutnya
+1618|Gambar tampilan 3D dengan kartu grafis
+1619|Lebih cepat, dan mulus saat tampilan diputar. Mati: prosesor yang menggambar.
+1620|Kartu grafis tidak dapat menggambar tampilan 3D: prosesor yang menggambar.

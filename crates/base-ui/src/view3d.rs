@@ -288,6 +288,20 @@ pub fn quality_detail(q: u8) -> f64 {
 }
 
 /// The row of the program options: the quality of the rendering of the previews, a slider 1 to 5.
+/// The row of the program options that lets the graphics card draw the 3D view (see `gl3d`); it says when the card could not.
+pub fn gpu_row(ui: &mut egui::Ui, on: &mut bool) -> bool {
+    ui.label("");
+    let r = ui.checkbox(on, tr("Draw the 3D view with the graphics card")).on_hover_text(tr("Quicker, and smooth while the view turns. Off: the processor draws it."));
+    ui.end_row();
+    if crate::gl3d::failed() && *on {
+        ui.label("");
+        ui.label(egui::RichText::new(tr("The graphics card could not draw the 3D view: the processor draws it.")).color(crate::theme::text_dim()));
+        ui.end_row();
+    }
+    crate::gl3d::set_wanted(*on);
+    r.changed()
+}
+
 pub fn quality_row(ui: &mut egui::Ui, q: &mut u8) -> bool {
     ui.label(tr("Rendering quality"));
     let r = ui
@@ -340,6 +354,12 @@ pub fn draw_solid(painter: &egui::Painter, pj: &Projector, solid: &SolidView, qu
     if rect.width() < 2.0 || rect.height() < 2.0 {
         return;
     }
+    // The graphics card draws it when it can (and keeps the full quality while the view turns); else the processor.
+    if crate::gl3d::try_draw(painter, rect, pj, solid, quality) {
+        let letters: Vec<(Affine3, [f64; 2], char)> = solid.faces.iter().map(|f| (f.to_view, f.size, f.letter)).collect();
+        paint_letters(painter, pj, &letters, solid.colour);
+        return;
+    }
     let q = if moving { quality.min(2) } else { quality };
     let ppp = painter.ctx().pixels_per_point();
     let s = (ppp * quality_sharpness(q)).min((quality_pixels(q) / (rect.width() * rect.height())).sqrt()).max(0.2);
@@ -369,10 +389,17 @@ pub fn draw_solid(painter: &egui::Painter, pj: &Projector, solid: &SolidView, qu
     paint_letters(painter, pj, &letters, solid.colour);
 }
 
-/// The picture of the object (see [`draw_solid`]): `iw` × `ih` pixels over `rect`, `s` pixels a point. Every pixel is a ray into the
+/// The picture of the object (see [`draw_solid`]): `iw` × `ih` pixels over `rect`, `s` pixels a point, `detail` how fine. Drawn as
+/// triangles into a depth buffer ([`crate::raster3d`]).
+pub fn solid_picture(pj: &Projector, solid: &SolidView, rect: Rect, s: f32, iw: usize, ih: usize, detail: f64) -> egui::ColorImage {
+    crate::raster3d::solid_picture_raster(pj, solid, rect, s, iw, ih, detail)
+}
+
+/// The picture of the object made with rays, the way it was made before [`crate::raster3d`] (kept to check that one against): every
+/// pixel is a ray into the
 /// object (the view is parallel): the first point of it that no face has cut away is what is seen there. A ray through a cut that
 /// goes through the object sees what is behind it, or nothing (the pixel stays clear). `detail` makes the steps along the ray finer.
-pub fn solid_picture(pj: &Projector, solid: &SolidView, rect: Rect, s: f32, iw: usize, ih: usize, detail: f64) -> egui::ColorImage {
+pub fn solid_picture_rays(pj: &Projector, solid: &SolidView, rect: Rect, s: f32, iw: usize, ih: usize, detail: f64) -> egui::ColorImage {
     let deepest: Vec<f64> = solid.faces.iter().map(|f| f.carved.map_or(0.0, |c| c.deepest())).collect();
     let step = solid.faces.iter().filter_map(|f| f.carved).map(|c| c.step()).fold(f64::INFINITY, f64::min);
     // Half a point of the grid between the steps along a ray (the surface between two of them is found by halving); a finer grid
@@ -699,6 +726,36 @@ mod tests {
         let pocket = picture(&Hole(20.0, 20.0, 5.0, 5.0));
         assert!(pocket != Color32::TRANSPARENT && pocket.a() == 255, "a pocket has a bottom");
         assert!(picture(&Hole(0.0, 0.0, 1.0, 5.0)).a() == 255, "no cut there: the top");
+    }
+
+    /// The picture drawn as triangles is the one the rays make: a block with a pocket on its top and a window through one of its
+    /// sides, seen from an angle, differs in under one pixel in a hundred (on the edges).
+    #[test]
+    fn the_triangles_draw_the_object_the_rays_see() {
+        let solid = Solid::block(60.0, 40.0, 30.0);
+        let fr = FaceFrame::of(&solid, 0);
+        let cache = RefCell::new(None);
+        let (pocket, window) = (Hole(20.0, 20.0, 8.0, 6.0), Hole(30.0, 15.0, 6.0, 60.0));
+        let faces = (0..solid.count())
+            .map(|j| {
+                let f = solid.face(j);
+                let carved = match j {
+                    0 => Some(&pocket as &dyn Carved),
+                    2 => Some(&window as &dyn Carved),
+                    _ => None,
+                };
+                SolidFace { carved, to_view: fr.moves[j], size: [f.w, f.h], depth: f.depth, letter: Solid::letter(j) }
+            })
+            .collect();
+        let view = SolidView { faces, shown: 0, colour: [200, 160, 120], key: 1, cache: &cache };
+        let (target, radius) = fr.framing();
+        let pj = Projector::new(&Camera::default(), target, radius, rect());
+        let rays = solid_picture_rays(&pj, &view, rect(), 0.5, 400, 300, 1.0);
+        let tris = crate::raster3d::solid_picture_raster(&pj, &view, rect(), 0.5, 400, 300, 1.0);
+        let differ = rays.pixels.iter().zip(&tris.pixels).filter(|(a, b)| (0..4).any(|k| (a.to_array()[k] as i32 - b.to_array()[k] as i32).abs() > 24)).count();
+        let seen = rays.pixels.iter().filter(|c| c.a() > 0).count();
+        assert!(seen > 20_000, "the object fills the picture: {seen}");
+        assert!(differ * 100 < seen, "{differ} of {seen} pixels differ");
     }
 
     #[test]

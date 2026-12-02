@@ -1616,3 +1616,6 @@
 1615|Mostra la línia següent amb un error
 1616|Treu les marques
 1617|Treu les marques vermelles fins a la feina següent
+1618|Dibuixa la vista 3D amb la targeta gràfica
+1619|Més ràpid i suau mentre la vista gira. Desactivat: la dibuixa el processador.
+1620|La targeta gràfica no ha pogut dibuixar la vista 3D: la dibuixa el processador.

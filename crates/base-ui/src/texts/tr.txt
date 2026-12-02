@@ -1616,3 +1616,6 @@
 1615|Hatalı sonraki satırı göster
 1616|İşaretleri temizle
 1617|Kırmızı işaretleri bir sonraki işe kadar kaldır
+1618|3B görünümü ekran kartıyla çiz
+1619|Daha hızlı ve görünüm dönerken akıcı. Kapalı: işlemci çizer.
+1620|Ekran kartı 3B görünümü çizemedi: işlemci çiziyor.

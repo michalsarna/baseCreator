@@ -8,6 +8,10 @@ license.workspace = true
 zeroize = "1.9"
 base-core = { path = "../base-core" }
 rayon = "1.10"
+# The object of the 3D view drawn by the graphics card, with the OpenGL the programs draw their windows with (`gl3d`).
+egui_glow = { version = "0.37", default-features = false }
+glow = "0.17"
+log = "0.4"
 egui = "0.37"
 gilrs = "0.11"
 # Pictures from the system clipboard (egui passes only text).

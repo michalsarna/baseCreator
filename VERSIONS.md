@@ -7,6 +7,12 @@ a tag can be made only for LightCreator, MillCreator and PenCreator. Here is wha
 
 - **A 3D mouse (3Dconnexion SpaceMouse, SpaceNavigator and the like) turns and moves the 3D views** (`spacemouse`): twist the cap to turn the object round, tilt it forward or back to tip it, push it sideways or lift and press it to move the view, pull or push it to zoom. It is read as HID, without the driver of the maker (when that driver holds the device, it may not be seen); it is looked for when a 3D view is first shown and every few seconds after, and nothing happens without one. Not on FreeBSD.
 
+## v3.2.0
+
+- **The 3D view of a block or a post is drawn by the graphics card** (`gl3d`), with the OpenGL the programs already draw their windows with, so nothing changes in how they start: the meshes of the object go to the card once, and turning the view only draws them again, smoothly and at the full quality. Where the card cannot (no OpenGL, a shader it does not take, an error), the processor draws it, as before, for the rest of the run; the program options have **Draw the 3D view with the graphics card** to turn it off, and `CREATOR_3D=cpu` in the environment does the same. The programs say they draw with OpenGL with `gl3d::offer`.
+- **On the processor the object is drawn as triangles into a depth buffer** (`raster3d`, the way of the small rasterizer of SolidCraft, MIT or Apache-2.0), in place of a ray through every pixel: about twice as quick and without the thin false slits the steps of the rays left by the edges of cuts. It is the same object: every point drawn is first asked whether another face has cut it away. The rays stay as `view3d::solid_picture_rays`, and a test checks that the two pictures differ in under one pixel in a hundred.
+- `examples/gl3d_check` of the BaseCreator crate opens a window, draws a block with the graphics card and compares a screenshot with the picture of the processor.
+
 ## v3.1.2
 
 - The work of the program shared out among the cores with **rayon** (a pool that steals work): the rows of the picture of a block in 3D (a row through the cuts takes longer than one through the air, so each core takes the next row when it is done), and `ops::par_map`, whose calls may now nest (the faces of a block, each with its islands) without starting more threads than there are cores.

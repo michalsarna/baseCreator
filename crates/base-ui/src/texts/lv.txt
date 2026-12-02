@@ -1616,3 +1616,6 @@
 1615|Parādīt nākamo rindu ar kļūdu
 1616|Notīrīt atzīmes
 1617|Noņemt sarkanās atzīmes līdz nākamajam darbam
+1618|Zīmēt 3D skatu ar videokarti
+1619|Ātrāk un vienmērīgi, griežot skatu. Izslēgts: zīmē procesors.
+1620|Videokarte nevarēja uzzīmēt 3D skatu: to zīmē procesors.

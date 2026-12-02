@@ -1616,3 +1616,6 @@
 1615|Sýna næstu línu með villu
 1616|Hreinsa merkingar
 1617|Fjarlægja rauðu merkingarnar fram að næsta verki
+1618|Teikna þrívíddarsýn með skjákortinu
+1619|Fljótara og mjúkt meðan sýnin snýst. Af: örgjörvinn teiknar hana.
+1620|Skjákortið gat ekki teiknað þrívíddarsýnina: örgjörvinn teiknar hana.
