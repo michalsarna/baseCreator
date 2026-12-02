@@ -26,6 +26,15 @@ BaseCreator 保存的是 **`.cre`**，即 LightCreator、MillCreator 和 PenCrea
 
 已有文件的项目会在每次更改约 20 秒后自动保存到该文件。参见[设置与文件](Settings-and-Files-ZH)。
 
+## 项目图片
+
+每次保存都会在文件中放入一张绘图的小图片（PNG，位于文件开头，每次保存时重新生成）。在受保护的项目中，它位于加密内容之内，因此没有密码就看不到绘图的任何部分。
+
+* **启动界面**在每个最近项目旁显示它；指向某个项目会显示更大的图片以及文件位置。
+* **macOS**：访达把图片显示为程序所保存项目的图标。
+* **Linux**：安装包（.deb、.rpm）带有文件类型 `application/x-creator-project` 和缩略图生成器，因此文件管理器（文件、Dolphin、Thunar…）会显示 `.cre` 的绘图。手动：`basecreator --thumbnail project.cre picture.png [size]`。
+* **Windows**：资源管理器显示该文件类型的图标。
+
 ## 密码保护
 
 > ⚠️ 本节由英文版机器翻译而成。
