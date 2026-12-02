@@ -3,7 +3,7 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
-## v3.5.1 (not released yet)
+## v3.5.1
 
 - **BaseCreator has the MCP server too**: `basecreator --mcp` lets an AI assistant (Claude Desktop, Claude Code and others) draw, open and save projects, with the same tools as LightCreator, MillCreator and PenCreator, and *Program options* has the *MCP server* switch under the web server. See the wiki page *AI assistants (MCP)*.
 
