@@ -531,6 +531,15 @@ pub fn handle_input(ui: &egui::Ui, resp: &egui::Response, cam: &mut Camera) -> b
     if resp.double_clicked() {
         cam.reset();
     }
+    // A 3D mouse: twist to turn round, tilt to tip, push sideways or lift to move, pull or push to zoom; as long as it is held.
+    if let Some(m) = crate::spacemouse::motion(ui.ctx()) {
+        let dt = ui.input(|i| i.stable_dt).clamp(0.0, 0.1) * 60.0;
+        cam.rotate(-m[5] * 12.0 * dt, -m[3] * 8.0 * dt);
+        cam.pan += egui::vec2(m[0], m[2]) * 10.0 * dt;
+        cam.zoom_by((-m[1] * 0.04 * dt).exp());
+        ui.ctx().request_repaint();
+        moving = true;
+    }
     moving
 }
 
