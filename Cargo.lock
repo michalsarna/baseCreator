@@ -204,7 +204,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "base-core"
-version = "3.5.3"
+version = "3.5.4"
 dependencies = [
  "argon2",
  "base64 0.23.1",
@@ -230,7 +230,7 @@ dependencies = [
 
 [[package]]
 name = "base-ui"
-version = "3.5.3"
+version = "3.5.4"
 dependencies = [
  "arboard",
  "base-core",
@@ -238,7 +238,6 @@ dependencies = [
  "egui_extras",
  "egui_glow",
  "gilrs",
- "glow",
  "hidapi",
  "image",
  "log",
@@ -277,7 +276,7 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
 name = "basecreator"
-version = "3.5.3"
+version = "3.5.4"
 dependencies = [
  "base-core",
  "base-ui",
@@ -1866,9 +1865,9 @@ checksum = "14269ee362009550495e20650ff3c2bca14a8147fe251e216760381ffed90b6f"
 
 [[package]]
 name = "i_overlay"
-version = "9.2.0"
+version = "9.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e19f30f6631721dcdfdd424da135bde0ffb0f6aca1036947eff2137527f5e926"
+checksum = "c72f9301c5ab9d2c207a4bdfefbc0b22b7a9750816e49585d4e44904b76390c9"
 dependencies = [
  "i_float",
  "i_key_sort",
@@ -5678,9 +5677,9 @@ dependencies = [
 
 [[package]]
 name = "zip"
-version = "9.8.2"
+version = "9.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2d8dbe089cf6b0448b78f5fc50139ab5aaa40d08ac07cdc1baf2c13add35fcce"
+checksum = "07db37dec4a7c468df4723fba4cadb4822d1d0f10dbea367100b6a6881b2a9c9"
 dependencies = [
  "constant_time_eq",
  "crc32fast",

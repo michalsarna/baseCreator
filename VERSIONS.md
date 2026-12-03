@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.5.4
+
+- **Newer libraries**: i_overlay 9.2.1 (a fix for holes when shapes are joined) and zip 9.9.0. The 3D view drawn by the graphics card uses the same OpenGL library as the window, so the two can no longer differ after an update.
+
 ## v3.5.3
 
 - **A project file shows the icon of the program that created it** outside the programs (`file_icon`): the Finder of a Mac and the file browsers of Linux (the thumbnailer, `<program> --thumbnail`) show a `.cre` with the icon of LightCreator, MillCreator, PenCreator or BaseCreator, the creator of its authorship, in place of the picture of its drawing. The picture stays in the file for the start screens. A protected project keeps the icon of the kind of file (an icon given to it before is taken away).

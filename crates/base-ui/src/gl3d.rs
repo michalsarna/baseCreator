@@ -9,7 +9,7 @@
 //! not take or an error of OpenGL turn it off for the rest of the run, and the picture is drawn on the processor again.
 use crate::raster3d::{Cuts, solid_mesh};
 use crate::view3d::{Projector, SolidView};
-use glow::HasContext as _;
+use egui_glow::glow::{self, HasContext as _};
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex};
 
