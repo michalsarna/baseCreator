@@ -1622,3 +1622,7 @@
 1621|Server MCP
 1622|Permite asistenților AI să deseneze cu acest program (MCP)
 1623|Un asistent AI (Claude și alții) poate porni programul cu --mcp pentru a desena, deschide și salva proiecte, fără fereastră și fără mașină. Oprit: programul nu pornește pentru el, iar un server care rulează deja refuză orice unealtă.
+1624|Nu mai afișa
+1625|Un proiect nou începe atunci pe zona de lucru a mașinii alese, ca după Omite. Opțiunile programului aduc fereastra înapoi.
+1626|Afișează configurarea proiectului pentru un proiect nou
+1627|Oprit: un proiect nou începe pe zona de lucru a mașinii alese, ca după Omite. Fereastra se deschide în continuare din meniu.

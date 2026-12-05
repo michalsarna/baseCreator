@@ -1622,3 +1622,7 @@
 1621|Server MCP
 1622|Povolit asistentům AI kreslit tímto programem (MCP)
 1623|Asistent AI (Claude a další) může program spustit s --mcp, aby kreslil, otevíral a ukládal projekty, bez okna a bez stroje. Vypnuto: program se pro něj nespustí a již běžící server odmítne každý nástroj.
+1624|Již nezobrazovat
+1625|Nový projekt pak začne na pracovní ploše vybraného stroje, jako po Přeskočit. Okno vrátí Možnosti programu.
+1626|Zobrazit nastavení projektu pro nový projekt
+1627|Vypnuto: nový projekt začne na pracovní ploše vybraného stroje, jako po Přeskočit. Okno se dál otevírá z nabídky.

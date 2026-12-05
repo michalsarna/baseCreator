@@ -1622,3 +1622,7 @@
 1621	MCP server
 1622	Let AI assistants draw with this program (MCP)
 1623	An AI assistant (Claude and others) can start the program with --mcp to draw, open and save projects, without a window and without the machine. Off: the program does not start for it, and a server already running refuses every tool.
+1624	Don't show again
+1625	A new project then starts on the work area of the selected machine, as Skip leaves it. Program options bring the window back.
+1626	Show the project setup for a new project
+1627	Off: a new project starts on the work area of the selected machine, as Skip leaves it. The window still opens from the menu.

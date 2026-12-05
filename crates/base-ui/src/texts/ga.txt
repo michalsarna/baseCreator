@@ -1622,3 +1622,7 @@
 1621|Freastalaí MCP
 1622|Lig do chúntóirí IS líníocht a dhéanamh leis an ríomhchlár seo (MCP)
 1623|Is féidir le cúntóir IS (Claude agus eile) an ríomhchlár a thosú le --mcp chun tionscadail a líníocht, a oscailt agus a shábháil, gan fhuinneog agus gan meaisín. As: ní thosaíonn an ríomhchlár dó, agus diúltaíonn freastalaí atá ag rith cheana do gach uirlis.
+1624|Ná taispeáin arís
+1625|Tosaíonn tionscadal nua ansin ar limistéar oibre an mheaisín roghnaithe, mar a fhágann Scipeáil é. Tugann roghanna an chláir an fhuinneog ar ais.
+1626|Taispeáin socrú an tionscadail do thionscadal nua
+1627|As: tosaíonn tionscadal nua ar limistéar oibre an mheaisín roghnaithe, mar a fhágann Scipeáil é. Osclaíonn an fhuinneog ón roghchlár fós.

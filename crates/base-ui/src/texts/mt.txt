@@ -1622,3 +1622,7 @@
 1621|Server MCP
 1622|Ħalli lill-assistenti tal-IA jpinġu b'dan il-programm (MCP)
 1623|Assistent tal-IA (Claude u oħrajn) jista' jibda l-programm b'--mcp biex ipinġi, jiftaħ u jissejvja proġetti, mingħajr tieqa u mingħajr magna. Mitfi: il-programm ma jibdiex għalih, u server li diġà għaddej jirrifjuta kull għodda.
+1624|Terġax turi
+1625|Proġett ġdid imbagħad jibda fuq iż-żona tax-xogħol tal-magna magħżula, bħal wara Aqbeż. L-għażliet tal-programm iġibu t-tieqa lura.
+1626|Uri s-setup tal-proġett għal proġett ġdid
+1627|Mitfi: proġett ġdid jibda fuq iż-żona tax-xogħol tal-magna magħżula, bħal wara Aqbeż. It-tieqa xorta tinfetaħ mill-menu.

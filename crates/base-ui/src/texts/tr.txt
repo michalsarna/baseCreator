@@ -1622,3 +1622,7 @@
 1621|MCP sunucusu
 1622|Yapay zekâ asistanlarının bu programla çizmesine izin ver (MCP)
 1623|Bir yapay zekâ asistanı (Claude ve diğerleri) programı --mcp ile başlatıp pencere ve makine olmadan proje çizebilir, açabilir ve kaydedebilir. Kapalı: program onun için başlamaz ve zaten çalışan bir sunucu her aracı reddeder.
+1624|Bir daha gösterme
+1625|Yeni bir proje o zaman Atla'dan sonraki gibi seçili makinenin çalışma alanında başlar. Program seçenekleri pencereyi geri getirir.
+1626|Yeni bir proje için proje ayarını göster
+1627|Kapalı: yeni bir proje, Atla'dan sonraki gibi seçili makinenin çalışma alanında başlar. Pencere yine menüden açılır.

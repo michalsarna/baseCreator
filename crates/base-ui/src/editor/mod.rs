@@ -260,6 +260,10 @@ pub struct GridPrefs {
     /// Draw the object of the 3D view with the graphics card when it can (`gl3d`); off: the processor draws it.
     #[serde(default = "default_true")]
     pub gpu_3d: bool,
+    /// Open the window of the project setup for a new project; off: a new project starts on the work area of the machine, as
+    /// Skip leaves it (see `project_setup::options_row`).
+    #[serde(default = "default_true")]
+    pub setup_on_new: bool,
 }
 
 fn default_true() -> bool {
@@ -300,7 +304,7 @@ impl GridPrefs {
 
 impl Default for GridPrefs {
     fn default() -> Self {
-        GridPrefs { main_color: [0xc4, 0xc4, 0xcc, 0xff], minor_on: false, minor_mm: 2.0, minor_color: [0xe6, 0xe6, 0xea, 0xff], bed_color: None, workspace_color: None, units: None, preview_color: None, line_width: 1.0, layer_names: false, gcode_preview_after_save: false, variable_names: false, console: Default::default(), render_quality: crate::view3d::QUALITY_DEFAULT, gpu_3d: true }
+        GridPrefs { main_color: [0xc4, 0xc4, 0xcc, 0xff], minor_on: false, minor_mm: 2.0, minor_color: [0xe6, 0xe6, 0xea, 0xff], bed_color: None, workspace_color: None, units: None, preview_color: None, line_width: 1.0, layer_names: false, gcode_preview_after_save: false, variable_names: false, console: Default::default(), render_quality: crate::view3d::QUALITY_DEFAULT, gpu_3d: true, setup_on_new: true }
     }
 }
 

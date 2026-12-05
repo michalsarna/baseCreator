@@ -1622,3 +1622,7 @@
 1621|MCP-server
 1622|Låt AI-assistenter rita med det här programmet (MCP)
 1623|En AI-assistent (Claude och andra) kan starta programmet med --mcp för att rita, öppna och spara projekt, utan fönster och utan maskin. Av: programmet startar inte för den, och en server som redan körs nekar alla verktyg.
+1624|Visa inte igen
+1625|Ett nytt projekt börjar då på arbetsytan för den valda maskinen, som efter Hoppa över. Programinställningar tar tillbaka fönstret.
+1626|Visa projektinställningen för ett nytt projekt
+1627|Av: ett nytt projekt börjar på arbetsytan för den valda maskinen, som efter Hoppa över. Fönstret öppnas fortfarande från menyn.

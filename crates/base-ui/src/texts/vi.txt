@@ -1622,3 +1622,7 @@
 1621|Máy chủ MCP
 1622|Cho phép trợ lý AI vẽ bằng chương trình này (MCP)
 1623|Trợ lý AI (Claude và các trợ lý khác) có thể khởi động chương trình với --mcp để vẽ, mở và lưu dự án, không có cửa sổ và không có máy. Tắt: chương trình không khởi động cho nó, và máy chủ đang chạy sẽ từ chối mọi công cụ.
+1624|Không hiển thị lại
+1625|Khi đó dự án mới bắt đầu trên vùng làm việc của máy đã chọn, như sau Bỏ qua. Tùy chọn chương trình đưa cửa sổ trở lại.
+1626|Hiển thị thiết lập dự án cho dự án mới
+1627|Tắt: dự án mới bắt đầu trên vùng làm việc của máy đã chọn, như sau Bỏ qua. Cửa sổ vẫn mở được từ menu.
