@@ -1626,3 +1626,16 @@
 1625|Az új projekt ekkor a kiválasztott gép munkaterületén indul, mint a Kihagyás után. A programbeállításokban visszakapcsolható az ablak.
 1626|Projektbeállítás megjelenítése új projektnél
 1627|Ki: az új projekt a kiválasztott gép munkaterületén indul, mint a Kihagyás után. Az ablak továbbra is megnyitható a menüből.
+1628|Másik program projektje
+1629|Ez a projekt a(z) {} programban készült.
+1630|Itt is megnyitható: a(z) {} beállításai változatlanul maradnak a fájlban.
+1631|A(z) {} telepítve van ezen a számítógépen.
+1632|A(z) {} nincs telepítve ezen a számítógépen: a programok oldalán elérhető.
+1633|A(z) {} nem indítható: {}
+1634|Megnyitás ebben: {}
+1635|{} letöltése
+1636|Megnyitás itt
+1637|Más programok projektjei ekkor itt nyílnak meg kérdés nélkül. A program beállításai visszahozzák az ablakot.
+1638|Más programok projektjei
+1639|Jelezze, ha egy projekt másik programban készült
+1640|Ki: a másik programban készült projekt kérdés nélkül itt nyílik meg.

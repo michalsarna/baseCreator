@@ -1626,3 +1626,16 @@
 1625|Llavors un projecte nou comença a l'àrea de treball de la màquina triada, com després d'Omet. Les opcions del programa tornen la finestra.
 1626|Mostra la configuració del projecte per a un projecte nou
 1627|Desactivat: un projecte nou comença a l'àrea de treball de la màquina triada, com després d'Omet. La finestra encara s'obre des del menú.
+1628|Projecte d'un altre programa
+1629|Aquest projecte es va crear a {}.
+1630|També es pot obrir aquí: la seva configuració per a {} es manté al fitxer sense canvis.
+1631|{} està instal·lat en aquest ordinador.
+1632|{} no està instal·lat en aquest ordinador: la pàgina dels programes l'ofereix.
+1633|No s'ha pogut iniciar {}: {}
+1634|Obre a {}
+1635|Baixa {}
+1636|Obre aquí
+1637|Els projectes d'altres programes s'obriran aquí sense aquesta pregunta. Les opcions del programa recuperen la finestra.
+1638|Projectes d'altres programes
+1639|Avisa quan un projecte s'ha creat en un altre programa
+1640|Desactivat: un projecte creat en un altre programa s'obre aquí sense preguntar.

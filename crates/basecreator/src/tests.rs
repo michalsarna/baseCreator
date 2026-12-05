@@ -509,6 +509,8 @@ fn saving_a_project_of_someone_else_adds_a_contributor_once() {
     base_ui::authorship_ui::set_name("Jan").unwrap();
 
     let mut a = app();
+    // A project of LightCreator: opened here without the question about it.
+    a.ed.grid_prefs.other_program_note = false;
     a.open(file.clone());
     assert!(a.act_enabled(Act::ProjectInfo));
     a.save(false);
@@ -593,5 +595,43 @@ fn a_protected_project_opens_with_its_passwords_and_the_open_one_cannot_edit() {
     unlock(&mut b, &owner);
     assert!(!b.lock.locked() && !b.ed.locked);
     assert!(b.act_enabled(Act::ExportSvg));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_project_of_another_program_asks_first_and_opens_here_when_chosen() {
+    use base_core::authorship::Signer;
+    let dir = temp_dir("other_program");
+    let stamped = |name: &str, program: &str| {
+        let file = dir.join(name);
+        let mut p = Project::new(Scene::default());
+        p.authorship.stamp(Signer { name: "Anna", email: "", other: "", program, version: "v1.2.4" }, 1_795_000_000, false);
+        std::fs::write(&file, p.to_json()).unwrap();
+        file
+    };
+    let laser = stamped("laser.cre", "LightCreator");
+    let own = stamped("own.cre", "BaseCreator");
+
+    let mut a = app();
+    // A project of LightCreator waits for the answer: no tab yet.
+    a.open(laser.clone());
+    assert!(a.other_program.is_open());
+    assert_eq!(a.path, None);
+    // Its own project opens at once.
+    let mut b = app();
+    b.open(own.clone());
+    assert!(!b.other_program.is_open());
+    assert_eq!(b.path.as_deref(), Some(own.as_path()));
+    // With the option off the project of LightCreator opens without the question.
+    let mut c = app();
+    c.ed.grid_prefs.other_program_note = false;
+    c.open(laser.clone());
+    assert!(!c.other_program.is_open());
+    assert_eq!(c.path.as_deref(), Some(laser.as_path()));
+    // Recovered unsaved work is the own work of the program: no question.
+    let mut d = app();
+    d.other_program.pass(&laser);
+    d.open(laser.clone());
+    assert_eq!(d.path.as_deref(), Some(laser.as_path()));
     let _ = std::fs::remove_dir_all(&dir);
 }

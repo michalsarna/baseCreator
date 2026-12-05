@@ -13,7 +13,7 @@ impl App {
     pub(crate) fn program_options_window(&mut self, ctx: &egui::Context) {
         let mut open = self.show_program_options;
         // Cancel gives back the options as they were when the window opened.
-        let now = (self.check_updates, self.autosave_opts);
+        let now = (self.check_updates, self.autosave_opts, self.ed.grid_prefs.other_program_note);
         let end = base_ui::options_ui::window(ctx, "program_options", [460.0, 480.0], &mut open, now, |ui| {
             use base_ui::widgets::{options_grid, options_line};
             options_grid(ui, "program_options_updates", |ui| {
@@ -24,6 +24,8 @@ impl App {
             options_line(ui);
             options_grid(ui, "program_options_autosave", |ui| base_ui::autosave_ui::options_rows(ui, &mut self.autosave_opts));
             options_line(ui);
+            options_grid(ui, "program_options_other_program", |ui| base_ui::other_program::options_row(ui, &mut self.ed.grid_prefs.other_program_note));
+            options_line(ui);
             options_grid(ui, "program_options_grid", |ui| {
                 self.web.options_ui(ui, false);
                 ui.end_row();
@@ -32,9 +34,10 @@ impl App {
             });
             base_ui::authorship_ui::options_section(ui);
         });
-        if let base_ui::options_ui::OptionsEnd::Cancelled((check_updates, autosave_opts)) = end {
+        if let base_ui::options_ui::OptionsEnd::Cancelled((check_updates, autosave_opts, other_program_note)) = end {
             self.check_updates = check_updates;
             self.autosave_opts = autosave_opts;
+            self.ed.grid_prefs.other_program_note = other_program_note;
         }
         self.show_program_options = open;
     }

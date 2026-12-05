@@ -1626,3 +1626,16 @@
 1625|Novi projekat tada počinje na radnom području odabrane mašine, kao nakon Preskoči. Opcije programa vraćaju prozor.
 1626|Prikaži postavke projekta za novi projekat
 1627|Isključeno: novi projekat počinje na radnom području odabrane mašine, kao nakon Preskoči. Prozor se i dalje otvara iz menija.
+1628|Projekat drugog programa
+1629|Ovaj projekat je napravljen u {}.
+1630|Može se otvoriti i ovdje: njegove postavke za {} ostaju u datoteci nepromijenjene.
+1631|{} je instaliran na ovom računaru.
+1632|{} nije instaliran na ovom računaru: stranica programa ga nudi.
+1633|{} se nije mogao pokrenuti: {}
+1634|Otvori u {}
+1635|Preuzmi {}
+1636|Otvori ovdje
+1637|Projekti drugih programa se tada otvaraju ovdje bez ovog pitanja. Opcije programa vraćaju prozor.
+1638|Projekti drugih programa
+1639|Reci kada je projekat napravljen u drugom programu
+1640|Isključeno: projekat napravljen u drugom programu otvara se ovdje bez pitanja.

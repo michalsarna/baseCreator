@@ -53,6 +53,14 @@ Section "Install"
   WriteRegStr HKLM "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
   WriteRegDWORD HKLM "${UNINST_KEY}" "NoModify" 1
   WriteRegDWORD HKLM "${UNINST_KEY}" "NoRepair" 1
+  ; The project files (.cre): each program has its ProgID, the one installed last is the program of the files.
+  WriteRegStr HKLM "Software\Classes\${APP}.Project" "" "Creator project"
+  WriteRegStr HKLM "Software\Classes\${APP}.Project\DefaultIcon" "" "$INSTDIR\basecreator.exe,0"
+  WriteRegStr HKLM "Software\Classes\${APP}.Project\shell\open\command" "" '"$INSTDIR\basecreator.exe" "%1"'
+  WriteRegStr HKLM "Software\Classes\.cre" "" "${APP}.Project"
+  WriteRegStr HKLM "Software\Classes\.cre" "Content Type" "application/x-creator-project"
+  WriteRegStr HKLM "Software\Classes\.cre\OpenWithProgids" "${APP}.Project" ""
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd
 
 Section "Uninstall"
@@ -68,4 +76,11 @@ Section "Uninstall"
   Delete "$DESKTOP\${APP}.lnk"
   DeleteRegKey HKLM "${UNINST_KEY}"
   DeleteRegKey HKLM "Software\${APP}"
+  ; The project files: the ProgID goes; the files stay with another program that has them.
+  DeleteRegKey HKLM "Software\Classes\${APP}.Project"
+  DeleteRegValue HKLM "Software\Classes\.cre\OpenWithProgids" "${APP}.Project"
+  ReadRegStr $0 HKLM "Software\Classes\.cre" ""
+  StrCmp $0 "${APP}.Project" 0 +2
+    DeleteRegValue HKLM "Software\Classes\.cre" ""
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd

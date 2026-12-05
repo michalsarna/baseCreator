@@ -1626,3 +1626,16 @@
 1625|Nov projekt se takrat začne na delovnem območju izbranega stroja, kot po Preskoči. Možnosti programa vrnejo okno.
 1626|Prikaži nastavitev projekta za nov projekt
 1627|Izklopljeno: nov projekt se začne na delovnem območju izbranega stroja, kot po Preskoči. Okno se še vedno odpre iz menija.
+1628|Projekt drugega programa
+1629|Ta projekt je bil ustvarjen v {}.
+1630|Odpreti ga je mogoče tudi tukaj: njegove nastavitve za {} ostanejo v datoteki nespremenjene.
+1631|{} je nameščen na tem računalniku.
+1632|{} ni nameščen na tem računalniku: stran programov ga ponuja.
+1633|{} ni bilo mogoče zagnati: {}
+1634|Odpri v {}
+1635|Prenesi {}
+1636|Odpri tukaj
+1637|Projekti drugih programov se nato odprejo tukaj brez tega vprašanja. Možnosti programa vrnejo okno.
+1638|Projekti drugih programov
+1639|Povej, ko je bil projekt ustvarjen v drugem programu
+1640|Izklopljeno: projekt iz drugega programa se odpre tukaj brez vprašanja.

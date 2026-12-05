@@ -1626,3 +1626,16 @@
 1625	A new project then starts on the work area of the selected machine, as Skip leaves it. Program options bring the window back.
 1626	Show the project setup for a new project
 1627	Off: a new project starts on the work area of the selected machine, as Skip leaves it. The window still opens from the menu.
+1628	Project of another program
+1629	This project was created in {}.
+1630	It can be opened here too: its settings for {} stay in the file unchanged.
+1631	{} is installed on this computer.
+1632	{} is not installed on this computer: the page of the programs has it.
+1633	{} could not be started: {}
+1634	Open in {}
+1635	Download {}
+1636	Open here
+1637	Projects of other programs then open here without this question. Program options bring the window back.
+1638	Projects of other programs
+1639	Tell when a project was created in another program
+1640	Off: a project created in another program opens here without a question.

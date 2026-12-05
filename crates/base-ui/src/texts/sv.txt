@@ -1626,3 +1626,16 @@
 1625|Ett nytt projekt börjar då på arbetsytan för den valda maskinen, som efter Hoppa över. Programinställningar tar tillbaka fönstret.
 1626|Visa projektinställningen för ett nytt projekt
 1627|Av: ett nytt projekt börjar på arbetsytan för den valda maskinen, som efter Hoppa över. Fönstret öppnas fortfarande från menyn.
+1628|Projekt från ett annat program
+1629|Det här projektet skapades i {}.
+1630|Det kan också öppnas här: dess inställningar för {} förblir oförändrade i filen.
+1631|{} är installerat på den här datorn.
+1632|{} är inte installerat på den här datorn: programmens sida har det.
+1633|{} kunde inte startas: {}
+1634|Öppna i {}
+1635|Ladda ner {}
+1636|Öppna här
+1637|Projekt från andra program öppnas då här utan den här frågan. Programalternativen tar tillbaka fönstret.
+1638|Projekt från andra program
+1639|Säg till när ett projekt skapades i ett annat program
+1640|Av: ett projekt från ett annat program öppnas här utan fråga.

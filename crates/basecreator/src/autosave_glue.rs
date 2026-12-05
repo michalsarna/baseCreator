@@ -67,6 +67,8 @@ impl App {
     /// Open the recovery file of `slot` (unlocked already when it is protected) as unsaved work.
     pub(crate) fn recover_one(&mut self, path: std::path::PathBuf, slot: usize) {
         let recent = self.recent.clone();
+        // The own unsaved work: no question about the program that created the project.
+        self.other_program.pass(&path);
         self.open(path);
         if self.screen != Screen::Editor {
             return;
@@ -106,6 +108,7 @@ impl App {
                         self.unlock.push(base_ui::protect_ui::Prompt::new(path, text, crate::RECOVER + slot as u32));
                         continue;
                     }
+                    self.other_program.pass(&path);
                     self.open(path.clone());
                     if self.screen != Screen::Editor {
                         continue;

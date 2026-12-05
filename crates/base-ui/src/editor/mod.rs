@@ -264,6 +264,13 @@ pub struct GridPrefs {
     /// Skip leaves it (see `project_setup::options_row`).
     #[serde(default = "default_true")]
     pub setup_on_new: bool,
+    /// Say when a project was created in another of the programs (see `other_program`).
+    #[serde(default = "default_true")]
+    pub other_program_note: bool,
+    /// The version of the program that last made itself the program of the project files on this computer (see
+    /// `open_files::claim_once`).
+    #[serde(default)]
+    pub files_claimed: String,
 }
 
 fn default_true() -> bool {
@@ -304,7 +311,7 @@ impl GridPrefs {
 
 impl Default for GridPrefs {
     fn default() -> Self {
-        GridPrefs { main_color: [0xc4, 0xc4, 0xcc, 0xff], minor_on: false, minor_mm: 2.0, minor_color: [0xe6, 0xe6, 0xea, 0xff], bed_color: None, workspace_color: None, units: None, preview_color: None, line_width: 1.0, layer_names: false, gcode_preview_after_save: false, variable_names: false, console: Default::default(), render_quality: crate::view3d::QUALITY_DEFAULT, gpu_3d: true, setup_on_new: true }
+        GridPrefs { main_color: [0xc4, 0xc4, 0xcc, 0xff], minor_on: false, minor_mm: 2.0, minor_color: [0xe6, 0xe6, 0xea, 0xff], bed_color: None, workspace_color: None, units: None, preview_color: None, line_width: 1.0, layer_names: false, gcode_preview_after_save: false, variable_names: false, console: Default::default(), render_quality: crate::view3d::QUALITY_DEFAULT, gpu_3d: true, setup_on_new: true, other_program_note: true, files_claimed: String::new() }
     }
 }
 

@@ -1626,3 +1626,16 @@
 1625|Proġett ġdid imbagħad jibda fuq iż-żona tax-xogħol tal-magna magħżula, bħal wara Aqbeż. L-għażliet tal-programm iġibu t-tieqa lura.
 1626|Uri s-setup tal-proġett għal proġett ġdid
 1627|Mitfi: proġett ġdid jibda fuq iż-żona tax-xogħol tal-magna magħżula, bħal wara Aqbeż. It-tieqa xorta tinfetaħ mill-menu.
+1628|Proġett ta' programm ieħor
+1629|Dan il-proġett inħoloq f'{}.
+1630|Jista' jinfetaħ hawn ukoll: is-settings tiegħu għal {} jibqgħu fil-fajl mingħajr bidla.
+1631|{} huwa installat fuq dan il-kompjuter.
+1632|{} mhux installat fuq dan il-kompjuter: il-paġna tal-programmi għandha.
+1633|{} ma setax jinbeda: {}
+1634|Iftaħ f'{}
+1635|Niżżel {}
+1636|Iftaħ hawn
+1637|Il-proġetti ta' programmi oħra mbagħad jinfetħu hawn mingħajr din il-mistoqsija. L-għażliet tal-programm iġibu t-tieqa lura.
+1638|Proġetti ta' programmi oħra
+1639|Għid meta proġett inħoloq fi programm ieħor
+1640|Mitfi: proġett maħluq fi programm ieħor jinfetaħ hawn mingħajr mistoqsija.
