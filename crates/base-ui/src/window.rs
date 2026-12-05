@@ -359,10 +359,20 @@ pub fn popup_with<R>(ctx: &egui::Context, id: &str, title: &str, size: [f32; 2],
 
 /// [`popup_with`] that opens at `pos` (its top-left corner) when it is given, and also returns the rectangle of the window.
 pub fn popup_at<R>(ctx: &egui::Context, id: &str, title: &str, size: [f32; 2], pos: Option<Pos2>, open: &mut bool, tools: impl FnOnce(&mut egui::Ui), add: impl FnOnce(&mut egui::Ui) -> R) -> Option<(R, Rect)> {
+    popup_shown(ctx, id, title, size, pos, open, true, tools, add)
+}
+
+/// [`popup_at`] that is laid out without being seen when `shown` is false: nothing is drawn and nothing can be clicked, but the
+/// content has its sizes (a window measures its content so, before it opens at the size that shows all of it).
+#[allow(clippy::too_many_arguments)]
+pub fn popup_shown<R>(ctx: &egui::Context, id: &str, title: &str, size: [f32; 2], pos: Option<Pos2>, open: &mut bool, shown: bool, tools: impl FnOnce(&mut egui::Ui), add: impl FnOnce(&mut egui::Ui) -> R) -> Option<(R, Rect)> {
     if !*open {
         return None;
     }
-    let frame = egui::Frame::window(&ctx.global_style()).inner_margin(egui::Margin { left: 10, right: 10, top: 6, bottom: 8 });
+    let mut frame = egui::Frame::window(&ctx.global_style()).inner_margin(egui::Margin { left: 10, right: 10, top: 6, bottom: 8 });
+    if !shown {
+        frame = frame.fill(egui::Color32::TRANSPARENT).stroke(egui::Stroke::NONE).shadow(egui::epaint::Shadow::NONE);
+    }
     let pos = pos.unwrap_or_else(|| ctx.content_rect().center() - egui::vec2(size[0], size[1]) / 2.0);
     let mut keep = true;
     let r = egui::Window::new(id)
@@ -371,10 +381,14 @@ pub fn popup_at<R>(ctx: &egui::Context, id: &str, title: &str, size: [f32; 2], p
         .collapsible(false)
         .default_size(size)
         .default_pos(pos)
-        .resizable(true)
+        .resizable(shown)
+        .interactable(shown)
         // Moved by its title line only (see `mini_title`), never by its body.
         .movable(false)
         .show(ctx, |ui| {
+            if !shown {
+                ui.set_invisible();
+            }
             mini_title(ui, title, &mut keep, tools);
             let r = add(ui);
             // Take the rest of the size the window was given, so it keeps a height taller than its content. Only when there is

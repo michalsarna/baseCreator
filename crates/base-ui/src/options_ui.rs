@@ -31,6 +31,29 @@ fn before_id(id: &str) -> egui::Id {
 
 /// The height of the line with the buttons under the options.
 const FOOTER: f32 = 38.0;
+/// The frames the window is laid out unseen, measuring its content (the columns of the grids take their widths over a frame or
+/// two), before it opens at the size that shows all of it.
+const MEASURED_FRAMES: u8 = 3;
+
+/// The size of the window while it is open: measured, then shown.
+#[derive(Clone, Copy, Default)]
+struct Fit {
+    frames: u8,
+    /// The size that shows the whole content (within the screen), once measured.
+    size: Option<[f32; 2]>,
+}
+
+fn fit_id(id: &str) -> egui::Id {
+    egui::Id::new(("program_options_fit", id))
+}
+
+/// The size of a window whose content (scrolled) is `content` big, the window `window` big with `outside` taken by its title,
+/// margins and buttons: the bigger of the two, within 92 % of the screen `screen`.
+fn fitting(content: egui::Vec2, outside: egui::Vec2, window: egui::Vec2, screen: egui::Vec2) -> [f32; 2] {
+    let want = (content + outside).max(window);
+    let most = screen * 0.92;
+    [want.x.min(most.x), want.y.min(most.y)]
+}
 
 /// Program options. `now` is the program's own options as they are (kept from the first frame the window is open, to be given
 /// back on Cancel); `add` draws the options.
@@ -38,19 +61,30 @@ pub fn window<S: Clone + Send + Sync + 'static>(ctx: &egui::Context, id: &str, s
     let key = before_id(id);
     if !*open {
         // Closed by the program: the next opening starts from what is there then.
-        ctx.data_mut(|d| d.remove::<Before<S>>(key));
+        ctx.data_mut(|d| {
+            d.remove::<Before<S>>(key);
+            d.remove::<Fit>(fit_id(id));
+        });
         return OptionsEnd::Open;
     }
     if ctx.data(|d| d.get_temp::<Before<S>>(key)).is_none() {
         ctx.data_mut(|d| d.insert_temp(key, Before { program: now, person: authorship_ui::person() }));
     }
     let (mut save, mut cancel) = (false, false);
-    crate::window::popup(ctx, id, tr("Program options"), size, open, |ui| {
+    // The window is laid out unseen for a few frames and measured, then it opens at the size that shows all its content (it
+    // does not grow under the eyes while its grids take their widths). A new id: a window of egui keeps the size it had.
+    let mut fit = ctx.data(|d| d.get_temp::<Fit>(fit_id(id))).unwrap_or_default();
+    let shown = fit.size.is_some();
+    let window_id = format!("{id}{}", if shown { "" } else { "#measure" });
+    let mut measured = None;
+    let r = crate::window::popup_shown(ctx, &window_id, tr("Program options"), fit.size.unwrap_or(size), None, open, shown, |_| {}, |ui| {
+        let top = ui.min_rect().top();
         let room = (ui.available_height() - FOOTER).max(80.0);
-        egui::ScrollArea::vertical().id_salt((id, "options_scroll")).max_height(room).auto_shrink([false, true]).show(ui, |ui| {
+        let out = egui::ScrollArea::vertical().id_salt((id, "options_scroll")).max_height(room).auto_shrink([false, true]).show(ui, |ui| {
             add(ui);
             ui.add_space(4.0);
         });
+        measured = Some((out.content_size, top));
         // The buttons at the bottom of the window, however long the options are.
         let rest = ui.available_height() - FOOTER;
         if rest > 0.0 {
@@ -68,6 +102,20 @@ pub fn window<S: Clone + Send + Sync + 'static>(ctx: &egui::Context, id: &str, s
             });
         });
     });
+    if !shown {
+        if let (Some((_, rect)), Some((content, top))) = (r, measured) {
+            fit.frames += 1;
+            if fit.frames >= MEASURED_FRAMES {
+                // Around the content: the margins (10 each side, 6 + 8), the title above it, the buttons and a line under it.
+                let outside = egui::vec2(20.0 + 12.0, (top - rect.top()) + FOOTER + 8.0 + 12.0);
+                fit.size = Some(fitting(content, outside, egui::vec2(size[0], size[1]), ctx.content_rect().size()));
+            }
+            ctx.data_mut(|d| d.insert_temp(fit_id(id), fit));
+            ctx.request_repaint();
+        }
+        // Nothing can be clicked yet.
+        return OptionsEnd::Open;
+    }
     end(ctx, key, save, cancel, open)
 }
 
@@ -106,6 +154,12 @@ fn end<S: Clone + Send + Sync + 'static>(ctx: &egui::Context, key: egui::Id, sav
 mod tests {
     use super::*;
 
+    /// The rectangle of the shown window `id` (not the one measured unseen).
+    fn shown_rect(ctx: &egui::Context, id: &str) -> Option<egui::Rect> {
+        let name = format!("(Some({id:?}))");
+        ctx.memory(|m| m.layer_ids().find(|l| format!("{:?}", l.id).ends_with(&name)).and_then(|l| m.area_rect(l.id)))
+    }
+
     fn frame(ctx: &egui::Context, open: &mut bool, now: (bool, u32)) -> OptionsEnd<(bool, u32)> {
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 700.0))), ..Default::default() };
         let mut end = OptionsEnd::Open;
@@ -126,14 +180,17 @@ mod tests {
         let ctx = egui::Context::default();
         crate::fonts::install(&ctx);
         let mut open = true;
-        assert_eq!(frame(&ctx, &mut open, (true, 120)), OptionsEnd::Open);
-        let height = || ctx.memory(|m| m.layer_ids().find(|l| l.order != egui::Order::Background).and_then(|l| m.area_rect(l.id))).map(|r| r.height()).expect("the window is shown");
+        // Measured unseen first, then shown.
+        for _ in 0..=MEASURED_FRAMES {
+            assert_eq!(frame(&ctx, &mut open, (true, 120)), OptionsEnd::Open);
+        }
+        let height = || shown_rect(&ctx, "options_test").map(|r| r.height()).expect("the window is shown");
         let first = height();
         // The options change while the window is open; the window keeps its size, its buttons under a list that scrolls.
         for i in 0..8 {
             assert_eq!(frame(&ctx, &mut open, (false, 60 + i)), OptionsEnd::Open);
         }
-        assert!((height() - first).abs() < 1.0 && first < 400.0, "the window keeps its size: {first} → {}", height());
+        assert!((height() - first).abs() < 1.0 && first <= 700.0 * 0.92 + 1.0, "the window keeps its size, within the screen: {first} → {}", height());
         // A typeface chosen in the window is not taken by the editor while the window is open.
         let chosen = crate::gcode_text_ui::EditorPrefs { face: "fira".into(), size: 21.0 };
         ctx.data_mut(|d| d.insert_temp(crate::gcode_text_ui::draft_id(), chosen.clone()));
@@ -156,5 +213,48 @@ mod tests {
         open = true;
         frame(&ctx, &mut open, (true, 30));
         assert_eq!(end::<(bool, u32)>(&ctx, before_id("options_test"), false, true, &mut open), OptionsEnd::Cancelled((true, 30)), "saved before: forgotten");
+    }
+
+    #[test]
+    fn the_window_opens_at_the_size_that_shows_all_its_content_and_keeps_it() {
+        let ctx = egui::Context::default();
+        crate::fonts::install(&ctx);
+        let mut open = true;
+        let long = "A long option that is much wider than the size the window was given at first, and more";
+        let mut rect = || {
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0))), ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| {
+                let _ = window(ui.ctx(), "fit_test", [300.0, 200.0], &mut open, (), |ui| {
+                    crate::widgets::options_grid(ui, "fit_grid", |ui| {
+                        for i in 0..12 {
+                            ui.label(format!("Option {i}"));
+                            ui.checkbox(&mut true.clone(), long);
+                            ui.end_row();
+                        }
+                    });
+                });
+            });
+            out.textures_delta.clear();
+            shown_rect(&ctx, "fit_test")
+        };
+        // Unseen while it is measured.
+        for _ in 0..MEASURED_FRAMES {
+            assert_eq!(rect(), None, "no window is shown yet");
+        }
+        let first = rect().expect("shown");
+        assert!(first.width() > 300.0 && first.height() > 200.0, "bigger than given: {first:?}");
+        for _ in 0..5 {
+            let r = rect().unwrap();
+            assert!((r.width() - first.width()).abs() < 1.0 && (r.height() - first.height()).abs() < 1.0, "it does not grow: {first:?} → {r:?}");
+        }
+        // All the content is in the window, with its title, margins and buttons.
+        assert!(first.width() >= 736.0 && first.height() >= 335.0, "{first:?}");
+    }
+
+    #[test]
+    fn the_fitting_size_is_the_content_with_its_surroundings_within_the_screen() {
+        let screen = egui::vec2(1000.0, 800.0);
+        assert_eq!(fitting(egui::vec2(500.0, 300.0), egui::vec2(32.0, 100.0), egui::vec2(460.0, 520.0), screen), [532.0, 520.0]);
+        assert_eq!(fitting(egui::vec2(2000.0, 2000.0), egui::vec2(32.0, 100.0), egui::vec2(460.0, 520.0), screen), [920.0, 736.0]);
     }
 }
