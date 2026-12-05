@@ -1626,3 +1626,16 @@
 1625|Un proyecto nuevo empieza entonces en el área de trabajo de la máquina elegida, como tras Omitir. Las opciones del programa devuelven la ventana.
 1626|Mostrar la configuración del proyecto para un proyecto nuevo
 1627|Desactivado: un proyecto nuevo empieza en el área de trabajo de la máquina elegida, como tras Omitir. La ventana sigue abriéndose desde el menú.
+1628|Proyecto de otro programa
+1629|Este proyecto se creó en {}.
+1630|También se puede abrir aquí: su configuración para {} se mantiene sin cambios en el archivo.
+1631|{} está instalado en este ordenador.
+1632|{} no está instalado en este ordenador: la página de los programas lo ofrece.
+1633|No se pudo iniciar {}: {}
+1634|Abrir en {}
+1635|Descargar {}
+1636|Abrir aquí
+1637|Los proyectos de otros programas se abrirán aquí sin esta pregunta. Las opciones del programa recuperan la ventana.
+1638|Proyectos de otros programas
+1639|Avisar cuando un proyecto se creó en otro programa
+1640|Desactivado: un proyecto creado en otro programa se abre aquí sin preguntar.

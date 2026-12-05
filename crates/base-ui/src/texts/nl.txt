@@ -1626,3 +1626,16 @@
 1625|Een nieuw project begint dan op het werkgebied van de gekozen machine, zoals na Overslaan. Programma-opties brengen het venster terug.
 1626|Projectinstellingen tonen bij een nieuw project
 1627|Uit: een nieuw project begint op het werkgebied van de gekozen machine, zoals na Overslaan. Het venster opent nog steeds via het menu.
+1628|Project van een ander programma
+1629|Dit project is gemaakt in {}.
+1630|Het kan ook hier worden geopend: de instellingen voor {} blijven ongewijzigd in het bestand.
+1631|{} is op deze computer geïnstalleerd.
+1632|{} is niet op deze computer geïnstalleerd: de pagina van de programma's biedt het aan.
+1633|{} kon niet worden gestart: {}
+1634|Openen in {}
+1635|{} downloaden
+1636|Hier openen
+1637|Projecten van andere programma's openen dan hier zonder deze vraag. De programma-opties brengen het venster terug.
+1638|Projecten van andere programma's
+1639|Melden wanneer een project in een ander programma is gemaakt
+1640|Uit: een project uit een ander programma opent hier zonder vraag.

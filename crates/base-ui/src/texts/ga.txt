@@ -1626,3 +1626,16 @@
 1625|Tosaíonn tionscadal nua ansin ar limistéar oibre an mheaisín roghnaithe, mar a fhágann Scipeáil é. Tugann roghanna an chláir an fhuinneog ar ais.
 1626|Taispeáin socrú an tionscadail do thionscadal nua
 1627|As: tosaíonn tionscadal nua ar limistéar oibre an mheaisín roghnaithe, mar a fhágann Scipeáil é. Osclaíonn an fhuinneog ón roghchlár fós.
+1628|Tionscadal de chuid cláir eile
+1629|Cruthaíodh an tionscadal seo in {}.
+1630|Is féidir é a oscailt anseo freisin: fanann a shocruithe do {} sa chomhad gan athrú.
+1631|Tá {} suiteáilte ar an ríomhaire seo.
+1632|Níl {} suiteáilte ar an ríomhaire seo: tá sé ar leathanach na gclár.
+1633|Níorbh fhéidir {} a thosú: {}
+1634|Oscail in {}
+1635|Íoslódáil {}
+1636|Oscail anseo
+1637|Osclaítear tionscadail de chuid clár eile anseo ansin gan an cheist seo. Tugann roghanna an chláir an fhuinneog ar ais.
+1638|Tionscadail de chuid clár eile
+1639|Inis nuair a cruthaíodh tionscadal i gclár eile
+1640|As: osclaítear tionscadal a cruthaíodh i gclár eile anseo gan cheist.

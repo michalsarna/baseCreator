@@ -1626,3 +1626,16 @@
 1625|Khi đó dự án mới bắt đầu trên vùng làm việc của máy đã chọn, như sau Bỏ qua. Tùy chọn chương trình đưa cửa sổ trở lại.
 1626|Hiển thị thiết lập dự án cho dự án mới
 1627|Tắt: dự án mới bắt đầu trên vùng làm việc của máy đã chọn, như sau Bỏ qua. Cửa sổ vẫn mở được từ menu.
+1628|Dự án của chương trình khác
+1629|Dự án này được tạo trong {}.
+1630|Cũng có thể mở ở đây: cài đặt của nó cho {} được giữ nguyên trong tệp.
+1631|{} đã được cài trên máy tính này.
+1632|{} chưa được cài trên máy tính này: trang của các chương trình có cung cấp.
+1633|Không thể khởi động {}: {}
+1634|Mở trong {}
+1635|Tải {}
+1636|Mở ở đây
+1637|Khi đó dự án của các chương trình khác sẽ mở ở đây mà không hỏi. Tùy chọn chương trình đưa cửa sổ trở lại.
+1638|Dự án của các chương trình khác
+1639|Báo khi dự án được tạo trong chương trình khác
+1640|Tắt: dự án được tạo trong chương trình khác sẽ mở ở đây mà không hỏi.

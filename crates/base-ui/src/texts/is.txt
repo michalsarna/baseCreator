@@ -1626,3 +1626,16 @@
 1625|Nýtt verkefni byrjar þá á vinnusvæði valinnar vélar, eins og eftir Sleppa. Valkostir forrits skila glugganum aftur.
 1626|Sýna uppsetningu verkefnis fyrir nýtt verkefni
 1627|Af: nýtt verkefni byrjar á vinnusvæði valinnar vélar, eins og eftir Sleppa. Glugginn opnast enn úr valmyndinni.
+1628|Verkefni úr öðru forriti
+1629|Þetta verkefni var búið til í {}.
+1630|Það má líka opna það hér: stillingar þess fyrir {} haldast óbreyttar í skránni.
+1631|{} er uppsett á þessari tölvu.
+1632|{} er ekki uppsett á þessari tölvu: síða forritanna býður það.
+1633|Ekki tókst að ræsa {}: {}
+1634|Opna í {}
+1635|Sækja {}
+1636|Opna hér
+1637|Verkefni annarra forrita opnast þá hér án þessarar spurningar. Valkostir forritsins kalla gluggann aftur fram.
+1638|Verkefni annarra forrita
+1639|Láta vita þegar verkefni var búið til í öðru forriti
+1640|Af: verkefni úr öðru forriti opnast hér án spurningar.

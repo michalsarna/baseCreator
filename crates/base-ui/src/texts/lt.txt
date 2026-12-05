@@ -1626,3 +1626,16 @@
 1625|Naujas projektas tada prasideda pasirinktos mašinos darbo srityje, kaip po Praleisti. Programos parinktys grąžina langą.
 1626|Rodyti projekto nustatymus naujam projektui
 1627|Išjungta: naujas projektas prasideda pasirinktos mašinos darbo srityje, kaip po Praleisti. Langas vis tiek atidaromas iš meniu.
+1628|Kitos programos projektas
+1629|Šis projektas sukurtas programoje {}.
+1630|Jį galima atidaryti ir čia: jo nustatymai programai {} lieka faile nepakitę.
+1631|{} įdiegta šiame kompiuteryje.
+1632|{} neįdiegta šiame kompiuteryje: programų puslapis ją siūlo.
+1633|Nepavyko paleisti {}: {}
+1634|Atidaryti programoje {}
+1635|Atsisiųsti {}
+1636|Atidaryti čia
+1637|Kitų programų projektai tada atsidarys čia be šio klausimo. Programos parinktys grąžina langą.
+1638|Kitų programų projektai
+1639|Pranešti, kai projektas sukurtas kitoje programoje
+1640|Išjungta: kitoje programoje sukurtas projektas atsidaro čia be klausimo.

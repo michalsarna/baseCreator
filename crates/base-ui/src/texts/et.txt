@@ -1626,3 +1626,16 @@
 1625|Uus projekt algab siis valitud masina tööalal, nagu pärast Jäta vahele. Programmi valikud toovad akna tagasi.
 1626|Näita uue projekti jaoks projekti seadistust
 1627|Väljas: uus projekt algab valitud masina tööalal, nagu pärast Jäta vahele. Aken avaneb endiselt menüüst.
+1628|Teise programmi projekt
+1629|See projekt loodi programmis {}.
+1630|Selle saab avada ka siin: selle seaded programmile {} jäävad faili muutmata.
+1631|{} on selles arvutis paigaldatud.
+1632|{} pole selles arvutis paigaldatud: programmide lehelt saab selle alla laadida.
+1633|Programmi {} ei õnnestunud käivitada: {}
+1634|Ava programmis {}
+1635|Laadi alla {}
+1636|Ava siin
+1637|Teiste programmide projektid avanevad siis siin ilma selle küsimuseta. Programmi valikud toovad akna tagasi.
+1638|Teiste programmide projektid
+1639|Teata, kui projekt loodi teises programmis
+1640|Väljas: teises programmis loodud projekt avaneb siin küsimata.

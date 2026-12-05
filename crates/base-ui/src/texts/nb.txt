@@ -1626,3 +1626,16 @@
 1625|Et nytt prosjekt starter da på arbeidsområdet til den valgte maskinen, som etter Hopp over. Programinnstillinger henter vinduet tilbake.
 1626|Vis prosjektoppsettet for et nytt prosjekt
 1627|Av: et nytt prosjekt starter på arbeidsområdet til den valgte maskinen, som etter Hopp over. Vinduet åpnes fortsatt fra menyen.
+1628|Prosjekt fra et annet program
+1629|Dette prosjektet ble laget i {}.
+1630|Det kan også åpnes her: innstillingene for {} forblir uendret i filen.
+1631|{} er installert på denne datamaskinen.
+1632|{} er ikke installert på denne datamaskinen: programsiden har det.
+1633|{} kunne ikke startes: {}
+1634|Åpne i {}
+1635|Last ned {}
+1636|Åpne her
+1637|Prosjekter fra andre programmer åpnes da her uten dette spørsmålet. Programvalgene henter vinduet tilbake.
+1638|Prosjekter fra andre programmer
+1639|Si fra når et prosjekt ble laget i et annet program
+1640|Av: et prosjekt laget i et annet program åpnes her uten spørsmål.

@@ -1626,3 +1626,16 @@
 1625|Un proiect nou începe atunci pe zona de lucru a mașinii alese, ca după Omite. Opțiunile programului aduc fereastra înapoi.
 1626|Afișează configurarea proiectului pentru un proiect nou
 1627|Oprit: un proiect nou începe pe zona de lucru a mașinii alese, ca după Omite. Fereastra se deschide în continuare din meniu.
+1628|Proiect al altui program
+1629|Acest proiect a fost creat în {}.
+1630|Poate fi deschis și aici: setările sale pentru {} rămân neschimbate în fișier.
+1631|{} este instalat pe acest computer.
+1632|{} nu este instalat pe acest computer: pagina programelor îl oferă.
+1633|{} nu a putut fi pornit: {}
+1634|Deschide în {}
+1635|Descarcă {}
+1636|Deschide aici
+1637|Proiectele altor programe se deschid atunci aici fără această întrebare. Opțiunile programului readuc fereastra.
+1638|Proiecte ale altor programe
+1639|Anunță când un proiect a fost creat în alt program
+1640|Oprit: un proiect creat în alt program se deschide aici fără întrebare.

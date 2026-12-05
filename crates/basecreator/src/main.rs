@@ -37,6 +37,8 @@ use section::{DrawLayer, Page};
 use std::path::PathBuf;
 
 const VERSION: &str = concat!("v", env!("CARGO_PKG_VERSION"));
+/// The name of the program, as the projects record it.
+const APP_NAME: &str = "BaseCreator";
 const REPO_URL: &str = "https://github.com/michalsarna/baseCreator";
 /// How many steps of undo are kept.
 const UNDO_STEPS: usize = 100;
@@ -177,6 +179,8 @@ struct App {
     /// Protected files waiting for their password, and the one just unlocked (its path, JSON and protection) for `open`.
     unlock: Vec<base_ui::protect_ui::Prompt>,
     unlocked: Option<(PathBuf, String, base_core::protect::Protection)>,
+    /// A project created in another of the programs, before it opens (see `base_ui::other_program`).
+    other_program: base_ui::other_program::OtherProgram,
     /// The Protection part of Page setup while the window is open.
     protect_fields: Option<base_ui::protect_ui::Fields>,
     scene: Scene,
@@ -277,6 +281,11 @@ impl App {
         // The name recorded in the projects that are saved (Program options), shared by all the programs.
         base_ui::authorship_ui::init(&data_paths().base);
         let mut app = App::build(&cc.egui_ctx, cc.storage, cfg!(target_os = "macos"));
+        // The project files: the files the system hands over, and this program as theirs the first time a version runs.
+        base_ui::open_files::set_context(&cc.egui_ctx);
+        if let Some(me) = base_core::programs::find(APP_NAME) {
+            base_ui::open_files::claim_once(&mut app.ed.grid_prefs.files_claimed, me, VERSION);
+        }
         if app.check_updates {
             app.update.start(&cc.egui_ctx, &update_glue::CONFIG, false);
         }
@@ -320,6 +329,7 @@ impl App {
             lock: Default::default(),
             unlock: vec![],
             unlocked: None,
+            other_program: Default::default(),
             protect_fields: None,
             layers: section::default_layers(),
             page: new_page,
@@ -462,6 +472,12 @@ impl App {
         });
         match read {
             Ok((scene, file)) => {
+                // A project created in another of the programs: the window says so first (and offers that program).
+                let creator = file.as_ref().and_then(|p| p.authorship.creator.as_ref()).map(|c| c.program.as_str());
+                if self.other_program.hold(&path, creator, APP_NAME, self.ed.grid_prefs.other_program_note) {
+                    self.unlocked = unlocked;
+                    return;
+                }
                 // The part of this program. A drawing and a project of another program get the defaults. It is read before a tab is
                 // made: a project that cannot be read leaves no empty tab behind.
                 let loaded = match &file {
@@ -940,6 +956,13 @@ impl App {
     }
 
     fn dialogs(&mut self, ctx: &egui::Context) {
+        // Files the system handed over while the program runs (macOS).
+        for p in base_ui::open_files::take() {
+            self.open(p);
+        }
+        if let Some(p) = base_ui::other_program::window(ctx, &mut self.other_program, &mut self.ed.grid_prefs.other_program_note) {
+            self.open(p);
+        }
         // A protected file waiting for its password.
         match base_ui::protect_ui::prompt_window(ctx, &mut self.unlock) {
             Some(base_ui::protect_ui::Unlocked::Opened { path, json, protection, purpose }) => {
@@ -1316,19 +1339,27 @@ fn main() -> eframe::Result {
         viewport = viewport.with_icon(icon);
     }
     let opts = eframe::NativeOptions { viewport, persistence_path: Some(data_paths().settings.clone()), ..Default::default() };
-    eframe::run_native(
-        "BaseCreator",
-        opts,
-        Box::new(|cc| {
-            #[cfg(target_os = "macos")]
-            native_menu::set_dock_icon(app_icon().1);
-            let mut app = App::new(cc);
-            if let Some(p) = std::env::args().nth(1) {
-                app.open(p.into());
-            }
-            Ok(Box::new(app))
-        }),
-    )
+    let creator: eframe::AppCreator = Box::new(|cc| {
+        #[cfg(target_os = "macos")]
+        native_menu::set_dock_icon(app_icon().1);
+        let mut app = App::new(cc);
+        if let Some(p) = std::env::args().nth(1) {
+            app.open(p.into());
+        }
+        Ok(Box::new(app))
+    });
+    // macOS hands a project to open to the running program, not as an argument: the event loop is built here, so that its
+    // delegate gets the method of the files before it runs (see `base_ui::open_files`).
+    #[cfg(target_os = "macos")]
+    {
+        use winit::platform::run_on_demand::EventLoopExtRunOnDemand as _;
+        let mut event_loop = winit::event_loop::EventLoop::<eframe::UserEvent>::with_user_event().build()?;
+        base_ui::open_files::listen();
+        let mut app = eframe::create_native("BaseCreator", opts, creator, &event_loop);
+        Ok(event_loop.run_app_on_demand(&mut app)?)
+    }
+    #[cfg(not(target_os = "macos"))]
+    eframe::run_native("BaseCreator", opts, creator)
 }
 
 #[cfg(test)]

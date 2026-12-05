@@ -49,6 +49,7 @@ pub mod plugin_script;
 pub mod plotter;
 pub mod plugins;
 pub mod print;
+pub mod programs;
 pub mod presets;
 pub mod project;
 pub mod protect;

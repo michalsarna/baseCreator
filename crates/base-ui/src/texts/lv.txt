@@ -1626,3 +1626,16 @@
 1625|Jauns projekts tad sākas izvēlētās mašīnas darba laukumā, kā pēc Izlaist. Programmas opcijas atjauno logu.
 1626|Rādīt projekta iestatījumus jaunam projektam
 1627|Izslēgts: jauns projekts sākas izvēlētās mašīnas darba laukumā, kā pēc Izlaist. Logu joprojām var atvērt no izvēlnes.
+1628|Citas programmas projekts
+1629|Šis projekts ir izveidots programmā {}.
+1630|To var atvērt arī šeit: tā iestatījumi programmai {} paliek failā nemainīti.
+1631|{} ir instalēta šajā datorā.
+1632|{} nav instalēta šajā datorā: programmu lapa to piedāvā.
+1633|Neizdevās palaist {}: {}
+1634|Atvērt programmā {}
+1635|Lejupielādēt {}
+1636|Atvērt šeit
+1637|Citu programmu projekti tad atvērsies šeit bez šī jautājuma. Programmas opcijas atgriež logu.
+1638|Citu programmu projekti
+1639|Paziņot, kad projekts ir izveidots citā programmā
+1640|Izslēgts: citā programmā izveidots projekts atveras šeit bez jautājuma.

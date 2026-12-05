@@ -1626,3 +1626,16 @@
 1625|Un nouveau projet commence alors sur la zone de travail de la machine choisie, comme après Ignorer. Les options du programme rétablissent la fenêtre.
 1626|Afficher la configuration du projet pour un nouveau projet
 1627|Désactivé : un nouveau projet commence sur la zone de travail de la machine choisie, comme après Ignorer. La fenêtre s'ouvre toujours depuis le menu.
+1628|Projet d'un autre programme
+1629|Ce projet a été créé dans {}.
+1630|Il peut aussi être ouvert ici : ses réglages pour {} restent inchangés dans le fichier.
+1631|{} est installé sur cet ordinateur.
+1632|{} n'est pas installé sur cet ordinateur : la page des programmes le propose.
+1633|Impossible de lancer {} : {}
+1634|Ouvrir dans {}
+1635|Télécharger {}
+1636|Ouvrir ici
+1637|Les projets d'autres programmes s'ouvrent alors ici sans cette question. Les options du programme ramènent la fenêtre.
+1638|Projets d'autres programmes
+1639|Signaler qu'un projet a été créé dans un autre programme
+1640|Désactivé : un projet créé dans un autre programme s'ouvre ici sans question.

@@ -1626,3 +1626,16 @@
 1625|Proyek baru lalu dimulai pada area kerja mesin yang dipilih, seperti setelah Lewati. Opsi program mengembalikan jendela.
 1626|Tampilkan pengaturan proyek untuk proyek baru
 1627|Mati: proyek baru dimulai pada area kerja mesin yang dipilih, seperti setelah Lewati. Jendela tetap bisa dibuka dari menu.
+1628|Proyek dari program lain
+1629|Proyek ini dibuat di {}.
+1630|Proyek ini juga bisa dibuka di sini: pengaturannya untuk {} tetap tidak berubah di dalam file.
+1631|{} terpasang di komputer ini.
+1632|{} tidak terpasang di komputer ini: halaman program menyediakannya.
+1633|{} tidak dapat dijalankan: {}
+1634|Buka di {}
+1635|Unduh {}
+1636|Buka di sini
+1637|Proyek dari program lain lalu dibuka di sini tanpa pertanyaan ini. Opsi program mengembalikan jendela ini.
+1638|Proyek dari program lain
+1639|Beri tahu jika proyek dibuat di program lain
+1640|Mati: proyek yang dibuat di program lain dibuka di sini tanpa pertanyaan.

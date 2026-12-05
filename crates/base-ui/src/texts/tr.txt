@@ -1626,3 +1626,16 @@
 1625|Yeni bir proje o zaman Atla'dan sonraki gibi seçili makinenin çalışma alanında başlar. Program seçenekleri pencereyi geri getirir.
 1626|Yeni bir proje için proje ayarını göster
 1627|Kapalı: yeni bir proje, Atla'dan sonraki gibi seçili makinenin çalışma alanında başlar. Pencere yine menüden açılır.
+1628|Başka bir programın projesi
+1629|Bu proje {} ile oluşturuldu.
+1630|Burada da açılabilir: {} için ayarları dosyada değişmeden kalır.
+1631|{} bu bilgisayarda kurulu.
+1632|{} bu bilgisayarda kurulu değil: programların sayfasında bulunur.
+1633|{} başlatılamadı: {}
+1634|{} ile aç
+1635|{} indir
+1636|Burada aç
+1637|Başka programların projeleri bu soru olmadan burada açılır. Program seçenekleri pencereyi geri getirir.
+1638|Başka programların projeleri
+1639|Bir proje başka bir programda oluşturulduysa bildir
+1640|Kapalı: başka bir programda oluşturulan proje sormadan burada açılır.

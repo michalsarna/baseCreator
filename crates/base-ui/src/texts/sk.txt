@@ -1626,3 +1626,16 @@
 1625|Nový projekt potom začne na pracovnej ploche vybraného stroja, ako po Preskočiť. Okno vrátia Možnosti programu.
 1626|Zobraziť nastavenie projektu pre nový projekt
 1627|Vypnuté: nový projekt začne na pracovnej ploche vybraného stroja, ako po Preskočiť. Okno sa stále otvára z ponuky.
+1628|Projekt iného programu
+1629|Tento projekt bol vytvorený v {}.
+1630|Dá sa otvoriť aj tu: jeho nastavenia pre {} zostanú v súbore nezmenené.
+1631|{} je nainštalovaný na tomto počítači.
+1632|{} nie je nainštalovaný na tomto počítači: stránka programov ho ponúka.
+1633|{} sa nepodarilo spustiť: {}
+1634|Otvoriť v {}
+1635|Stiahnuť {}
+1636|Otvoriť tu
+1637|Projekty iných programov sa potom otvoria tu bez tejto otázky. Voľby programu okno vrátia.
+1638|Projekty iných programov
+1639|Upozorniť, keď bol projekt vytvorený v inom programe
+1640|Vypnuté: projekt vytvorený v inom programe sa otvorí tu bez otázky.

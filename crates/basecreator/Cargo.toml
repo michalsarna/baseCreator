@@ -14,6 +14,10 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 egui = "0.37"
 
+# The event loop is built by the program on macOS (see `main`): the same winit as eframe's.
+[target.'cfg(target_os = "macos")'.dependencies]
+winit = { version = "0.30", default-features = false }
+
 [target.'cfg(windows)'.build-dependencies]
 winresource = "0.1"
 
@@ -25,6 +29,8 @@ short_description = "Open-source drawing program"
 
 [package.metadata.bundle.osx]
 minimum_system_version = "11.0"
+# Extra Info.plist keys (a fragment that is inserted into the <dict>, not a full plist): the project files.
+info_plist_exts = ["../../packaging/macos/documents.plist"]
 
 [package.metadata.deb]
 name = "basecreator"
