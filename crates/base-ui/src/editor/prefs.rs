@@ -134,7 +134,7 @@ pub fn view_options_window<H: EditorHost>(h: &mut H, ctx: &egui::Context, show: 
         });
         if ui.button(tr("Reset grid")).clicked() {
             let prefs = &h.ed().grid_prefs;
-            let kept = GridPrefs { layer_names: prefs.layer_names, gcode_preview_after_save: prefs.gcode_preview_after_save, variable_names: prefs.variable_names, console: prefs.console, ..Default::default() };
+            let kept = GridPrefs { layer_names: prefs.layer_names, gcode_preview_after_save: prefs.gcode_preview_after_save, variable_names: prefs.variable_names, console: prefs.console, units: prefs.units, render_quality: prefs.render_quality, gpu_3d: prefs.gpu_3d, setup_on_new: prefs.setup_on_new, ..Default::default() };
             h.ed_mut().grid_prefs = kept;
             h.ed_mut().grid = 10.0;
             h.ed_mut().show_grid = true;

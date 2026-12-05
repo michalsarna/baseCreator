@@ -45,11 +45,14 @@ pub struct Setup {
     pub start: bool,
     /// The passwords of the project (not for a new project from the start window).
     pub protect: crate::protect_ui::Fields,
+    /// *Don't show again*, ticked in the window of a new project: the program stops opening it for new projects
+    /// ([`keep_choice`]).
+    pub dont_show: bool,
 }
 
 impl Default for Setup {
     fn default() -> Setup {
-        Setup { open: false, w: 200.0, h: 150.0, t: 10.0, zero: ZeroPoint::FrontLeft, z_bottom: false, work_area: false, round: false, diameter: 50.0, length: 150.0, sides: Sides::One, flip: FlipAxis::SideToSide, marks: true, post: [40.0, 40.0, 300.0], block: [100.0, 80.0, 60.0], max: (f64::INFINITY, f64::INFINITY), start: false, protect: Default::default() }
+        Setup { open: false, w: 200.0, h: 150.0, t: 10.0, zero: ZeroPoint::FrontLeft, z_bottom: false, work_area: false, round: false, diameter: 50.0, length: 150.0, sides: Sides::One, flip: FlipAxis::SideToSide, marks: true, post: [40.0, 40.0, 300.0], block: [100.0, 80.0, 60.0], max: (f64::INFINITY, f64::INFINITY), start: false, protect: Default::default(), dont_show: false }
     }
 }
 
@@ -187,7 +190,11 @@ pub fn window(ctx: &egui::Context, st: &mut Setup, units: Units, kind: Kind) -> 
     popup(ctx, "setup_window_2", &title, size, &mut open, |ui| {
         // Apply and Skip at the bottom of the window, under a line, in the middle; what is above them scrolls when it is too tall.
         egui::Panel::bottom("setup_buttons").frame(egui::Frame::NONE).resizable(false).show_separator_line(true).show(ui, |ui| {
-            ui.add_space(10.0);
+            ui.add_space(6.0);
+            if st.start {
+                ui.checkbox(&mut st.dont_show, tr("Don't show again")).on_hover_text(tr(DONT_SHOW_TIP));
+                ui.add_space(4.0);
+            }
             (apply, skip) = answer_buttons(ui);
             ui.add_space(2.0);
         });
@@ -206,6 +213,23 @@ pub fn window(ctx: &egui::Context, st: &mut Setup, units: Units, kind: Kind) -> 
     } else {
         None
     }
+}
+
+/// What *Don't show again* does.
+const DONT_SHOW_TIP: &str = "A new project then starts on the work area of the selected machine, as Skip leaves it. Program options bring the window back.";
+
+/// After the window of a new project was answered: *Don't show again* switches off `on_new` (`GridPrefs::setup_on_new`).
+pub fn keep_choice(st: &Setup, on_new: &mut bool) {
+    if st.start && st.dont_show {
+        *on_new = false;
+    }
+}
+
+/// The row of *Program options* (a grid of two columns) that opens the window of the project setup for a new project, or not.
+pub fn options_row(ui: &mut egui::Ui, on_new: &mut bool) {
+    ui.label(tr("Project setup…").trim_end_matches('…').to_string());
+    ui.checkbox(on_new, tr("Show the project setup for a new project")).on_hover_text(tr("Off: a new project starts on the work area of the selected machine, as Skip leaves it. File → Project setup… opens the window at any time."));
+    ui.end_row();
 }
 
 /// The green Apply and the blue Skip, half as big again as a button, side by side in the middle. Returns which was clicked.
@@ -749,5 +773,40 @@ mod tests {
         assert!(names.contains(&"A4 ↔") && !names.contains(&"A4 ↕") && !names.iter().any(|n| n.starts_with("A3")), "{names:?}");
         assert!(list.iter().all(|(_, w, h)| *w <= 300.0 && *h <= 220.0));
         assert!(papers_that_fit((1000.0, 1000.0)).len() == 2 * PAPER.len());
+    }
+
+    #[test]
+    fn dont_show_again_switches_the_window_off_only_for_a_new_project() {
+        let mut on = true;
+        let mut st = Setup { dont_show: true, ..Default::default() };
+        keep_choice(&st, &mut on);
+        assert!(on, "File → Project setup… is not a new project");
+        st.start = true;
+        st.dont_show = false;
+        keep_choice(&st, &mut on);
+        assert!(on, "not ticked");
+        st.dont_show = true;
+        keep_choice(&st, &mut on);
+        assert!(!on);
+        // Kept by the programs with their settings; settings of before have it on.
+        let old: crate::editor::GridPrefs = serde_json::from_str(&serde_json::to_string(&crate::editor::GridPrefs::default()).unwrap().replace(",\"setup_on_new\":true", "")).unwrap();
+        assert!(old.setup_on_new);
+    }
+
+    #[test]
+    fn the_window_of_a_new_project_has_dont_show_again_and_program_options_have_the_switch() {
+        let ctx = egui::Context::default();
+        crate::fonts::install(&ctx);
+        let mut st = Setup { open: true, start: true, ..Default::default() };
+        let mut on = true;
+        for _ in 0..2 {
+            let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                let kind = Kind { zero: true, cylinder: true, marks_tip: "", block_note: "", cylinder_note: "", colour: [200, 160, 110], paper: false, solids: true };
+                let _ = window(ui.ctx(), &mut st, Units::Mm, kind);
+                egui::Grid::new("o").show(ui, |ui| options_row(ui, &mut on));
+            });
+            out.textures_delta.clear();
+        }
+        assert!(st.open);
     }
 }

@@ -1622,3 +1622,7 @@
 1621|MCP-server
 1622|Luba tehisintellekti assistentidel selle programmiga joonistada (MCP)
 1623|Tehisintellekti assistent (Claude ja teised) võib käivitada programmi võtmega --mcp, et joonistada, avada ja salvestada projekte, ilma aknata ja ilma masinata. Väljas: programm ei käivitu selle jaoks ja juba töötav server keeldub igast tööriistast.
+1624|Ära enam näita
+1625|Uus projekt algab siis valitud masina tööalal, nagu pärast Jäta vahele. Programmi valikud toovad akna tagasi.
+1626|Näita uue projekti jaoks projekti seadistust
+1627|Väljas: uus projekt algab valitud masina tööalal, nagu pärast Jäta vahele. Aken avaneb endiselt menüüst.

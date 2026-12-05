@@ -1622,3 +1622,7 @@
 1621|MCP-szerver
 1622|AI-asszisztensek rajzolhatnak ezzel a programmal (MCP)
 1623|Egy AI-asszisztens (Claude és mások) a --mcp kapcsolóval indíthatja a programot, hogy projekteket rajzoljon, nyisson meg és mentsen, ablak és gép nélkül. Ki: a program nem indul el számára, a már futó szerver pedig minden eszközt elutasít.
+1624|Ne mutasd többé
+1625|Az új projekt ekkor a kiválasztott gép munkaterületén indul, mint a Kihagyás után. A programbeállításokban visszakapcsolható az ablak.
+1626|Projektbeállítás megjelenítése új projektnél
+1627|Ki: az új projekt a kiválasztott gép munkaterületén indul, mint a Kihagyás után. Az ablak továbbra is megnyitható a menüből.

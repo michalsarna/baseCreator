@@ -1622,3 +1622,7 @@
 1621|MCP serveris
 1622|Ļaut MI asistentiem zīmēt ar šo programmu (MCP)
 1623|MI asistents (Claude un citi) var palaist programmu ar --mcp, lai zīmētu, atvērtu un saglabātu projektus bez loga un bez iekārtas. Izslēgts: programma tam nepalaižas, un jau strādājošs serveris atsaka katru rīku.
+1624|Vairs nerādīt
+1625|Jauns projekts tad sākas izvēlētās mašīnas darba laukumā, kā pēc Izlaist. Programmas opcijas atjauno logu.
+1626|Rādīt projekta iestatījumus jaunam projektam
+1627|Izslēgts: jauns projekts sākas izvēlētās mašīnas darba laukumā, kā pēc Izlaist. Logu joprojām var atvērt no izvēlnes.

@@ -1622,3 +1622,7 @@
 1621|MCP-server
 1622|La AI-assistenter tegne med dette programmet (MCP)
 1623|En AI-assistent (Claude og andre) kan starte programmet med --mcp for å tegne, åpne og lagre prosjekter, uten vindu og uten maskin. Av: programmet starter ikke for den, og en server som allerede kjører, avviser alle verktøy.
+1624|Ikke vis igjen
+1625|Et nytt prosjekt starter da på arbeidsområdet til den valgte maskinen, som etter Hopp over. Programinnstillinger henter vinduet tilbake.
+1626|Vis prosjektoppsettet for et nytt prosjekt
+1627|Av: et nytt prosjekt starter på arbeidsområdet til den valgte maskinen, som etter Hopp over. Vinduet åpnes fortsatt fra menyen.

@@ -1622,3 +1622,7 @@
 1621|Servidor MCP
 1622|Permitir que los asistentes de IA dibujen con este programa (MCP)
 1623|Un asistente de IA (Claude y otros) puede iniciar el programa con --mcp para dibujar, abrir y guardar proyectos, sin ventana y sin máquina. Desactivado: el programa no se inicia para él y un servidor que ya funciona rechaza todas las herramientas.
+1624|No volver a mostrar
+1625|Un proyecto nuevo empieza entonces en el área de trabajo de la máquina elegida, como tras Omitir. Las opciones del programa devuelven la ventana.
+1626|Mostrar la configuración del proyecto para un proyecto nuevo
+1627|Desactivado: un proyecto nuevo empieza en el área de trabajo de la máquina elegida, como tras Omitir. La ventana sigue abriéndose desde el menú.

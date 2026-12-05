@@ -1622,3 +1622,7 @@
 1621|MCP serveris
 1622|Leisti DI asistentams piešti šia programa (MCP)
 1623|DI asistentas (Claude ir kiti) gali paleisti programą su --mcp, kad pieštų, atvertų ir įrašytų projektus, be lango ir be staklių. Išjungta: programa jam nepasileidžia, o jau veikiantis serveris atsisako kiekvieno įrankio.
+1624|Daugiau nerodyti
+1625|Naujas projektas tada prasideda pasirinktos mašinos darbo srityje, kaip po Praleisti. Programos parinktys grąžina langą.
+1626|Rodyti projekto nustatymus naujam projektui
+1627|Išjungta: naujas projektas prasideda pasirinktos mašinos darbo srityje, kaip po Praleisti. Langas vis tiek atidaromas iš meniu.

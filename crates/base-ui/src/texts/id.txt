@@ -1622,3 +1622,7 @@
 1621|Server MCP
 1622|Izinkan asisten AI menggambar dengan program ini (MCP)
 1623|Asisten AI (Claude dan lainnya) dapat menjalankan program dengan --mcp untuk menggambar, membuka, dan menyimpan proyek, tanpa jendela dan tanpa mesin. Mati: program tidak berjalan untuknya, dan server yang sudah berjalan menolak setiap alat.
+1624|Jangan tampilkan lagi
+1625|Proyek baru lalu dimulai pada area kerja mesin yang dipilih, seperti setelah Lewati. Opsi program mengembalikan jendela.
+1626|Tampilkan pengaturan proyek untuk proyek baru
+1627|Mati: proyek baru dimulai pada area kerja mesin yang dipilih, seperti setelah Lewati. Jendela tetap bisa dibuka dari menu.

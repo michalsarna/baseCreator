@@ -1622,3 +1622,7 @@
 1621|MCP-þjónn
 1622|Leyfa gervigreindaraðstoðarmönnum að teikna með þessu forriti (MCP)
 1623|Gervigreindaraðstoðarmaður (Claude og fleiri) getur ræst forritið með --mcp til að teikna, opna og vista verkefni, án glugga og án vélar. Af: forritið ræsist ekki fyrir hann og þjónn sem þegar keyrir hafnar öllum verkfærum.
+1624|Ekki sýna aftur
+1625|Nýtt verkefni byrjar þá á vinnusvæði valinnar vélar, eins og eftir Sleppa. Valkostir forrits skila glugganum aftur.
+1626|Sýna uppsetningu verkefnis fyrir nýtt verkefni
+1627|Af: nýtt verkefni byrjar á vinnusvæði valinnar vélar, eins og eftir Sleppa. Glugginn opnast enn úr valmyndinni.

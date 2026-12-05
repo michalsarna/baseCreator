@@ -1622,3 +1622,7 @@
 1621|Strežnik MCP
 1622|Dovoli pomočnikom UI, da rišejo s tem programom (MCP)
 1623|Pomočnik UI (Claude in drugi) lahko zažene program z --mcp, da riše, odpira in shranjuje projekte, brez okna in brez stroja. Izklopljeno: program se zanj ne zažene, strežnik, ki že teče, pa zavrne vsako orodje.
+1624|Ne prikaži več
+1625|Nov projekt se takrat začne na delovnem območju izbranega stroja, kot po Preskoči. Možnosti programa vrnejo okno.
+1626|Prikaži nastavitev projekta za nov projekt
+1627|Izklopljeno: nov projekt se začne na delovnem območju izbranega stroja, kot po Preskoči. Okno se še vedno odpre iz menija.

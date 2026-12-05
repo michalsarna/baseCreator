@@ -1622,3 +1622,7 @@
 1621|Servidor MCP
 1622|Permet que els assistents d'IA dibuixin amb aquest programa (MCP)
 1623|Un assistent d'IA (Claude i altres) pot iniciar el programa amb --mcp per dibuixar, obrir i desar projectes, sense finestra i sense màquina. Desactivat: el programa no s'inicia per a ell i un servidor que ja funciona rebutja totes les eines.
+1624|No ho tornis a mostrar
+1625|Llavors un projecte nou comença a l'àrea de treball de la màquina triada, com després d'Omet. Les opcions del programa tornen la finestra.
+1626|Mostra la configuració del projecte per a un projecte nou
+1627|Desactivat: un projecte nou comença a l'àrea de treball de la màquina triada, com després d'Omet. La finestra encara s'obre des del menú.

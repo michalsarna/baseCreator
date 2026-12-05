@@ -1622,3 +1622,7 @@
 1621|MCP server
 1622|Dozvoli AI asistentima da crtaju ovim programom (MCP)
 1623|AI asistent (Claude i drugi) može pokrenuti program s --mcp da crta, otvara i sprema projekte, bez prozora i bez mašine. Isključeno: program se ne pokreće za njega, a server koji već radi odbija svaki alat.
+1624|Ne prikazuj više
+1625|Novi projekat tada počinje na radnom području odabrane mašine, kao nakon Preskoči. Opcije programa vraćaju prozor.
+1626|Prikaži postavke projekta za novi projekat
+1627|Isključeno: novi projekat počinje na radnom području odabrane mašine, kao nakon Preskoči. Prozor se i dalje otvara iz menija.
