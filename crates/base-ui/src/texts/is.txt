@@ -1639,3 +1639,7 @@
 1638|Verkefni annarra forrita
 1639|Láta vita þegar verkefni var búið til í öðru forriti
 1640|Af: verkefni úr öðru forriti opnast hér án spurningar.
+1641|Útlína
+1642|Útlínurammi
+1643|Fer eftir línunni sem umlykur öll form, eins og teygja.
+1644|Rekur útlínu svæðisins

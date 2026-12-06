@@ -44,7 +44,7 @@ struct Fit {
 }
 
 fn fit_id(id: &str) -> egui::Id {
-    egui::Id::new(("program_options_fit", id))
+    egui::Id::unique(("program_options_fit", id))
 }
 
 /// The size of a window whose content (scrolled) is `content` big, the window `window` big with `outside` taken by its title,

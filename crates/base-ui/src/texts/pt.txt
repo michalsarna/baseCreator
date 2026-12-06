@@ -1639,3 +1639,7 @@
 1638|Projetos de outros programas
 1639|Avisar quando um projeto foi criado noutro programa
 1640|Desligado: um projeto criado noutro programa abre aqui sem perguntar.
+1641|Contorno
+1642|Moldura do contorno
+1643|Percorre a linha que envolve todas as formas, como um elástico.
+1644|Percorre o contorno da área

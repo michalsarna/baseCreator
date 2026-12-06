@@ -1639,3 +1639,7 @@
 1638|Proġetti ta' programmi oħra
 1639|Għid meta proġett inħoloq fi programm ieħor
 1640|Mitfi: proġett maħluq fi programm ieħor jinfetaħ hawn mingħajr mistoqsija.
+1641|Kontorn
+1642|Qafas tal-kontorn
+1643|Isegwi l-linja li tgħaqqad il-forom kollha, bħal elastiku.
+1644|Isegwi l-kontorn taż-żona

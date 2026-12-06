@@ -1639,3 +1639,7 @@
 1638|Başka programların projeleri
 1639|Bir proje başka bir programda oluşturulduysa bildir
 1640|Kapalı: başka bir programda oluşturulan proje sormadan burada açılır.
+1641|Kontur
+1642|Kontur çerçevesi
+1643|Tüm şekilleri bir lastik bant gibi saran konturu izle.
+1644|Sınırlayıcı kutuyu izle

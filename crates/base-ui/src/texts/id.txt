@@ -1639,3 +1639,7 @@
 1638|Proyek dari program lain
 1639|Beri tahu jika proyek dibuat di program lain
 1640|Mati: proyek yang dibuat di program lain dibuka di sini tanpa pertanyaan.
+1641|Garis tepi
+1642|Bingkai garis tepi
+1643|Telusuri garis tepi yang membungkus semua bentuk, seperti karet gelang.
+1644|Telusuri kotak pembatas

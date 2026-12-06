@@ -1639,3 +1639,7 @@
 1638|Prosjekter fra andre programmer
 1639|Si fra når et prosjekt ble laget i et annet program
 1640|Av: et prosjekt laget i et annet program åpnes her uten spørsmål.
+1641|Omriss
+1642|Omrissramme
+1643|Følger linjen som omslutter alle formene, som et strikk.
+1644|Følger områdets omriss

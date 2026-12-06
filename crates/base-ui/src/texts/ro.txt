@@ -1639,3 +1639,7 @@
 1638|Proiecte ale altor programe
 1639|Anunță când un proiect a fost creat în alt program
 1640|Oprit: un proiect creat în alt program se deschide aici fără întrebare.
+1641|Contur
+1642|Cadru de contur
+1643|Urmează linia care înconjoară toate formele, ca o bandă elastică.
+1644|Parcurge conturul zonei

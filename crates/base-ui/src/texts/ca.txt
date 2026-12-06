@@ -1639,3 +1639,7 @@
 1638|Projectes d'altres programes
 1639|Avisa quan un projecte s'ha creat en un altre programa
 1640|Desactivat: un projecte creat en un altre programa s'obre aquí sense preguntar.
+1641|Contorn
+1642|Marc del contorn
+1643|Recorre la línia que envolta totes les formes, com una goma elàstica.
+1644|Recorre el contorn de l'àrea

@@ -1639,3 +1639,7 @@
 1638|Dự án của các chương trình khác
 1639|Báo khi dự án được tạo trong chương trình khác
 1640|Tắt: dự án được tạo trong chương trình khác sẽ mở ở đây mà không hỏi.
+1641|Đường viền
+1642|Khung theo đường viền
+1643|Chạy theo đường viền bao tất cả các hình, như dây thun.
+1644|Chạy theo khung bao

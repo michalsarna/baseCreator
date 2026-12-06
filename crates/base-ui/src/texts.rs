@@ -1646,6 +1646,10 @@ pub const TABLE: &[[&str; TABLE_LANGS]] = &[
     ["Projects of other programs", "Projekty innych programów", "Projekte anderer Programme", "Progetti di altri programmi", "Muiden ohjelmien projektit", "其他程序的项目", "दूसरे प्रोग्रामों के प्रोजेक्ट"],
     ["Tell when a project was created in another program", "Informuj, gdy projekt został utworzony w innym programie", "Melden, wenn ein Projekt in einem anderen Programm erstellt wurde", "Avvisa quando un progetto è stato creato in un altro programma", "Kerro, kun projekti on luotu toisessa ohjelmassa", "项目是在其他程序中创建时提示", "बताएँ जब प्रोजेक्ट किसी दूसरे प्रोग्राम में बनाया गया हो"],
     ["Off: a project created in another program opens here without a question.", "Wyłączone: projekt utworzony w innym programie otwiera się tutaj bez pytania.", "Aus: ein in einem anderen Programm erstelltes Projekt öffnet sich hier ohne Frage.", "Disattivato: un progetto creato in un altro programma si apre qui senza domande.", "Pois: toisessa ohjelmassa luotu projekti avautuu täällä kysymättä.", "关闭：在其他程序中创建的项目将在这里直接打开，不询问。", "बंद: दूसरे प्रोग्राम में बना प्रोजेक्ट बिना पूछे यहीं खुलता है।"],
+    ["Trace outline", "Obrys", "Kontur", "Contorno", "Ääriviiva", "轮廓", "रूपरेखा"],
+    ["Outline frame", "Obrys ramka", "Konturrahmen", "Cornice del contorno", "Ääriviivakehys", "轮廓框", "रूपरेखा फ़्रेम"],
+    ["Trace the outline that wraps all the shapes, like a rubber band.", "Obrysuj linię otaczającą wszystkie kształty, jak gumka.", "Die Linie nachfahren, die alle Formen umschließt, wie ein Gummiband.", "Percorre la linea che avvolge tutte le forme, come un elastico.", "Kulje kaikki muodot kiertävää linjaa kuin kuminauha.", "沿着包住所有形状的线运行，像橡皮筋一样。", "सभी आकृतियों को घेरने वाली रेखा पर चलें, रबर बैंड की तरह।"],
+    ["Trace the bounding box", "Obrysuj ramkę ograniczającą", "Begrenzungsrahmen abfahren", "Percorri il riquadro di delimitazione", "Seuraa rajauslaatikkoa", "沿边界框走一圈", "बाउंडिंग बॉक्स का आउटलाइन चलाएँ"],
 ];
 
 pub const KEYS: &str = include_str!("texts/keys.txt");
