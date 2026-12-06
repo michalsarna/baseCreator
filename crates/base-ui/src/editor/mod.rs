@@ -19,12 +19,14 @@ mod design_ui;
 mod shape_ops;
 pub mod ruler;
 pub mod text_ui;
+pub mod work_axes;
 
 pub use bars::{arrange_bar, dims_button, palette_button_size, tool_button, tool_palette};
 pub use canvas::{CanvasView, EditorCanvas};
 pub use commands::EditorCommands;
 pub use context_menu::{add_as_zones, context_menu};
 pub use host::EditorHost;
+pub use work_axes::WorkAxes;
 pub use keys::{hold_space, plain_keys};
 pub use shape_ops::{EditorShapeOps, Exchange};
 pub use background_ui::{background_section, Background, EditorBackground};

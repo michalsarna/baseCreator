@@ -112,19 +112,21 @@ pub trait EditorCanvas: EditorHost {
         {
             let gp = &self.ed().grid_prefs;
             let z = self.ed().view.zoom as f64;
+            // The grid goes through the zero of the machine.
+            let zero = self.work_axes().zero();
             let lines = |step: f64, color: [u8; 4], width: f32| {
                 // Skip grids so dense that the lines would merge into a tint.
                 if step * z < 2.5 || step <= 0.0 {
                     return;
                 }
                 let st = Stroke::new(width, Color32::from_rgba_unmultiplied(color[0], color[1], color[2], color[3]));
-                let mut x = 0.0;
+                let mut x = super::WorkAxes::first_line(zero.x, step);
                 while x <= bw {
                     let sx = self.w2s(o, Pt::new(x, 0.0)).x;
                     painter.line_segment([Pos2::new(sx, bed.min.y), Pos2::new(sx, bed.max.y)], st);
                     x += step;
                 }
-                let mut y = 0.0;
+                let mut y = super::WorkAxes::first_line(zero.y, step);
                 while y <= bh {
                     let sy = self.w2s(o, Pt::new(0.0, y)).y;
                     painter.line_segment([Pos2::new(bed.min.x, sy), Pos2::new(bed.max.x, sy)], st);
@@ -1015,33 +1017,41 @@ pub trait EditorCanvas: EditorHost {
         let label = |v: f64| format!("{:.*}", decimals, v);
         let font = egui::FontId::proportional(9.5);
         let tick = Stroke::new(1.0, theme::text_dim());
-        // horizontal
-        let (x0, x1) = ((-self.ed().view.pan.x) as f64 / (z * k), (rect.width() - self.ed().view.pan.x) as f64 / (z * k));
-        let mut v = (x0 / minor).floor() * minor;
-        while v <= x1 {
-            let sx = rect.min.x + self.ed().view.pan.x + (v * k * z) as f32;
-            let is_major = ((v / major).round() * major - v).abs() < minor * 0.01;
+        // The numbers are those of the machine (see `work_axes`): along each axis `a + d * mm`, in display units.
+        let axes = self.work_axes();
+        let pan = self.ed().view.pan;
+        // The ticks of one ruler: each shown value `v` (display units) and its place on the screen along the ruler.
+        let ticks = |(a, d): (f64, f64), pan: f32, len: f32, at: &mut dyn FnMut(f32, f64, bool)| {
+            // The millimetres of the work area at both ends of the ruler, and the numbers shown there.
+            let (m0, m1) = ((-pan) as f64 / z, (len - pan) as f64 / z);
+            let (s0, s1) = ((a + d * m0) / k, (a + d * m1) / k);
+            // Counted in whole minor steps, so the zero is 0 (not -0 from adding up the steps).
+            let (first, last) = ((s0.min(s1) / minor).floor() as i64, (s0.max(s1) / minor).ceil() as i64);
+            for i in first..=last {
+                let v = if i == 0 { 0.0 } else { i as f64 * minor };
+                let mm = (v * k - a) / d;
+                let is_major = ((v / major).round() * major - v).abs() < minor * 0.01;
+                at(pan + (mm * z) as f32, v, is_major);
+            }
+        };
+        ticks(axes.x, pan.x, rect.width(), &mut |p, v, is_major| {
+            let sx = rect.min.x + p;
             if sx > rect.min.x + t {
                 painter.line_segment([Pos2::new(sx, rect.min.y + if is_major { 2.0 } else { 12.0 }), Pos2::new(sx, rect.min.y + t)], tick);
                 if is_major {
                     painter.text(Pos2::new(sx + 2.0, rect.min.y + 1.0), egui::Align2::LEFT_TOP, label(v), font.clone(), theme::text_dim());
                 }
             }
-            v += minor;
-        }
-        let (y0, y1) = ((-self.ed().view.pan.y) as f64 / (z * k), (rect.height() - self.ed().view.pan.y) as f64 / (z * k));
-        let mut v = (y0 / minor).floor() * minor;
-        while v <= y1 {
-            let sy = rect.min.y + self.ed().view.pan.y + (v * k * z) as f32;
-            let is_major = ((v / major).round() * major - v).abs() < minor * 0.01;
+        });
+        ticks(axes.y, pan.y, rect.height(), &mut |p, v, is_major| {
+            let sy = rect.min.y + p;
             if sy > rect.min.y + t {
                 painter.line_segment([Pos2::new(rect.min.x + if is_major { 2.0 } else { 12.0 }, sy), Pos2::new(rect.min.x + t, sy)], tick);
                 if is_major {
                     painter.text(Pos2::new(rect.min.x + 1.0, sy + 2.0), egui::Align2::LEFT_TOP, label(v), font.clone(), theme::text_dim());
                 }
             }
-            v += minor;
-        }
+        });
         painter.rect_filled(egui::Rect::from_min_size(rect.min, egui::vec2(t, t)), 0.0, theme::panel_dark());
     }
 }

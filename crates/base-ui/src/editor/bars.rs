@@ -244,6 +244,7 @@ pub fn zoom_and_cursor<H: EditorHost>(h: &H, ui: &mut egui::Ui) {
     ui.label(format!("{}%", super::zoom_percent(h.ed().view.zoom).round()));
     if let Some(p) = h.ed().cursor_mm {
         let u = h.units();
+        let p = h.work_axes().shown(p);
         let (x, y) = (u.from_mm(p.x), u.from_mm(p.y));
         let d = if u == base_core::units::Units::Mm { 2 } else { 3 };
         ui.label(format!("X {:.*}  Y {:.*}{}", d, x, d, y, u.suffix()));

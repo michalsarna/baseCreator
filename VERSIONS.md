@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.5.8 (not released yet)
+
+- **The work area counts from the zero of the machine.** The rulers, the grid (and snapping to it), the pointer position in the status bar and X and Y in Properties count as the G-code does: a machine with its zero at the front left shows 0 at the bottom left of the work area with Y growing up; a zero in the middle shows negative numbers to the left and below it. X and Y in Properties are the corner of the selection nearest to the zero (the bottom left when Y goes up). In BaseCreator, which has no machine, the zero is the front left (bottom left) of the page.
+
 ## v3.5.7
 
 - **Program options open at the size that shows all their content** (within the screen) and keep it: the window no longer grows wider after it opened while its columns took their widths.

@@ -13,7 +13,10 @@ use base_core::geom::Xf;
 pub fn properties_sections<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) -> bool {
     let Some(b) = h.sel_bounds() else { return false };
     let units = h.units();
-    let (mut x, mut y, mut w, mut hh) = (b.min.x, b.min.y, b.width(), b.height());
+    // X and Y as the machine counts them (the corner of the box nearest to its zero side).
+    let axes = h.work_axes();
+    let corner = axes.corner(&b);
+    let (mut x, mut y, mut w, mut hh) = (corner.x, corner.y, b.width(), b.height());
     let mut changed = None;
     section_title(ui, "move", &tr("Position and size"));
     let mut started = false;
@@ -62,7 +65,10 @@ pub fn properties_sections<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) -> bool 
     h.ed_mut().lock_aspect = lock;
     if let Some(which) = changed {
         let t = match which {
-            0 | 1 => Xf::translate(x - b.min.x, y - b.min.y),
+            0 | 1 => {
+                let (dx, dy) = axes.delta(x - corner.x, y - corner.y);
+                Xf::translate(dx, dy)
+            }
             _ => {
                 let (mut sx, mut sy) = (if b.width() > 1e-9 { w / b.width() } else { 1.0 }, if b.height() > 1e-9 { hh / b.height() } else { 1.0 });
                 if lock {
