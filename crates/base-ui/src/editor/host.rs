@@ -67,6 +67,11 @@ pub trait EditorHost: Sized {
 
     /// Size of the work area in millimetres.
     fn work_size(&self) -> (f64, f64);
+    /// How the work area counts its numbers (rulers, grid, pointer, X and Y in Properties): as the machine counts them in its
+    /// G-code. The default: the zero at the front left, Y up.
+    fn work_axes(&self) -> super::WorkAxes {
+        super::WorkAxes::front_left(self.work_size().1)
+    }
     /// The picture in the clipboard of the system (the tests give their own).
     fn clipboard_image(&self) -> Option<crate::clip_image::ClipImage> {
         crate::clip_image::read()
@@ -267,8 +272,8 @@ pub trait EditorHost: Sized {
     fn snapped(&self, p: Pt) -> Pt {
         let ed = self.ed();
         if ed.snap {
-            let g = ed.grid;
-            Pt::new((p.x / g).round() * g, (p.y / g).round() * g)
+            // The grid goes through the zero of the machine.
+            self.work_axes().snap(p, ed.grid)
         } else {
             p
         }

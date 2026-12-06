@@ -543,6 +543,15 @@ fn pal() -> &'static Palette {
 pub fn accent() -> Color32 {
     pal().accent
 }
+/// The fill of the buttons that trace the frame of a job (Frame, Outline) in every scheme: yellow, like a warning that the head
+/// moves; their text is [`frame_ink`].
+pub fn frame_fill() -> Color32 {
+    Color32::from_rgb(0xf2, 0xc2, 0x1b)
+}
+/// The text and the icon on [`frame_fill`].
+pub fn frame_ink() -> Color32 {
+    Color32::from_rgb(0x22, 0x1d, 0x0c)
+}
 pub fn panel() -> Color32 {
     pal().panel
 }

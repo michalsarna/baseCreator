@@ -1639,3 +1639,7 @@
 1638|Projekti drugih programa
 1639|Reci kada je projekat napravljen u drugom programu
 1640|Isključeno: projekat napravljen u drugom programu otvara se ovdje bez pitanja.
+1641|Obris
+1642|Okvir po obrisu
+1643|Obiđi obris koji obuhvata sve oblike, kao gumica.
+1644|Obiđi okvir

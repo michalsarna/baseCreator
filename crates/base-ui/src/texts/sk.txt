@@ -1639,3 +1639,7 @@
 1638|Projekty iných programov
 1639|Upozorniť, keď bol projekt vytvorený v inom programe
 1640|Vypnuté: projekt vytvorený v inom programe sa otvorí tu bez otázky.
+1641|Obrys
+1642|Obrysový rámik
+1643|Prejde čiaru obopínajúcu všetky tvary ako gumička.
+1644|Obíde obrys oblasti

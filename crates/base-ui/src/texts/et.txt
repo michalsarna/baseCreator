@@ -1639,3 +1639,7 @@
 1638|Teiste programmide projektid
 1639|Teata, kui projekt loodi teises programmis
 1640|Väljas: teises programmis loodud projekt avaneb siin küsimata.
+1641|Kontuur
+1642|Kontuuriraam
+1643|Käib mööda joont, mis ümbritseb kõiki kujundeid nagu kummipael.
+1644|Läbib ala piirjoone

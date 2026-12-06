@@ -1639,3 +1639,7 @@
 1638|Kitų programų projektai
 1639|Pranešti, kai projektas sukurtas kitoje programoje
 1640|Išjungta: kitoje programoje sukurtas projektas atsidaro čia be klausimo.
+1641|Kontūras
+1642|Kontūro rėmelis
+1643|Eina linija, apimančia visas figūras kaip guma.
+1644|Apeina srities kontūrą

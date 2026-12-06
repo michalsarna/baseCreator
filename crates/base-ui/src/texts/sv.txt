@@ -1639,3 +1639,7 @@
 1638|Projekt från andra program
 1639|Säg till när ett projekt skapades i ett annat program
 1640|Av: ett projekt från ett annat program öppnas här utan fråga.
+1641|Kontur
+1642|Konturram
+1643|Följer linjen som omsluter alla former, som ett gummiband.
+1644|Följer områdets kontur

@@ -1639,3 +1639,7 @@
 1638|Projets d'autres programmes
 1639|Signaler qu'un projet a été créé dans un autre programme
 1640|Désactivé : un projet créé dans un autre programme s'ouvre ici sans question.
+1641|Contour
+1642|Cadre du contour
+1643|Suit la ligne qui enveloppe toutes les formes, comme un élastique.
+1644|Trace le contour de la zone

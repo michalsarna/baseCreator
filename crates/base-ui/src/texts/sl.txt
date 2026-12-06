@@ -1639,3 +1639,7 @@
 1638|Projekti drugih programov
 1639|Povej, ko je bil projekt ustvarjen v drugem programu
 1640|Izklopljeno: projekt iz drugega programa se odpre tukaj brez vprašanja.
+1641|Obris
+1642|Okvir obrisa
+1643|Sledi črti, ki obdaja vse oblike kot elastika.
+1644|Obhodi obris območja

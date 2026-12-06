@@ -1639,3 +1639,7 @@
 1638|Projecten van andere programma's
 1639|Melden wanneer een project in een ander programma is gemaakt
 1640|Uit: een project uit een ander programma opent hier zonder vraag.
+1641|Omtrek
+1642|Omtrekkader
+1643|Volgt de lijn die alle vormen omsluit, als een elastiek.
+1644|Volgt de omtrek van het gebied

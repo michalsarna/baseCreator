@@ -1639,3 +1639,7 @@
 1638|Projekter fra andre programmer
 1639|Sig til, når et projekt er oprettet i et andet program
 1640|Fra: et projekt oprettet i et andet program åbnes her uden spørgsmål.
+1641|Kontur
+1642|Konturramme
+1643|Følg linjen, der omslutter alle former, som et elastik.
+1644|Følger områdets omrids

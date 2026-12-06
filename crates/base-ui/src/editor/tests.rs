@@ -1308,3 +1308,18 @@ fn a_picture_changed_in_place_gets_a_new_texture() {
     assert!(h.ed.image_tex.contains_key(&key_now(&h)), "the new pixels have a texture");
     assert_eq!(h.ed.image_tex.len(), 1);
 }
+
+/// The grid goes through the zero of the machine: on a work area 100 mm high with its zero at the front left (the default), a grid
+/// of 30 mm has its lines 10, 40, 70 and 100 mm from the top.
+#[test]
+fn the_grid_snaps_through_the_zero_of_the_machine() {
+    use base_core::geom::Pt;
+    let mut h = Host::default();
+    h.ed.grid = 30.0;
+    h.ed.snap = true;
+    assert_eq!(h.work_axes(), WorkAxes::front_left(100.0));
+    assert_eq!(h.snapped(Pt::new(31.0, 9.0)), Pt::new(30.0, 10.0));
+    assert_eq!(h.snapped(Pt::new(59.0, 98.0)), Pt::new(60.0, 100.0));
+    // In the numbers of the machine the point is on whole steps of the grid.
+    assert_eq!(h.work_axes().shown(h.snapped(Pt::new(31.0, 9.0))), Pt::new(30.0, 90.0));
+}

@@ -1639,3 +1639,7 @@
 1638|Proyectos de otros programas
 1639|Avisar cuando un proyecto se creó en otro programa
 1640|Desactivado: un proyecto creado en otro programa se abre aquí sin preguntar.
+1641|Contorno
+1642|Marco del contorno
+1643|Recorre la línea que envuelve todas las formas, como una goma elástica.
+1644|Recorre el contorno del área

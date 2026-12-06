@@ -1639,3 +1639,7 @@
 1638|Más programok projektjei
 1639|Jelezze, ha egy projekt másik programban készült
 1640|Ki: a másik programban készült projekt kérdés nélkül itt nyílik meg.
+1641|Körvonal
+1642|Körvonalkeret
+1643|Végigjárja a minden alakzatot körülvevő vonalat, mint egy gumiszalag.
+1644|Bejárja a terület körvonalát

@@ -1639,3 +1639,7 @@
 1638|Citu programmu projekti
 1639|Paziņot, kad projekts ir izveidots citā programmā
 1640|Izslēgts: citā programmā izveidots projekts atveras šeit bez jautājuma.
+1641|Kontūra
+1642|Kontūras rāmis
+1643|Iet pa līniju, kas aptver visas formas kā gumija.
+1644|Apiet apgabala kontūru
