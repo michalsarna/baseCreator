@@ -3,11 +3,11 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
-## v3.5.7 (not released yet)
+## v3.5.7
 
 - **Program options open at the size that shows all their content** (within the screen) and keep it: the window no longer grows wider after it opened while its columns took their widths.
 
-## v3.5.6 (not released yet)
+## v3.5.6
 
 - **A project of another program says so before it opens.** A `.cre` created in LightCreator, MillCreator or PenCreator (the creator of its authorship) opens in BaseCreator after a window: *Open in LightCreator* when that program is installed on the computer, *Download LightCreator* (its part of the page of the programs) when it is not, *Open here* or *Cancel*. *Don't show again* switches the window off; *Settings → Program options → Projects of other programs* switches it on again. Recovered unsaved work opens without it.
 - **BaseCreator is a program of `.cre` files.** The Windows installer makes it the program of project files (the program installed last has them; uninstalling it leaves them with another program that has them). On a Mac BaseCreator declares the project files, opens a project double-clicked in the Finder (also when it is already running), and makes itself their program the first time a new version starts; on Linux the same is done with `xdg-mime` for the installed package.
