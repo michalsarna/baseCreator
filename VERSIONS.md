@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.6.0 (not released yet)
+
+- The release uses `softprops/action-gh-release` v3.0.5 (was v3.0.4): a rerun of a release replaces its notes instead of adding them twice, and files matched by two patterns are uploaded once.
+
 ## v3.5.9
 
 - `convex_hull` has its own module, `base_core::hull`: in `geom` it made the G-code and the preview of MillCreator about 10 % slower (the compiler laid out the code of `geom` worse), though nothing there calls it.
