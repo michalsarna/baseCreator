@@ -1643,3 +1643,6 @@
 1642|Okvir obrisa
 1643|Prati liniju koja obuhvaća sve oblike poput gumice.
 1644|Obilazi obris područja
+1645|Test
+1646|Ovaj kontroler nema način provjere.
+1647|Pošaljite posao u načinu provjere kontrolera: ništa se ne pomiče, a pregled napreduje kako kontroler odgovara na retke.

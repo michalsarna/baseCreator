@@ -1643,3 +1643,6 @@
 1642|Kontūras rāmis
 1643|Iet pa līniju, kas aptver visas formas kā gumija.
 1644|Apiet apgabala kontūru
+1645|Pārbaude
+1646|Šim kontrolierim nav pārbaudes režīma.
+1647|Nosūtīt darbu kontroliera pārbaudes režīmā: nekas nekustas, un priekšskatījums virzās tā, kā kontrolieris atbild uz rindām.

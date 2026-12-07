@@ -48,7 +48,7 @@ struct State {
 }
 
 /// Splits a line into words (a letter and a number), without comments: `(...)` and `; ...`.
-fn words(line: &str) -> Vec<(char, f64)> {
+pub(crate) fn words(line: &str) -> Vec<(char, f64)> {
     let mut out = vec![];
     let mut depth = 0;
     let b: Vec<char> = line.chars().collect();

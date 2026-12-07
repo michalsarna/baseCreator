@@ -1643,3 +1643,6 @@
 1642|Obrysový rámeček
 1643|Projede čáru obepínající všechny tvary jako gumička.
 1644|Obejde obrys oblasti
+1645|Test
+1646|Tento řadič nemá režim kontroly.
+1647|Odeslat úlohu v režimu kontroly řadiče: nic se nepohne a náhled postupuje tak, jak řadič odpovídá na řádky.

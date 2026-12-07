@@ -552,6 +552,15 @@ pub fn frame_fill() -> Color32 {
 pub fn frame_ink() -> Color32 {
     Color32::from_rgb(0x22, 0x1d, 0x0c)
 }
+/// The fill of the Test button beside START in every scheme: blue, a run of the job in which nothing moves (the check mode of the
+/// controller); its text is [`test_ink`]. Deeper than the light blue of a window that is open.
+pub fn test_fill() -> Color32 {
+    Color32::from_rgb(0x1f, 0x6f, 0xd1)
+}
+/// The text on [`test_fill`].
+pub fn test_ink() -> Color32 {
+    Color32::WHITE
+}
 pub fn panel() -> Color32 {
     pal().panel
 }

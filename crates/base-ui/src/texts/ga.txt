@@ -1643,3 +1643,6 @@
 1642|Fráma cruth
 1643|Leanann an líne a chuimsíonn na cruthanna go léir, cosúil le banda rubair.
 1644|Leanann imlíne an cheantair
+1645|Triail
+1646|Níl mód seiceála ag an rialaitheoir seo.
+1647|Seol an jab i mód seiceála an rialaitheora: ní bhogann aon rud, agus téann an réamhamharc ar aghaidh de réir mar a fhreagraíonn an rialaitheoir na línte.

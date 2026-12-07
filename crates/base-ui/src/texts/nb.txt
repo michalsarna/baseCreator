@@ -1643,3 +1643,6 @@
 1642|Omrissramme
 1643|Følger linjen som omslutter alle formene, som et strikk.
 1644|Følger områdets omriss
+1645|Testkjøring
+1646|Denne kontrolleren har ingen kontrollmodus.
+1647|Send jobben i kontrollerens kontrollmodus: ingenting beveger seg, og forhåndsvisningen går fram etter hvert som kontrolleren svarer på linjene.

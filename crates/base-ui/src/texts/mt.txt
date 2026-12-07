@@ -1643,3 +1643,6 @@
 1642|Qafas tal-kontorn
 1643|Isegwi l-linja li tgħaqqad il-forom kollha, bħal elastiku.
 1644|Isegwi l-kontorn taż-żona
+1645|Prova
+1646|Dan il-kontrollur m'għandux mod ta' verifika.
+1647|Ibgħat ix-xogħol fil-mod ta' verifika tal-kontrollur: xejn ma jiċċaqlaq, u d-dehra minn qabel timxi 'l quddiem hekk kif il-kontrollur iwieġeb il-linji.

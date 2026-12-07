@@ -1643,3 +1643,6 @@
 1642|Konturram
 1643|Följer linjen som omsluter alla former, som ett gummiband.
 1644|Följer områdets kontur
+1645|Testkörning
+1646|Den här styrenheten har inget kontrolläge.
+1647|Skicka jobbet i styrenhetens kontrolläge: ingenting rör sig, och förhandsvisningen går framåt i takt med att styrenheten svarar på raderna.

@@ -72,6 +72,7 @@ pub mod tool_check;
 pub mod side_tabs;
 pub mod spacemouse;
 pub mod start;
+pub mod test_run;
 pub mod texts;
 pub mod theme;
 pub mod tls_ui;

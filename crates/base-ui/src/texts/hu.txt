@@ -1643,3 +1643,6 @@
 1642|Körvonalkeret
 1643|Végigjárja a minden alakzatot körülvevő vonalat, mint egy gumiszalag.
 1644|Bejárja a terület körvonalát
+1645|Teszt
+1646|Ennek a vezérlőnek nincs ellenőrző módja.
+1647|A munka küldése a vezérlő ellenőrző módjában: semmi sem mozdul, az előnézet pedig úgy halad, ahogy a vezérlő a sorokra válaszol.
