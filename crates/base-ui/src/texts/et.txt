@@ -1643,3 +1643,6 @@
 1642|Kontuuriraam
 1643|Käib mööda joont, mis ümbritseb kõiki kujundeid nagu kummipael.
 1644|Läbib ala piirjoone
+1645|Testkäik
+1646|Sellel kontrolleril pole kontrollrežiimi.
+1647|Saada töö kontrolleri kontrollrežiimis: miski ei liigu ja eelvaade liigub edasi nii, nagu kontroller ridadele vastab.

@@ -1643,3 +1643,6 @@
 1642|Okvir po obrisu
 1643|Obiđi obris koji obuhvata sve oblike, kao gumica.
 1644|Obiđi okvir
+1645|Test
+1646|Ovaj kontroler nema način provjere.
+1647|Pošaljite posao u načinu provjere kontrolera: ništa se ne pomiče, a pregled napreduje kako kontroler odgovara na linije.

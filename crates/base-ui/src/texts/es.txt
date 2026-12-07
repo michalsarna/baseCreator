@@ -1643,3 +1643,6 @@
 1642|Marco del contorno
 1643|Recorre la línea que envuelve todas las formas, como una goma elástica.
 1644|Recorre el contorno del área
+1645|Prueba
+1646|Este controlador no tiene modo de comprobación.
+1647|Envía el trabajo en el modo de comprobación del controlador: nada se mueve y la vista previa avanza a medida que el controlador responde a las líneas.

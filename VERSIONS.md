@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.6.1 (not released yet)
+
+- **Test beside START** (`base_ui::test_run`): a blue button (`theme::test_fill`) that sends the job in the check mode of the controller (`$C` of GRBL): nothing moves, and the preview opens and goes on at the pace of the controller's answers. `TestFollow` moves the preview's progress after each answered line and leaves it to the person once they move the slider or press Play; `start_and_test` draws START and TEST in one row. The share of the job after each line is `base_core::line_share::shares` (by the length of the path or by the time).
+
 ## v3.6.0
 
 - The release uses `softprops/action-gh-release` v3.0.5 (was v3.0.4): a rerun of a release replaces its notes instead of adding them twice, and files matched by two patterns are uploaded once.

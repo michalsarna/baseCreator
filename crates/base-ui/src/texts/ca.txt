@@ -1643,3 +1643,6 @@
 1642|Marc del contorn
 1643|Recorre la línia que envolta totes les formes, com una goma elàstica.
 1644|Recorre el contorn de l'àrea
+1645|Prova
+1646|Aquest controlador no té mode de comprovació.
+1647|Envia la feina en el mode de comprovació del controlador: res no es mou i la previsualització avança a mesura que el controlador respon les línies.

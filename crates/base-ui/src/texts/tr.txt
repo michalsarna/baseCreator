@@ -1643,3 +1643,6 @@
 1642|Kontur çerçevesi
 1643|Tüm şekilleri bir lastik bant gibi saran konturu izle.
 1644|Sınırlayıcı kutuyu izle
+1645|Test
+1646|Bu denetleyicinin kontrol modu yok.
+1647|İşi denetleyicinin kontrol modunda gönderin: hiçbir şey hareket etmez ve önizleme, denetleyici satırları yanıtladıkça ilerler.

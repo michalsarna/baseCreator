@@ -1643,3 +1643,6 @@
 1642|Bingkai garis tepi
 1643|Telusuri garis tepi yang membungkus semua bentuk, seperti karet gelang.
 1644|Telusuri kotak pembatas
+1645|Uji coba
+1646|Pengontrol ini tidak memiliki mode pemeriksaan.
+1647|Kirim pekerjaan dalam mode pemeriksaan pengontrol: tidak ada yang bergerak, dan pratinjau berjalan seiring pengontrol menjawab baris-barisnya.

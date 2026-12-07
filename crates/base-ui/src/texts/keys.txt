@@ -1643,3 +1643,6 @@
 1642	Outline frame
 1643	Trace the outline that wraps all the shapes, like a rubber band.
 1644	Trace the bounding box
+1645	Test run
+1646	This controller has no check mode.
+1647	Send the job in the check mode of the controller: nothing moves, and the preview goes on as the controller answers the lines.

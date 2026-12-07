@@ -40,6 +40,7 @@ pub mod nest;
 pub mod motion;
 pub mod layers;
 pub mod lead;
+pub mod line_share;
 pub mod lightburn;
 pub mod ops;
 pub mod overlay_data;

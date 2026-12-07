@@ -1643,3 +1643,6 @@
 1642|Cadru de contur
 1643|Urmează linia care înconjoară toate formele, ca o bandă elastică.
 1644|Parcurge conturul zonei
+1645|Test
+1646|Acest controler nu are mod de verificare.
+1647|Trimite lucrarea în modul de verificare al controlerului: nimic nu se mișcă, iar previzualizarea înaintează pe măsură ce controlerul răspunde la linii.

@@ -1643,3 +1643,6 @@
 1642|Kontūro rėmelis
 1643|Eina linija, apimančia visas figūras kaip guma.
 1644|Apeina srities kontūrą
+1645|Bandymas
+1646|Šis valdiklis neturi tikrinimo režimo.
+1647|Siųsti darbą valdiklio tikrinimo režimu: niekas nejuda, o peržiūra slenka taip, kaip valdiklis atsako į eilutes.

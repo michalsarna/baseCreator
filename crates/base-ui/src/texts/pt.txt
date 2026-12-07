@@ -1643,3 +1643,6 @@
 1642|Moldura do contorno
 1643|Percorre a linha que envolve todas as formas, como um elástico.
 1644|Percorre o contorno da área
+1645|Teste
+1646|Este controlador não tem modo de verificação.
+1647|Envia o trabalho no modo de verificação do controlador: nada se move e a pré-visualização avança à medida que o controlador responde às linhas.

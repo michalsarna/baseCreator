@@ -1643,3 +1643,6 @@
 1642|Omtrekkader
 1643|Volgt de lijn die alle vormen omsluit, als een elastiek.
 1644|Volgt de omtrek van het gebied
+1645|Testrun
+1646|Deze controller heeft geen controlemodus.
+1647|Stuur de taak in de controlemodus van de controller: er beweegt niets, en het voorbeeld loopt mee terwijl de controller de regels beantwoordt.

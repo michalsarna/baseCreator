@@ -1643,3 +1643,6 @@
 1642|Cadre du contour
 1643|Suit la ligne qui enveloppe toutes les formes, comme un élastique.
 1644|Trace le contour de la zone
+1645|Essai
+1646|Ce contrôleur n'a pas de mode de vérification.
+1647|Envoyer le travail en mode de vérification du contrôleur : rien ne bouge, et l'aperçu avance au rythme des réponses du contrôleur aux lignes.

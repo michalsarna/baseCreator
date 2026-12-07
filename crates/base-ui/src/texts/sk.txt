@@ -1643,3 +1643,6 @@
 1642|Obrysový rámik
 1643|Prejde čiaru obopínajúcu všetky tvary ako gumička.
 1644|Obíde obrys oblasti
+1645|Test
+1646|Tento riadiaci systém nemá režim kontroly.
+1647|Odoslať úlohu v režime kontroly riadiaceho systému: nič sa nepohne a náhľad postupuje tak, ako systém odpovedá na riadky.

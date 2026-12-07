@@ -1643,3 +1643,6 @@
 1642|Konturramme
 1643|Følg linjen, der omslutter alle former, som et elastik.
 1644|Følger områdets omrids
+1645|Testkørsel
+1646|Denne controller har ingen kontroltilstand.
+1647|Send jobbet i controllerens kontroltilstand: intet bevæger sig, og forhåndsvisningen går frem, efterhånden som controlleren svarer på linjerne.

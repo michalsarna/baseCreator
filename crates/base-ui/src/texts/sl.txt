@@ -1643,3 +1643,6 @@
 1642|Okvir obrisa
 1643|Sledi črti, ki obdaja vse oblike kot elastika.
 1644|Obhodi obris območja
+1645|Preizkus
+1646|Ta krmilnik nima načina preverjanja.
+1647|Pošlji opravilo v načinu preverjanja krmilnika: nič se ne premakne, predogled pa napreduje, kot krmilnik odgovarja na vrstice.

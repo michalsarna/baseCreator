@@ -1643,3 +1643,6 @@
 1642|Khung theo đường viền
 1643|Chạy theo đường viền bao tất cả các hình, như dây thun.
 1644|Chạy theo khung bao
+1645|Chạy thử
+1646|Bộ điều khiển này không có chế độ kiểm tra.
+1647|Gửi công việc ở chế độ kiểm tra của bộ điều khiển: không có gì chuyển động, và bản xem trước tiến lên theo các dòng bộ điều khiển trả lời.
