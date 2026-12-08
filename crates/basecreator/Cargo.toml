@@ -8,11 +8,11 @@ description = "BaseCreator: an open-source drawing program that writes the proje
 [dependencies]
 base-core = { path = "../base-core" }
 base-ui = { path = "../base-ui" }
-eframe = { version = "0.37", default-features = false, features = ["clipboard", "default_fonts", "glow", "x11", "wayland", "persistence", "links"] }
+eframe = { version = "0.38", default-features = false, features = ["clipboard", "default_fonts", "glow", "x11", "wayland", "persistence", "links"] }
 rfd = "0.18"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-egui = "0.37"
+egui = "0.38"
 
 # The event loop is built by the program on macOS (see `main`): the same winit as eframe's.
 [target.'cfg(target_os = "macos")'.dependencies]
@@ -77,5 +77,5 @@ assets = [
 
 [dev-dependencies]
 # Renders the UI headlessly to PNG for the screenshots (see src/screenshots.rs).
-egui_kittest = { version = "0.37", features = ["wgpu"] }
+egui_kittest = { version = "0.38", features = ["wgpu"] }
 base-ui = { path = "../base-ui", features = ["tool-checks"] }

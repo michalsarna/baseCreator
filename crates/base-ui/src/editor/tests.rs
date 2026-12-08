@@ -736,7 +736,7 @@ fn the_arrows_change_the_font_in_the_open_list_and_it_shows_ten() {
     h.ed.sel = vec![id];
     let ctx = egui::Context::default();
     let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(500.0, 900.0));
-    let mut frame = |h: &mut Host, events: Vec<egui::Event>| {
+    let frame = |h: &mut Host, events: Vec<egui::Event>| {
         let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
             egui::CentralPanel::default().show(ui, |ui| super::text_ui::section(h, ui));
         });
@@ -769,7 +769,8 @@ fn the_arrows_change_the_font_in_the_open_list_and_it_shows_ten() {
     let layer = ctx.viewport(|v| v.prev_pass.widgets.layers().map(|(l, _)| *l).find(|l| l.order != egui::Order::Background)).expect("the popup layer");
     let popup = ctx.memory(|m| m.area_rect(layer.id)).expect("the popup's place");
     assert!(row > 0.0, "the list is open");
-    let seen = popup.height() / row;
+    // A row and the space under it.
+    let seen = popup.height() / (row + ctx.global_style().spacing.item_spacing.y);
     assert!((10.5..13.5).contains(&seen), "about ten names and the search field: {seen} rows of {row}");
     // Beside each name a sample of the font, made for the names in sight a few at a time.
     for _ in 0..4 {
@@ -857,7 +858,7 @@ fn paste_opens_the_import_window_for_a_picture_and_keeps_the_copied_shapes() {
 fn a_paste_event_over_the_canvas_pastes_a_picture_or_the_shapes() {
     let (mut h, a, _) = host_with_two_rects();
     let ctx = egui::Context::default();
-    let mut frame = |h: &mut Host, events: Vec<egui::Event>| {
+    let frame = |h: &mut Host, events: Vec<egui::Event>| {
         let mut out = ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| {
             egui::CentralPanel::no_frame().show(ui, |ui| h.canvas(ui));
         });
@@ -1002,7 +1003,7 @@ fn a_right_click_with_a_tool_goes_back_to_selecting_and_several_selected_objects
     let (mut h, a, b) = host_with_two_rects();
     let ctx = egui::Context::default();
     let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
-    let mut frame = |h: &mut Host, events: Vec<egui::Event>| {
+    let frame = |h: &mut Host, events: Vec<egui::Event>| {
         let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
             egui::CentralPanel::no_frame().show(ui, |ui| h.canvas(ui));
         });
@@ -1044,7 +1045,7 @@ fn a_right_click_on_a_node_opens_the_menu_of_the_node_bar_and_elsewhere_goes_bac
     super::select_tool(&mut h.ed, Tool::Node);
     let ctx = egui::Context::default();
     let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
-    let mut frame = |h: &mut Host, events: Vec<egui::Event>| {
+    let frame = |h: &mut Host, events: Vec<egui::Event>| {
         let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
             egui::CentralPanel::no_frame().show(ui, |ui| h.canvas(ui));
         });
@@ -1207,7 +1208,7 @@ fn a_ghost_is_selected_by_a_click_never_moves_and_is_what_the_selection_aligns_t
     h.ghosts = other.shapes.clone();
     let ctx = egui::Context::default();
     let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
-    let mut frame = |h: &mut Host, events: Vec<egui::Event>| {
+    let frame = |h: &mut Host, events: Vec<egui::Event>| {
         let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
             egui::CentralPanel::no_frame().show(ui, |ui| h.canvas(ui));
         });
@@ -1248,7 +1249,7 @@ fn a_drag_with_the_right_button_moves_the_view_also_beside_the_work_area_and_ope
     let mut h = Host::default();
     let ctx = egui::Context::default();
     let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
-    let mut frame = |h: &mut Host, events: Vec<egui::Event>| {
+    let frame = |h: &mut Host, events: Vec<egui::Event>| {
         let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
             egui::CentralPanel::no_frame().show(ui, |ui| h.canvas(ui));
         });

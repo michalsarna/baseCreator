@@ -422,7 +422,7 @@ pub trait EditorImages: EditorHost {
             let painter = ui.painter_at(rect);
             painter.rect_filled(rect, 4.0, Color32::from_gray(0x80));
             if let Some(t) = &d.tex {
-                let r = d.view.place(rect, t.size_vec2());
+                let r = d.view.place(rect, t.resolution_vec2());
                 painter.image(t.id(), r, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), Color32::WHITE);
             }
             d.view.bar(ui, rect);
@@ -497,7 +497,7 @@ pub trait EditorImages: EditorHost {
                     painter.rect_filled(rect, 4.0, Color32::WHITE);
                     d.view.input(ui, &resp, rect);
                     if let Some(t) = &d.tex {
-                        let r = d.view.place(rect, t.size_vec2());
+                        let r = d.view.place(rect, t.resolution_vec2());
                         if !d.hide_picture {
                             painter.image(t.id(), r, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), Color32::from_white_alpha(70));
                         }

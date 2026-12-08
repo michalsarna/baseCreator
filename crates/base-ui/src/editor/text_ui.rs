@@ -102,7 +102,7 @@ fn font_row(ui: &mut egui::Ui, fam: &str, selected: bool, samples: &Samples, bud
     };
     // The sample at the right end of the row, the name before it (cut when it is long).
     let ppp = ui.ctx().pixels_per_point();
-    let size = tex.as_ref().map_or(egui::vec2(h * 3.6, h), |t| egui::vec2(t.size()[0] as f32 / ppp, t.size()[1] as f32 / ppp));
+    let size = tex.as_ref().map_or(egui::vec2(h * 3.6, h), |t| egui::vec2(t.resolution()[0] as f32 / ppp, t.resolution()[1] as f32 / ppp));
     let img = egui::Rect::from_min_size(egui::pos2(rect.right() - 4.0 - size.x, rect.center().y - size.y / 2.0), size);
     let name_rect = egui::Rect::from_min_max(rect.min, egui::pos2(img.left() - 8.0, rect.bottom()));
     let galley = ui.painter().layout_no_wrap(fam.to_string(), egui::TextStyle::Button.resolve(ui.style()), vis.text_color());
@@ -227,11 +227,11 @@ mod tests {
     #[test]
     fn the_sample_of_a_font_is_its_letters() {
         let a = sample_image("Noto Sans", 14.0, 2.0).expect("a sample");
-        assert!((28..=32).contains(&a.size[1]) && a.size[0] > a.size[1] * 2, "{:?}", a.size);
-        let ink = |i: &egui::ColorImage| i.pixels.iter().filter(|p| p.a() > 128).count();
+        assert!((28..=32).contains(&a.resolution()[1]) && a.resolution()[0] > a.resolution()[1] * 2, "{:?}", a.resolution());
+        let ink = |i: &egui::ColorImage| i.pixels().iter().filter(|p| p.a() > 128).count();
         assert!(ink(&a) > 100, "the letters are drawn");
         let b = sample_image("Noto Sans Mono", 14.0, 2.0).expect("a sample");
-        assert!(a.size != b.size || ink(&a) != ink(&b), "another font, another sample");
+        assert!(a.resolution() != b.resolution() || ink(&a) != ink(&b), "another font, another sample");
     }
 
     #[test]

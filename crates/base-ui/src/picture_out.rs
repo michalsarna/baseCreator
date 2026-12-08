@@ -119,10 +119,12 @@ fn apply(textures: &mut HashMap<egui::TextureId, egui::ColorImage>, delta: &egui
             }
             Some([x0, y0]) => {
                 if let Some(t) = textures.get_mut(id) {
-                    for y in 0..img.size[1] {
-                        for x in 0..img.size[0] {
-                            if x0 + x < t.size[0] && y0 + y < t.size[1] {
-                                t.pixels[(y0 + y) * t.size[0] + x0 + x] = img.pixels[y * img.size[0] + x];
+                    let [tw, th] = t.resolution();
+                    let [iw, ih] = img.resolution();
+                    for y in 0..ih {
+                        for x in 0..iw {
+                            if x0 + x < tw && y0 + y < th {
+                                t.pixels_mut()[(y0 + y) * tw + x0 + x] = img.pixels()[y * iw + x];
                             }
                         }
                     }
@@ -161,9 +163,9 @@ fn triangle(px: &mut [[f32; 4]], w: u32, h: u32, clip: Rect, ppp: f32, v: &[egui
             if let Some(t) = tex {
                 let u = v[0].uv.x * w0 + v[1].uv.x * w1 + v[2].uv.x * w2;
                 let vv = v[0].uv.y * w0 + v[1].uv.y * w1 + v[2].uv.y * w2;
-                let tx = ((u * t.size[0] as f32) as usize).min(t.size[0] - 1);
-                let ty = ((vv * t.size[1] as f32) as usize).min(t.size[1] - 1);
-                let tc = col(t.pixels[ty * t.size[0] + tx]);
+                let tx = ((u * t.resolution()[0] as f32) as usize).min(t.resolution()[0] - 1);
+                let ty = ((vv * t.resolution()[1] as f32) as usize).min(t.resolution()[1] - 1);
+                let tc = col(t.pixels()[ty * t.resolution()[0] + tx]);
                 for k in 0..4 {
                     c[k] *= tc[k];
                 }

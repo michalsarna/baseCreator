@@ -77,7 +77,7 @@ pub fn recent_button(ui: &mut egui::Ui, path: &std::path::Path) -> egui::Respons
     let r = match &thumb {
         Some(t) => {
             let h = 22.0;
-            let size = t.size_vec2();
+            let size = t.resolution_vec2();
             let img = egui::Image::new((t.id(), egui::vec2(h * size.x / size.y.max(1.0), h)));
             ui.add_sized([ui.available_width(), 30.0], egui::Button::image_and_text(img, name))
         }
@@ -85,7 +85,7 @@ pub fn recent_button(ui: &mut egui::Ui, path: &std::path::Path) -> egui::Respons
     };
     r.on_hover_ui(|ui| {
         if let Some(t) = &thumb {
-            let size = t.size_vec2();
+            let size = t.resolution_vec2();
             ui.add(egui::Image::new((t.id(), size * (160.0 / size.x.max(size.y).max(1.0)))));
         }
         ui.label(path.display().to_string());
