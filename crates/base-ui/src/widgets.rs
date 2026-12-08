@@ -398,7 +398,7 @@ mod toggle_tests {
     fn a_toggle_turns_the_option_over_when_clicked() {
         let ctx = egui::Context::default();
         let mut on = false;
-        let mut frame = |events: Vec<egui::Event>, on: &mut bool| {
+        let frame = |events: Vec<egui::Event>, on: &mut bool| {
             let mut changed = false;
             let mut out = ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| {
                 changed = super::toggle(ui, on, "Dimensions", "");

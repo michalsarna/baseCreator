@@ -59,7 +59,7 @@ mod tests {
         let ctx = egui::Context::default();
         let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
         let frame = egui::Rect::from_min_max(egui::pos2(100.0, 50.0), egui::pos2(700.0, 550.0));
-        let mut run = |events: Vec<egui::Event>| {
+        let run = |events: Vec<egui::Event>| {
             let mut got = None;
             let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| got = overlay(ui, frame, 2.0, "hint"));
             out.textures_delta.clear();
@@ -88,7 +88,7 @@ mod fit_tests {
     fn the_bar_of_a_preview_also_fits_all_the_objects() {
         let ctx = egui::Context::default();
         let frame = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(600.0, 400.0));
-        let mut run = |events: Vec<egui::Event>| {
+        let run = |events: Vec<egui::Event>| {
             let mut got = None;
             let mut out = ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| got = overlay_with(ui, frame, 1.0, "hint", true));
             out.textures_delta.clear();

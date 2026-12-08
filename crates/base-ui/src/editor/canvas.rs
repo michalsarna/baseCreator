@@ -44,8 +44,8 @@ pub trait EditorCanvas: EditorHost {
             });
             match pasted {
                 Some(Some(img)) => {
-                    let rgba: Vec<u8> = img.pixels.iter().flat_map(|c| c.to_srgba_unmultiplied()).collect();
-                    super::EditorCommands::paste_picture(self, img.size[0] as u32, img.size[1] as u32, &rgba);
+                    let rgba: Vec<u8> = img.pixels().iter().flat_map(|c| c.to_srgba_unmultiplied()).collect();
+                    super::EditorCommands::paste_picture(self, img.resolution()[0] as u32, img.resolution()[1] as u32, &rgba);
                 }
                 Some(None) => super::EditorCommands::paste(self),
                 None => {}

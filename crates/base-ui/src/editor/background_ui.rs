@@ -30,7 +30,7 @@ pub struct Background {
 impl Background {
     /// The picture as a project file keeps it (`None`: it cannot be written).
     pub fn data(&self) -> Option<OverlayData> {
-        let rgb: Vec<u8> = self.image.pixels.iter().flat_map(|c| [c.r(), c.g(), c.b()]).collect();
+        let rgb: Vec<u8> = self.image.pixels().iter().flat_map(|c| [c.r(), c.g(), c.b()]).collect();
         OverlayData::new(&self.name, self.corners, self.opacity as f64, self.visible, &rgb, self.size.0 as u32, self.size.1 as u32).ok()
     }
 }

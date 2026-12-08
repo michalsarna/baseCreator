@@ -86,7 +86,7 @@ pub fn picture(ui: &mut egui::Ui, tex: Option<&egui::TextureHandle>, zoom: &mut 
         ui.add_space(30.0);
         return None;
     };
-    let sz = t.size_vec2();
+    let sz = t.resolution_vec2();
     // 1.0 is the picture fitted to the space. What stands under it is left out of its height: the last frame measured it.
     let (k, slack_x) = crate::window::fit_picture(ui, sz, fit.under(under));
     let (resp, painter) = ui.allocate_painter(sz * k, egui::Sense::click_and_drag());
@@ -268,7 +268,7 @@ mod tests {
         let ctx = egui::Context::default();
         let tex = ctx.load_texture("t", egui::ColorImage::new([40, 30], vec![egui::Color32::GRAY; 1200]), Default::default());
         let (mut zoom, mut pan, mut fit) = (1.0f32, Vec2::new(500.0, 0.0), FitWindow::default());
-        let mut frame = |events: Vec<egui::Event>, zoom: &mut f32, pan: &mut Vec2, fit: &mut FitWindow| {
+        let frame = |events: Vec<egui::Event>, zoom: &mut f32, pan: &mut Vec2, fit: &mut FitWindow| {
             let mut got = None;
             let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0))), events, ..Default::default() }, |ui| got = picture(ui, Some(&tex), zoom, pan, fit, 40.0));
             out.textures_delta.clear();

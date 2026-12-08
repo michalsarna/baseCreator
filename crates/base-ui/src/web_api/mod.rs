@@ -164,8 +164,8 @@ impl WebApi {
         if self.server.is_none() {
             return;
         }
-        let rgb: Vec<u8> = img.pixels.iter().flat_map(|c| [c.r(), c.g(), c.b()]).collect();
-        self.publish_frame(img.size[0] as u32, img.size[1] as u32, &rgb);
+        let rgb: Vec<u8> = img.pixels().iter().flat_map(|c| [c.r(), c.g(), c.b()]).collect();
+        self.publish_frame(img.resolution()[0] as u32, img.resolution()[1] as u32, &rgb);
     }
 
     /// The port the server listens on, while it runs.

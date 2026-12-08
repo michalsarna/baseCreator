@@ -100,7 +100,7 @@ impl CamFeed {
         let (w, h, rgb) = process_frame(cam, rgb, w, h);
         let img = egui::ColorImage::from_rgb([w as usize, h as usize], &rgb);
         match &mut self.tex {
-            Some(t) if t.size() == [w as usize, h as usize] => t.set(img, egui::TextureOptions::LINEAR),
+            Some(t) if t.resolution() == [w as usize, h as usize] => t.set(img, egui::TextureOptions::LINEAR),
             _ => self.tex = Some(ctx.load_texture("camera-view", img, egui::TextureOptions::LINEAR)),
         }
         self.last = Some((w as usize, h as usize, rgb));
@@ -330,7 +330,7 @@ impl CamTest {
             }
             match &t.feed.tex {
                 Some(tex) => {
-                    let sz = tex.size_vec2();
+                    let sz = tex.resolution_vec2();
                     let k = (ui.available_width() / sz.x).min((ui.available_height() - 30.0).max(100.0) / sz.y).min(2.0);
                     ui.image((tex.id(), sz * k));
                 }

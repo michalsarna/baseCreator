@@ -720,7 +720,7 @@ mod tests {
             let img = solid_picture(&pj, &view, rect(), 0.25, 200, 150, 1.0);
             // The pixel over the middle of face A.
             let mid = pj.project([20.0, 20.0, 0.0]);
-            img.pixels[(mid.y * 0.25) as usize * 200 + (mid.x * 0.25) as usize]
+            img.pixels()[(mid.y * 0.25) as usize * 200 + (mid.x * 0.25) as usize]
         };
         assert_eq!(picture(&Hole(20.0, 20.0, 5.0, 20.0)), Color32::TRANSPARENT, "through: the background");
         let pocket = picture(&Hole(20.0, 20.0, 5.0, 5.0));
@@ -752,8 +752,8 @@ mod tests {
         let pj = Projector::new(&Camera::default(), target, radius, rect());
         let rays = solid_picture_rays(&pj, &view, rect(), 0.5, 400, 300, 1.0);
         let tris = crate::raster3d::solid_picture_raster(&pj, &view, rect(), 0.5, 400, 300, 1.0);
-        let differ = rays.pixels.iter().zip(&tris.pixels).filter(|(a, b)| (0..4).any(|k| (a.to_array()[k] as i32 - b.to_array()[k] as i32).abs() > 24)).count();
-        let seen = rays.pixels.iter().filter(|c| c.a() > 0).count();
+        let differ = rays.pixels().iter().zip(tris.pixels()).filter(|(a, b)| (0..4).any(|k| (a.to_array()[k] as i32 - b.to_array()[k] as i32).abs() > 24)).count();
+        let seen = rays.pixels().iter().filter(|c| c.a() > 0).count();
         assert!(seen > 20_000, "the object fills the picture: {seen}");
         assert!(differ * 100 < seen, "{differ} of {seen} pixels differ");
     }

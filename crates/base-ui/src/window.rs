@@ -715,7 +715,7 @@ mod stuck_drag_tests {
     fn a_drag_ends_when_the_window_loses_the_focus() {
         let ctx = egui::Context::default();
         let at = egui::pos2(50.0, 50.0);
-        let mut frame = |events: Vec<egui::Event>| {
+        let frame = |events: Vec<egui::Event>| {
             let mut out = ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| {
                 release_stuck_drag(ui.ctx());
                 ui.allocate_rect(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(200.0, 200.0)), egui::Sense::drag());

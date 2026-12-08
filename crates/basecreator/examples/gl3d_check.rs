@@ -81,21 +81,21 @@ impl eframe::App for Check {
         if let (Some(shot), Some(rect), false) = (shot, self.rect, self.done) {
             self.done = true;
             let ppp = ctx.pixels_per_point();
-            let (w, h) = (shot.size[0], shot.size[1]);
-            save(&self.out.join("gl3d_gpu.ppm"), w, h, &shot.pixels);
+            let (w, h) = (shot.resolution()[0], shot.resolution()[1]);
+            save(&self.out.join("gl3d_gpu.ppm"), w, h, shot.pixels());
             let cpu = self.scene(|view, fr| {
                 let (target, radius) = fr.framing();
                 let pj = Projector::new(&Camera::default(), target, radius, rect);
                 base_ui::raster3d::solid_picture_raster(&pj, view, rect, ppp, (rect.width() * ppp) as usize, (rect.height() * ppp) as usize, view3d::quality_detail(3))
             });
-            save(&self.out.join("gl3d_cpu.ppm"), cpu.size[0], cpu.size[1], &cpu.pixels);
+            save(&self.out.join("gl3d_cpu.ppm"), cpu.resolution()[0], cpu.resolution()[1], cpu.pixels());
             // The window of the screenshot from the corner of the view.
             let (x0, y0) = ((rect.min.x * ppp) as usize, (rect.min.y * ppp) as usize);
             let (mut seen, mut differ) = (0usize, 0usize);
-            for j in 0..cpu.size[1].min(h.saturating_sub(y0)) {
-                for i in 0..cpu.size[0].min(w.saturating_sub(x0)) {
-                    let c = cpu.pixels[j * cpu.size[0] + i];
-                    let g = shot.pixels[(j + y0) * w + i + x0];
+            for j in 0..cpu.resolution()[1].min(h.saturating_sub(y0)) {
+                for i in 0..cpu.resolution()[0].min(w.saturating_sub(x0)) {
+                    let c = cpu.pixels()[j * cpu.resolution()[0] + i];
+                    let g = shot.pixels()[(j + y0) * w + i + x0];
                     let c = if c.a() == 0 { egui::Color32::BLACK } else { c };
                     if c != egui::Color32::BLACK || g != egui::Color32::BLACK {
                         seen += 1;

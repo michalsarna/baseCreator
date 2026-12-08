@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.6.2 (not released yet)
+
+- **egui 0.38** (was 0.37), with eframe, egui_extras, egui_glow and egui_kittest: the pictures (`ColorImage`) give their size and pixels through `resolution()` and `pixels()`; the space between rows is 4 points (was 3). The programs move to 0.38 together with this tag (one egui in a program).
+
 ## v3.6.1 (not released yet)
 
 - **Test beside START** (`base_ui::test_run`): a blue button (`theme::test_fill`) that sends the job in the check mode of the controller (`$C` of GRBL): nothing moves, and the preview opens and goes on at the pace of the controller's answers. `TestFollow` moves the preview's progress after each answered line and leaves it to the person once they move the slider or press Play; `start_and_test` draws START and TEST in one row. The share of the job after each line is `base_core::line_share::shares` (by the length of the path or by the time).
