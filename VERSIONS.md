@@ -3,6 +3,12 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.6.3 (not released yet)
+
+- **The window of a project of another program has a yellow title bar and three big buttons side by side**: *Open here* (green), *Open in …* or *Download …* (blue) and *Cancel* (orange), half as high again as a usual button; the window gets wider when a language makes them long. A project created in BaseCreator opens without the window in every program.
+- **A click on the line of the selected object swaps its handles** between resizing (red squares) and turning / slanting (blue circles and diamonds), as a click on a handle does. A click on another object still selects it.
+- `theme::go_fill` (green) and `theme::cancel_fill` (orange).
+
 ## v3.6.2 (not released yet)
 
 - **egui 0.38** (was 0.37), with eframe, egui_extras, egui_glow and egui_kittest: the pictures (`ColorImage`) give their size and pixels through `resolution()` and `pixels()`; the space between rows is 4 points (was 3). The programs move to 0.38 together with this tag (one egui in a program).

@@ -4,8 +4,10 @@
 //!
 //! The program of a project is the creator of its authorship block ([`base_core::programs::other_creator`]). The window asks
 //! before the project gets a tab: the program calls [`OtherProgram::hold`] with the project it read (unlocked, when it is
-//! protected) and opens the path that [`window`] gives back.
+//! protected) and opens the path that [`window`] gives back. A project created in BaseCreator opens without the window: every
+//! program opens its drawings, and BaseCreator keeps no settings of its own in them.
 use crate::i18n::{lang, tr, trf};
+use crate::theme;
 use base_core::programs::{self, Program};
 use egui::RichText;
 use std::path::{Path, PathBuf};
@@ -36,7 +38,7 @@ impl OtherProgram {
         if !on || self.here.iter().any(|p| p == path) {
             return false;
         }
-        let Some(program) = programs::other_creator(creator, this) else { return false };
+        let Some(program) = programs::other_creator(creator, this).filter(|p| p.name != "BaseCreator") else { return false };
         self.ask = Some(Ask { path: path.to_path_buf(), program, at: programs::installed(program), dont_show: false, failed: None });
         true
     }
@@ -59,55 +61,100 @@ const DONT_SHOW_TIP: &str = "Projects of other programs then open here without t
 
 /// The window of the project of another program, while there is one. Gives back the path of the project when it is to be opened
 /// here. Any answer with *Don't show again* switches `on` off.
+///
+/// A yellow bar with the title on top; three buttons half as big again as usual side by side: *Open here* (green), *Download …*
+/// or *Open in …* (blue) and *Cancel* (orange).
 pub fn window(ctx: &egui::Context, st: &mut OtherProgram, on: &mut bool) -> Option<PathBuf> {
     let ask = st.ask.as_mut()?;
     let name = ask.program.name;
-    let (mut here, mut close, mut keep_open) = (false, false, true);
-    egui::Window::new(tr("Project of another program")).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).open(&mut keep_open).show(ctx, |ui| {
-        ui.set_max_width(420.0);
-        ui.label(RichText::new(trf("This project was created in {}.", &[&name])).strong());
-        ui.label(trf("It can be opened here too: its settings for {} stay in the file unchanged.", &[&name]));
-        ui.add_space(4.0);
-        match &ask.at {
-            Some(_) => ui.label(trf("{} is installed on this computer.", &[&name])),
-            None => ui.label(trf("{} is not installed on this computer: the page of the programs has it.", &[&name])),
-        };
-        if let Some(e) = &ask.failed {
-            ui.colored_label(ui.visuals().error_fg_color, trf("{} could not be started: {}", &[&name, e]));
-        }
-        ui.add_space(6.0);
-        ui.horizontal(|ui| {
-            match &ask.at {
-                Some(at) => {
-                    if ui.button(RichText::new(trf("Open in {}", &[&name])).strong()).clicked() {
-                        match programs::open_with(at, &ask.path) {
-                            Ok(()) => close = true,
-                            Err(e) => ask.failed = Some(e),
-                        }
+    let (mut here, mut close) = (false, false);
+    let style = ctx.global_style();
+    let frame = egui::Frame::window(&style).inner_margin(0);
+    let r = frame.corner_radius;
+    let program = match &ask.at {
+        Some(_) => trf("Open in {}", &[&name]),
+        None => trf("Download {}", &[&name]),
+    };
+    let labels = [tr("Open here").to_string(), program, tr("Cancel").to_string()];
+    // Wider than usual when a language makes the buttons long: each of the three fits its text.
+    let font = egui::FontId::proportional(style.text_styles.get(&egui::TextStyle::Button).map_or(14.0, |f| f.size) * 1.25);
+    let widest = labels.iter().map(|l| ctx.fonts_mut(|f| f.layout_no_wrap(l.clone(), font.clone(), egui::Color32::WHITE).size().x)).fold(0.0, f32::max);
+    let width = WIDTH.max(3.0 * (widest + 2.0 * style.spacing.button_padding.x + 8.0) + 2.0 * style.spacing.item_spacing.x);
+    egui::Window::new(tr("Project of another program")).title_bar(false).frame(frame).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+        ui.spacing_mut().item_spacing.y = 6.0;
+        // The yellow bar of the title, with the cross that closes the window as Cancel does.
+        egui::Frame::new().fill(theme::frame_fill()).corner_radius(egui::CornerRadius { nw: r.nw, ne: r.ne, sw: 0, se: 0 }).inner_margin(egui::Margin::symmetric(12, 8)).show(ui, |ui| {
+            ui.set_width(width);
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(tr("Project of another program")).strong().size(16.0).color(theme::frame_ink()));
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    // The cross is drawn (not every font has the sign).
+                    let (rect, resp) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::click());
+                    let c = rect.center();
+                    let d = if resp.hovered() { 6.0 } else { 5.0 };
+                    let ink = egui::Stroke::new(2.0, theme::frame_ink());
+                    ui.painter().line_segment([c + egui::vec2(-d, -d), c + egui::vec2(d, d)], ink);
+                    ui.painter().line_segment([c + egui::vec2(-d, d), c + egui::vec2(d, -d)], ink);
+                    if resp.on_hover_text(tr("Cancel")).clicked() {
+                        close = true;
                     }
-                }
-                None => {
-                    // The page opens in the browser; the window stays, the project can still be opened here.
-                    if ui.button(RichText::new(trf("Download {}", &[&name])).strong()).clicked() {
-                        ctx.open_url(egui::OpenUrl::new_tab(programs::download_page(ask.program, lang().code() == "pl")));
-                    }
-                }
-            }
-            if ui.button(tr("Open here")).clicked() {
-                here = true;
-            }
-            if ui.button(tr("Cancel")).clicked() {
-                close = true;
-            }
+                });
+            });
         });
-        ui.add_space(4.0);
-        ui.separator();
-        ui.checkbox(&mut ask.dont_show, tr("Don't show again")).on_hover_text(tr(DONT_SHOW_TIP));
+        egui::Frame::new().inner_margin(egui::Margin { left: 12, right: 12, top: 4, bottom: 10 }).show(ui, |ui| {
+            ui.set_width(width);
+            ui.label(RichText::new(trf("This project was created in {}.", &[&name])).strong());
+            ui.label(trf("It can be opened here too: its settings for {} stay in the file unchanged.", &[&name]));
+            match &ask.at {
+                Some(_) => ui.label(trf("{} is installed on this computer.", &[&name])),
+                None => ui.label(trf("{} is not installed on this computer: the page of the programs has it.", &[&name])),
+            };
+            if let Some(e) = &ask.failed {
+                ui.colored_label(ui.visuals().error_fg_color, trf("{} could not be started: {}", &[&name, e]));
+            }
+            ui.add_space(6.0);
+            let [l0, l1, l2] = labels;
+            let [h, p, c] = buttons(ui, font, [(l0, theme::go_fill()), (l1, theme::test_fill()), (l2, theme::cancel_fill())]);
+            here |= h;
+            close |= c;
+            if p {
+                match &ask.at {
+                    Some(at) => match programs::open_with(at, &ask.path) {
+                        Ok(()) => close = true,
+                        Err(e) => ask.failed = Some(e),
+                    },
+                    // The page opens in the browser; the window stays, the project can still be opened here.
+                    None => ctx.open_url(egui::OpenUrl::new_tab(programs::download_page(ask.program, lang().code() == "pl"))),
+                }
+            }
+            ui.add_space(4.0);
+            ui.separator();
+            ui.checkbox(&mut ask.dont_show, tr("Don't show again")).on_hover_text(tr(DONT_SHOW_TIP));
+        });
     });
-    if here || close || !keep_open {
+    if here || close {
         return finish(st, on, here);
     }
     None
+}
+
+/// The width of the text of the window (more when the buttons need it).
+const WIDTH: f32 = 480.0;
+
+/// The buttons of the answers in one row, of equal width, half as high again as a button and with text a quarter bigger, each
+/// in its colour with white text. Returns which was clicked.
+fn buttons(ui: &mut egui::Ui, font: egui::FontId, b: [(String, egui::Color32); 3]) -> [bool; 3] {
+    let gap = ui.spacing().item_spacing.x;
+    let w = (ui.available_width() - 2.0 * gap) / 3.0;
+    let h = ui.spacing().interact_size.y * 1.5;
+    let mut out = [false; 3];
+    ui.horizontal(|ui| {
+        for (i, (text, fill)) in b.into_iter().enumerate() {
+            let button = egui::Button::new(RichText::new(text).strong().font(font.clone()).color(egui::Color32::WHITE)).fill(fill);
+            out[i] = ui.add_sized([w, h], button).clicked();
+        }
+    });
+    out
 }
 
 /// The window was answered: it closes, *Don't show again* switches `on` off, and with `here` the project opens here (and is not
@@ -143,8 +190,11 @@ mod tests {
         assert!(!st.hold(p, None, "MillCreator", true));
         assert!(!st.hold(p, Some("LightCreator"), "MillCreator", false), "the option is off");
         assert!(!st.is_open());
+        assert!(!st.hold(p, Some("BaseCreator"), "MillCreator", true), "a project of BaseCreator opens without the window");
+        assert!(!st.is_open());
         assert!(st.hold(p, Some("LightCreator"), "MillCreator", true));
         assert!(st.is_open());
+        assert!(st.hold(p, Some("LightCreator"), "BaseCreator", true), "BaseCreator still asks about the projects of the others");
     }
 
     #[test]
