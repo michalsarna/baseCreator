@@ -561,6 +561,15 @@ pub fn test_fill() -> Color32 {
 pub fn test_ink() -> Color32 {
     Color32::WHITE
 }
+/// The fill of a button that goes on with what the person started (*Open here*) in every scheme: green; white text.
+pub fn go_fill() -> Color32 {
+    Color32::from_rgb(0x2e, 0x9b, 0x47)
+}
+/// The fill of a button that gives up (*Cancel* of the window of a project of another program) in every scheme: orange; white
+/// text.
+pub fn cancel_fill() -> Color32 {
+    Color32::from_rgb(0xe8, 0x77, 0x1a)
+}
 pub fn panel() -> Color32 {
     pal().panel
 }

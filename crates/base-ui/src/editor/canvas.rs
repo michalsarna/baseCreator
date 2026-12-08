@@ -456,7 +456,16 @@ pub trait EditorCanvas: EditorHost {
                                 }
                             }
                             Some(id) => {
-                                self.ed_mut().sel = self.scene().group_of(id);
+                                let mut group = self.scene().group_of(id);
+                                let mut sel = self.ed().sel.clone();
+                                group.sort_unstable();
+                                sel.sort_unstable();
+                                if group == sel {
+                                    // A click on the selected object itself (its line) swaps the handles, as a click on a handle does.
+                                    self.ed_mut().rotate_mode = !self.ed().rotate_mode;
+                                } else {
+                                    self.ed_mut().sel = group;
+                                }
                                 self.ed_mut().ghost_sel.clear();
                             }
                             None => match self.hit_ghost(self.s2w(o, m)) {

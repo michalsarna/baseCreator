@@ -1324,3 +1324,42 @@ fn the_grid_snaps_through_the_zero_of_the_machine() {
     // In the numbers of the machine the point is on whole steps of the grid.
     assert_eq!(h.work_axes().shown(h.snapped(Pt::new(31.0, 9.0))), Pt::new(30.0, 90.0));
 }
+
+/// A click on the line of the selected object swaps its handles between resizing and turning / slanting, as a click on a handle
+/// does; a click on another object selects it.
+#[test]
+fn a_click_on_the_line_of_the_selected_object_swaps_its_handles() {
+    use base_core::geom::Pt;
+    let mut h = Host::default();
+    let id = h.scene.add(0, Kind::Rect { w: 40.0, h: 40.0 }, Xf::translate(10.0, 10.0));
+    let other = h.scene.add(0, Kind::Rect { w: 20.0, h: 20.0 }, Xf::translate(100.0, 10.0));
+    let ctx = egui::Context::default();
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+    let mut time = 0.0;
+    let mut frame = |h: &mut Host, events: Vec<egui::Event>| {
+        // Seconds apart: two clicks are not a double click (which opens the node tool).
+        time += 1.0;
+        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, time: Some(time), ..Default::default() }, |ui| {
+            egui::CentralPanel::no_frame().show(ui, |ui| h.canvas(ui));
+        });
+        out.textures_delta.clear();
+    };
+    frame(&mut h, vec![]);
+    frame(&mut h, vec![]);
+    let button = |at: egui::Pos2, down: bool| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: down, modifiers: Default::default() };
+    let mut click = |h: &mut Host, w: Pt| {
+        let at = h.w2s(h.ed.canvas_origin, w);
+        frame(h, vec![egui::Event::PointerMoved(at), button(at, true), button(at, false)]);
+        frame(h, vec![]);
+    };
+    // The left line, halfway up.
+    let line = Pt::new(10.0, 30.0);
+    click(&mut h, line);
+    assert!(h.ed.sel == vec![id] && !h.ed.rotate_mode, "the first click selects: {:?}", h.ed.sel);
+    click(&mut h, line);
+    assert!(h.ed.rotate_mode, "the next click on the line turns and slants");
+    click(&mut h, line);
+    assert!(!h.ed.rotate_mode, "and the one after it resizes again");
+    click(&mut h, Pt::new(100.0, 20.0));
+    assert_eq!(h.ed.sel, vec![other], "a click on another object selects it");
+}
