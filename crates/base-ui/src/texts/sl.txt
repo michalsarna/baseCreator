@@ -1646,3 +1646,23 @@
 1645|Preizkus
 1646|Ta krmilnik nima načina preverjanja.
 1647|Pošlji opravilo v načinu preverjanja krmilnika: nič se ne premakne, predogled pa napreduje, kot krmilnik odgovarja na vrstice.
+1648|Predogled na izdelku
+1649|Predogled na izdelku…
+1650|Vtičnik za predogled na izdelku ni nameščen. Nastavitve → Vtičniki… → Uradni vtičniki ima enega (Majice in puloverji).
+1651|Vtičnik tega predogleda ni nameščen: {}
+1652|Barva izdelka
+1653|Barva predmetov
+1654|Črna na svetlem izdelku, bela na temnem
+1655|Pokaži območja tiska
+1656|Predmeti na delih, ki niso prikazani: {}
+1657|Del
+1658|Merilo
+1659|Barva tega predmeta
+1660|Kot ostali
+1661|Prava velikost
+1662|Na sredini dela, vodoravno
+1663|Kliknite predmet, da nastavite njegovo mesto, velikost in barvo.
+1664|Povlecite predmet, da ga premaknete, vogal, da spremenite velikost. Kolesce povečuje, vlečenje ozadja premika sliko, dvoklik jo prilagodi.
+1665|Mesto predmetov na izdelku se shrani s projektom; na delovnem območju jih ne premakne.
+1666|Sega čez del
+1667|Predogledi na izdelku

@@ -36,6 +36,7 @@ pub mod join;
 pub mod machine;
 pub mod mcp;
 pub mod mesh;
+pub mod mockup;
 pub mod nest;
 pub mod motion;
 pub mod layers;

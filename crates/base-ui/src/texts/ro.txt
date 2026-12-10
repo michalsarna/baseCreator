@@ -1646,3 +1646,23 @@
 1645|Test
 1646|Acest controler nu are mod de verificare.
 1647|Trimite lucrarea în modul de verificare al controlerului: nimic nu se mișcă, iar previzualizarea înaintează pe măsură ce controlerul răspunde la linii.
+1648|Previzualizare pe produs
+1649|Previzualizare pe produs…
+1650|Nu este instalat niciun plugin de previzualizare pe produs. Setări → Pluginuri… → Pluginuri oficiale are unul (Tricouri și hanorace).
+1651|Pluginul acestei previzualizări nu este instalat: {}
+1652|Culoarea produsului
+1653|Culoarea obiectelor
+1654|Negru pe un produs deschis, alb pe unul închis
+1655|Arată zonele de imprimare
+1656|Obiecte pe piese care nu sunt arătate: {}
+1657|Piesă
+1658|Scară
+1659|Culoarea acestui obiect
+1660|Ca celelalte
+1661|Mărime reală
+1662|La mijlocul piesei, pe orizontală
+1663|Faceți clic pe un obiect pentru a-i stabili locul, mărimea și culoarea.
+1664|Trageți un obiect pentru a-l muta, un colț pentru a-i schimba mărimea. Rotița mărește, tragerea fundalului mută imaginea, un dublu clic o încadrează.
+1665|Locul obiectelor pe produs se salvează cu proiectul; nu le mută pe zona de lucru.
+1666|Iese din piesă
+1667|Previzualizări pe produs

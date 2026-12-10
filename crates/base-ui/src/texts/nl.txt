@@ -1646,3 +1646,23 @@
 1645|Testrun
 1646|Deze controller heeft geen controlemodus.
 1647|Stuur de taak in de controlemodus van de controller: er beweegt niets, en het voorbeeld loopt mee terwijl de controller de regels beantwoordt.
+1648|Voorbeeld op product
+1649|Voorbeeld op product…
+1650|Er is geen plug-in voor een productvoorbeeld geïnstalleerd. Instellingen → Plug-ins… → Officiële plug-ins heeft er een (T-shirts en hoodies).
+1651|De plug-in van dit voorbeeld is niet geïnstalleerd: {}
+1652|Kleur van het product
+1653|Kleur van de objecten
+1654|Zwart op een licht product, wit op een donker
+1655|Drukgebieden tonen
+1656|Objecten op delen die niet getoond worden: {}
+1657|Deel
+1658|Schaal
+1659|Kleur van dit object
+1660|Zoals de andere
+1661|Echte grootte
+1662|In het midden van het deel, horizontaal
+1663|Klik op een object om plaats, grootte en kleur in te stellen.
+1664|Sleep een object om het te verplaatsen, een hoek om de grootte te wijzigen. Het wiel zoomt, slepen op de achtergrond verschuift het beeld, dubbelklikken past het in.
+1665|Waar de objecten op het product staan, wordt met het project opgeslagen; het verplaatst ze niet op het werkgebied.
+1666|Steekt buiten het deel uit
+1667|Voorbeelden op product

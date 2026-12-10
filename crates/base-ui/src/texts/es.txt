@@ -1646,3 +1646,23 @@
 1645|Prueba
 1646|Este controlador no tiene modo de comprobación.
 1647|Envía el trabajo en el modo de comprobación del controlador: nada se mueve y la vista previa avanza a medida que el controlador responde a las líneas.
+1648|Vista previa en un producto
+1649|Vista previa en un producto…
+1650|No hay ningún complemento de vista previa en un producto instalado. Ajustes → Complementos… → Complementos oficiales tiene uno (Camisetas y sudaderas).
+1651|El complemento de esta vista previa no está instalado: {}
+1652|Color del producto
+1653|Color de los objetos
+1654|Negro sobre un producto claro, blanco sobre uno oscuro
+1655|Mostrar las áreas de impresión
+1656|Objetos en piezas que no se muestran: {}
+1657|Pieza
+1658|Escala
+1659|Color de este objeto
+1660|Como los demás
+1661|Tamaño real
+1662|En el centro de la pieza, en horizontal
+1663|Haga clic en un objeto para fijar su lugar, tamaño y color.
+1664|Arrastre un objeto para moverlo, una esquina para cambiar su tamaño. La rueda amplía, arrastrar el fondo mueve la imagen, un doble clic la ajusta.
+1665|Dónde están los objetos en el producto se guarda con el proyecto; no los mueve en el área de trabajo.
+1666|Sobresale de la pieza
+1667|Vistas previas en un producto

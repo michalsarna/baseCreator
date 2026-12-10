@@ -195,6 +195,19 @@ pub struct PostDef {
     pub script: String,
 }
 
+/// A preview of the drawing on a product (a T-shirt, a mug, …): the script draws the pieces of the product, the program puts the
+/// objects of the drawing on them (needs baseCreator 3.7.0).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct MockupDef {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    pub script: String,
+    #[serde(default)]
+    pub params: Vec<ParamDef>,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Manifest {
     #[serde(default)]
@@ -230,9 +243,11 @@ pub struct Manifest {
     pub generators: Vec<GeneratorDef>,
     #[serde(default)]
     pub postprocessors: Vec<PostDef>,
+    #[serde(default)]
+    pub mockups: Vec<MockupDef>,
 }
 
-fn ok_id(s: &str) -> bool {
+pub(crate) fn ok_id(s: &str) -> bool {
     !s.is_empty() && s.len() <= 64 && s.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_')
 }
 
@@ -300,7 +315,7 @@ impl Manifest {
             }
         }
         let mut ids = BTreeSet::new();
-        for (id, script) in self.importers.iter().map(|i| (&i.id, &i.script)).chain(self.generators.iter().map(|g| (&g.id, &g.script))).chain(self.postprocessors.iter().map(|p| (&p.id, &p.script))) {
+        for (id, script) in self.importers.iter().map(|i| (&i.id, &i.script)).chain(self.generators.iter().map(|g| (&g.id, &g.script))).chain(self.postprocessors.iter().map(|p| (&p.id, &p.script))).chain(self.mockups.iter().map(|m| (&m.id, &m.script))) {
             if !ok_id(id) || !ids.insert(id.clone()) {
                 return Err(format!("{id:?}: not a valid id, or used twice in the plugin"));
             }
@@ -330,6 +345,12 @@ impl Manifest {
             if p.name.trim().is_empty() {
                 return Err(format!("postprocessor {:?}: needs a name", p.id));
             }
+        }
+        for m in &self.mockups {
+            if m.name.trim().is_empty() {
+                return Err(format!("mockup {:?}: needs a name", m.id));
+            }
+            check_params(&format!("mockup {:?}", m.id), &m.params)?;
         }
         Ok(())
     }
@@ -641,6 +662,10 @@ impl Registry {
         self.active(app).flat_map(|p| p.manifest.postprocessors.iter().map(move |g| (p, g))).collect()
     }
 
+    pub fn mockups<'a>(&'a self, app: &'a str) -> Vec<(&'a Plugin, &'a MockupDef)> {
+        self.active(app).flat_map(|p| p.manifest.mockups.iter().map(move |m| (p, m))).collect()
+    }
+
     pub fn find(&self, id: &str) -> Option<&Plugin> {
         self.plugins.iter().find(|p| p.manifest.id == id)
     }
@@ -654,6 +679,7 @@ impl Manifest {
         v.extend(self.generators.iter().map(|g| g.script.clone()));
         v.extend(self.generators.iter().flat_map(|g| g.figures.iter().map(|f| f.file.clone())));
         v.extend(self.postprocessors.iter().map(|p| p.script.clone()));
+        v.extend(self.mockups.iter().map(|m| m.script.clone()));
         v
     }
 }

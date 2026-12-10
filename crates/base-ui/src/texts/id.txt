@@ -1646,3 +1646,23 @@
 1645|Uji coba
 1646|Pengontrol ini tidak memiliki mode pemeriksaan.
 1647|Kirim pekerjaan dalam mode pemeriksaan pengontrol: tidak ada yang bergerak, dan pratinjau berjalan seiring pengontrol menjawab baris-barisnya.
+1648|Pratinjau pada produk
+1649|Pratinjau pada produk…
+1650|Tidak ada plugin pratinjau produk yang terpasang. Pengaturan → Plugin… → Plugin resmi memiliki satu (Kaos dan hoodie).
+1651|Plugin pratinjau ini tidak terpasang: {}
+1652|Warna produk
+1653|Warna objek
+1654|Hitam pada produk terang, putih pada yang gelap
+1655|Tampilkan area cetak
+1656|Objek pada bagian yang tidak ditampilkan: {}
+1657|Bagian
+1658|Skala
+1659|Warna objek ini
+1660|Seperti yang lain
+1661|Ukuran sebenarnya
+1662|Di tengah bagian, mendatar
+1663|Klik objek untuk mengatur tempat, ukuran, dan warnanya.
+1664|Seret objek untuk memindahkannya, sudutnya untuk mengubah ukuran. Roda memperbesar, menyeret latar belakang menggeser gambar, klik ganda menyesuaikannya.
+1665|Letak objek pada produk disimpan bersama proyek; tidak memindahkannya di area kerja.
+1666|Menonjol keluar dari bagian
+1667|Pratinjau pada produk

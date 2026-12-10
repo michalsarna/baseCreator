@@ -1646,3 +1646,23 @@
 1645|Pārbaude
 1646|Šim kontrolierim nav pārbaudes režīma.
 1647|Nosūtīt darbu kontroliera pārbaudes režīmā: nekas nekustas, un priekšskatījums virzās tā, kā kontrolieris atbild uz rindām.
+1648|Priekšskatījums uz produkta
+1649|Priekšskatījums uz produkta…
+1650|Nav instalēts neviens produkta priekšskatījuma spraudnis. Iestatījumi → Spraudņi… → Oficiālie spraudņi tādu piedāvā (T krekli un hūdiji).
+1651|Šī priekšskatījuma spraudnis nav instalēts: {}
+1652|Produkta krāsa
+1653|Objektu krāsa
+1654|Melna uz gaiša produkta, balta uz tumša
+1655|Rādīt drukas laukumus
+1656|Objekti uz neparādītām daļām: {}
+1657|Daļa
+1658|Mērogs
+1659|Šī objekta krāsa
+1660|Kā pārējiem
+1661|Īstais izmērs
+1662|Daļas vidū, horizontāli
+1663|Noklikšķiniet uz objekta, lai iestatītu tā vietu, izmēru un krāsu.
+1664|Velciet objektu, lai to pārvietotu, stūri – lai mainītu izmēru. Ritenītis tālummaina, fona vilkšana pārvieto attēlu, dubultklikšķis to ietilpina.
+1665|Objektu vieta uz produkta tiek saglabāta ar projektu; darba laukā tā tos nepārvieto.
+1666|Izvirzās ārpus daļas
+1667|Priekšskatījumi uz produkta

@@ -3,6 +3,18 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.7.0 (not released yet)
+
+- **Product preview: plugins can show the drawing on a product** (a new kind of plugin, `mockups`): a script draws the pieces of the
+  product in true size and colour (the front and the back of a T-shirt, the sleeves, the hood…), and the tab of `base_ui::mockup_ui`
+  shows the objects of the drawing on them. An object is dragged to its place or onto another piece and resized by a corner; its
+  turn, size and colour, the colour of the product and the form of the plugin are in the column on the left; the sizes of the
+  product can be shown. Where the objects are is the `mockup` section of the project, so the file brings it back; the drawing on the
+  work area does not move. For LightCreator and PenCreator (the first such plugin is *T-shirts and hoodies*); BaseCreator and
+  MillCreator do not show the tab yet.
+- Scripts of plugins have `shade(colour, k)`, `lightness(colour)` and `dim(…)`; `line(…)` also takes whole numbers. `check_plugins`
+  runs mockups with every choice and every switch turned over, on a light and a dark product.
+
 ## v3.6.3
 
 - **The window of a project of another program has a yellow title bar and three big buttons side by side**: *Open here* (green), *Open in …* or *Download …* (blue) and *Cancel* (orange), half as high again as a usual button; the window gets wider when a language makes them long. A project created in BaseCreator opens without the window in every program.

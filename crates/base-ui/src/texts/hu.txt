@@ -1646,3 +1646,23 @@
 1645|Teszt
 1646|Ennek a vezérlőnek nincs ellenőrző módja.
 1647|A munka küldése a vezérlő ellenőrző módjában: semmi sem mozdul, az előnézet pedig úgy halad, ahogy a vezérlő a sorokra válaszol.
+1648|Előnézet terméken
+1649|Előnézet terméken…
+1650|Nincs telepítve termék-előnézeti bővítmény. A Beállítások → Bővítmények… → Hivatalos bővítmények között van egy (Pólók és pulóverek).
+1651|Ennek az előnézetnek a bővítménye nincs telepítve: {}
+1652|A termék színe
+1653|Az objektumok színe
+1654|Fekete világos terméken, fehér sötéten
+1655|Nyomtatási területek mutatása
+1656|Nem mutatott részeken lévő objektumok: {}
+1657|Rész
+1658|Lépték
+1659|Ennek az objektumnak a színe
+1660|Mint a többi
+1661|Valódi méret
+1662|A rész közepén, vízszintesen
+1663|Kattintson egy objektumra a helye, mérete és színe beállításához.
+1664|Húzza az objektumot az áthelyezéshez, egy sarkát az átméretezéshez. A görgő nagyít, a háttér húzása mozgatja a képet, a dupla kattintás beilleszti.
+1665|Az objektumok helye a terméken a projekttel együtt mentődik; a munkaterületen nem mozdítja el őket.
+1666|Kilóg a részből
+1667|Előnézetek terméken

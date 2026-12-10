@@ -1646,3 +1646,23 @@
 1645|Test
 1646|Bu denetleyicinin kontrol modu yok.
 1647|İşi denetleyicinin kontrol modunda gönderin: hiçbir şey hareket etmez ve önizleme, denetleyici satırları yanıtladıkça ilerler.
+1648|Ürün üzerinde önizleme
+1649|Ürün üzerinde önizleme…
+1650|Ürün önizleme eklentisi yüklü değil. Ayarlar → Eklentiler… → Resmî eklentiler'de bir tane var (Tişörtler ve kapüşonlular).
+1651|Bu önizlemenin eklentisi yüklü değil: {}
+1652|Ürünün rengi
+1653|Nesnelerin rengi
+1654|Açık renkli üründe siyah, koyu üründe beyaz
+1655|Baskı alanlarını göster
+1656|Gösterilmeyen parçalardaki nesneler: {}
+1657|Parça
+1658|Ölçek
+1659|Bu nesnenin rengi
+1660|Diğerleri gibi
+1661|Gerçek boyut
+1662|Parçanın ortasında, yatay olarak
+1663|Yerini, boyutunu ve rengini ayarlamak için bir nesneye tıklayın.
+1664|Taşımak için nesneyi, boyutunu değiştirmek için bir köşesini sürükleyin. Tekerlek yakınlaştırır, arka planı sürüklemek resmi kaydırır, çift tıklama sığdırır.
+1665|Nesnelerin ürün üzerindeki yeri projeyle kaydedilir; onları çalışma alanında taşımaz.
+1666|Parçanın dışına taşıyor
+1667|Ürün önizlemeleri

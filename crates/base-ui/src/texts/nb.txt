@@ -1646,3 +1646,23 @@
 1645|Testkjøring
 1646|Denne kontrolleren har ingen kontrollmodus.
 1647|Send jobben i kontrollerens kontrollmodus: ingenting beveger seg, og forhåndsvisningen går fram etter hvert som kontrolleren svarer på linjene.
+1648|Forhåndsvisning på produkt
+1649|Forhåndsvisning på produkt…
+1650|Ingen programtillegg for forhåndsvisning på produkt er installert. Innstillinger → Programtillegg… → Offisielle programtillegg har ett (T-skjorter og hettegensere).
+1651|Programtillegget for denne forhåndsvisningen er ikke installert: {}
+1652|Produktets farge
+1653|Objektenes farge
+1654|Svart på et lyst produkt, hvitt på et mørkt
+1655|Vis trykkområdene
+1656|Objekter på deler som ikke vises: {}
+1657|Del
+1658|Skala
+1659|Dette objektets farge
+1660|Som de andre
+1661|Ekte størrelse
+1662|Midt på delen, vannrett
+1663|Klikk på et objekt for å angi plassering, størrelse og farge.
+1664|Dra et objekt for å flytte det, et hjørne for å endre størrelsen. Hjulet zoomer, dra i bakgrunnen flytter bildet, dobbeltklikk tilpasser det.
+1665|Hvor objektene er på produktet, lagres med prosjektet; det flytter dem ikke på arbeidsområdet.
+1666|Stikker utenfor delen
+1667|Forhåndsvisninger på produkt

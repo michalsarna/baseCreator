@@ -1646,3 +1646,23 @@
 1645|Test
 1646|Tento řadič nemá režim kontroly.
 1647|Odeslat úlohu v režimu kontroly řadiče: nic se nepohne a náhled postupuje tak, jak řadič odpovídá na řádky.
+1648|Náhled na produktu
+1649|Náhled na produktu…
+1650|Není nainstalován žádný plugin náhledu na produktu. Nastavení → Pluginy… → Oficiální pluginy jeden má (Trička a mikiny).
+1651|Plugin tohoto náhledu není nainstalován: {}
+1652|Barva produktu
+1653|Barva objektů
+1654|Černá na světlém produktu, bílá na tmavém
+1655|Zobrazit tiskové plochy
+1656|Objekty na nezobrazených dílech: {}
+1657|Díl
+1658|Měřítko
+1659|Barva tohoto objektu
+1660|Jako ostatní
+1661|Skutečná velikost
+1662|Uprostřed dílu, vodorovně
+1663|Klepnutím na objekt nastavíte jeho místo, velikost a barvu.
+1664|Tažením objekt přesunete, tažením rohu změníte velikost. Kolečko zvětšuje, tažení pozadí posouvá obraz, dvojklik jej přizpůsobí.
+1665|Umístění objektů na produktu se ukládá s projektem; na pracovní ploše je nepřesouvá.
+1666|Přesahuje díl
+1667|Náhledy na produktu

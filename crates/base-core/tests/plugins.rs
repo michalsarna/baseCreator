@@ -570,3 +570,59 @@ fn a_field_with_show_is_shown_only_for_the_listed_choices() {
     assert!(w.shown(&v));
     assert!(m.generators[0].params[0].shown(&v));
 }
+
+#[test]
+fn a_mockup_draws_panels_with_paint_areas_and_dimensions() {
+    let m = r#"{"id":"bad","name":"Bad","programs":["lightcreator"],"mockups":[{"id":"m","name":"Shirt","script":"s.rhai","params":[{"id":"back","label":"Back","kind":"bool","default":true}]}]}"#;
+    let script = r#"
+        fn mockup(p, ctx) {
+            let body = polygon([[0, 0], [400, 0], [400, 600], [0, 600]]);
+            body.fill = ctx.colour;
+            body.stroke = shade(ctx.colour, -0.3);
+            body.width = 1.5;
+            let seam = line(0, 580, 400, 580);
+            seam.dash = 4.0;
+            seam.opacity = 0.5;
+            let panels = [#{ id: "front", name: "Front", under: [body], over: [seam], area: [[20, 20], [380, 20], [380, 560], [20, 560]], anchor: [200, 150], dims: [dim(0, 600, 400, 600, -20)] }];
+            if p.back { panels.push(#{ id: "back", name: "Back", under: body, area: [[0, 0], [400, 0], [400, 600]] }); }
+            #{ panels: panels }
+        }"#;
+    let (dir, r) = scratch("mockup", m, script);
+    assert!(r.broken.is_empty(), "{:?}", r.broken);
+    assert!(r.mockups("millcreator").is_empty());
+    let (p, def) = r.mockups("lightcreator")[0];
+    let out = plugin_script::mockup(p, def, &Default::default(), "#336699", &ctx()).unwrap();
+    assert_eq!(out.panels.len(), 2);
+    let front = &out.panels[0];
+    assert_eq!((front.id.as_str(), front.name.as_str()), ("front", "Front"));
+    assert_eq!(front.under[0].fill, Some([0x33, 0x66, 0x99, 255]));
+    assert_eq!(front.under[0].stroke, Some(base_core::mockup::shade([0x33, 0x66, 0x99, 255], -0.3)));
+    assert_eq!(front.under[0].width, 1.5);
+    assert_eq!((front.over[0].dash, front.over[0].stroke.unwrap()[3], front.over[0].fill), (4.0, 128, None));
+    assert_eq!(front.anchor, base_core::geom::Pt::new(200.0, 150.0));
+    assert_eq!(front.dims.len(), 1);
+    // The anchor that is not given is the middle of the area.
+    assert_eq!(out.panels[1].anchor, base_core::geom::Pt::new(200.0, 300.0));
+    let mut v = serde_json::Map::new();
+    v.insert("back".into(), serde_json::json!(false));
+    assert_eq!(plugin_script::mockup(p, def, &v, "#ffffff", &ctx()).unwrap().panels.len(), 1);
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn a_mockup_with_bad_panels_is_an_error() {
+    let m = r#"{"id":"bad","name":"Bad","mockups":[{"id":"m","name":"M","script":"s.rhai"}]}"#;
+    for body in [
+        "fn mockup(p, ctx) { [] }",
+        "fn mockup(p, ctx) { #{ panels: [] } }",
+        "fn mockup(p, ctx) { #{ panels: [#{ id: \"a\", area: [[0, 0], [1, 1]] }] } }",
+        "fn mockup(p, ctx) { #{ panels: [#{ id: \"Bad Id\", area: [[0, 0], [1, 0], [1, 1]] }] } }",
+        "fn mockup(p, ctx) { let s = rect(0, 0, 1, 1); s.fill = \"red\"; #{ panels: [#{ id: \"a\", under: s, area: [[0, 0], [1, 0], [1, 1]] }] } }",
+        "fn mockup(p, ctx) { #{ panels: [#{ id: \"a\", area: [[0, 0], [1, 0], [1, 1]] }, #{ id: \"a\", area: [[0, 0], [1, 0], [1, 1]] }] } }",
+    ] {
+        let (dir, r) = scratch("mockup-bad", m, body);
+        let (p, def) = r.mockups("millcreator")[0];
+        assert!(plugin_script::mockup(p, def, &Default::default(), "#ffffff", &ctx()).is_err(), "{body}");
+        std::fs::remove_dir_all(dir).ok();
+    }
+}

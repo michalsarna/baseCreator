@@ -1646,3 +1646,23 @@
 1645|Test
 1646|Ovaj kontroler nema način provjere.
 1647|Pošaljite posao u načinu provjere kontrolera: ništa se ne pomiče, a pregled napreduje kako kontroler odgovara na linije.
+1648|Pregled na proizvodu
+1649|Pregled na proizvodu…
+1650|Nije instaliran dodatak za pregled na proizvodu. Postavke → Dodaci… → Službeni dodaci ima jedan (Majice i dukserice).
+1651|Dodatak ovog pregleda nije instaliran: {}
+1652|Boja proizvoda
+1653|Boja objekata
+1654|Crna na svijetlom proizvodu, bijela na tamnom
+1655|Prikaži područja za štampu
+1656|Objekti na dijelovima koji nisu prikazani: {}
+1657|Dio
+1658|Razmjer
+1659|Boja ovog objekta
+1660|Kao ostali
+1661|Stvarna veličina
+1662|U sredini dijela, vodoravno
+1663|Kliknite objekt da postavite njegovo mjesto, veličinu i boju.
+1664|Povucite objekt da ga pomjerite, ugao da promijenite veličinu. Točkić zumira, povlačenje pozadine pomjera sliku, dvostruki klik je uklapa.
+1665|Mjesto objekata na proizvodu čuva se s projektom; ne pomjera ih na radnoj površini.
+1666|Viri izvan dijela
+1667|Pregledi na proizvodu

@@ -1646,3 +1646,23 @@
 1645|Testkörning
 1646|Den här styrenheten har inget kontrolläge.
 1647|Skicka jobbet i styrenhetens kontrolläge: ingenting rör sig, och förhandsvisningen går framåt i takt med att styrenheten svarar på raderna.
+1648|Förhandsvisning på produkt
+1649|Förhandsvisning på produkt…
+1650|Inget insticksprogram för förhandsvisning på produkt är installerat. Inställningar → Insticksprogram… → Officiella insticksprogram har ett (T-shirts och huvtröjor).
+1651|Insticksprogrammet för den här förhandsvisningen är inte installerat: {}
+1652|Produktens färg
+1653|Objektens färg
+1654|Svart på en ljus produkt, vitt på en mörk
+1655|Visa tryckytorna
+1656|Objekt på delar som inte visas: {}
+1657|Del
+1658|Skala
+1659|Det här objektets färg
+1660|Som de andra
+1661|Verklig storlek
+1662|Mitt på delen, vågrätt
+1663|Klicka på ett objekt för att ställa in plats, storlek och färg.
+1664|Dra ett objekt för att flytta det, ett hörn för att ändra storleken. Hjulet zoomar, att dra i bakgrunden flyttar bilden, dubbelklick anpassar den.
+1665|Var objekten är på produkten sparas med projektet; det flyttar dem inte på arbetsytan.
+1666|Sticker ut utanför delen
+1667|Förhandsvisningar på produkt
