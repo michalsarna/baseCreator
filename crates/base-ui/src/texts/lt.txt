@@ -1646,3 +1646,23 @@
 1645|Bandymas
 1646|Šis valdiklis neturi tikrinimo režimo.
 1647|Siųsti darbą valdiklio tikrinimo režimu: niekas nejuda, o peržiūra slenka taip, kaip valdiklis atsako į eilutes.
+1648|Peržiūra ant gaminio
+1649|Peržiūra ant gaminio…
+1650|Neįdiegtas joks gaminio peržiūros papildinys. Nustatymai → Papildiniai… → Oficialūs papildiniai turi vieną (Marškinėliai ir džemperiai).
+1651|Šios peržiūros papildinys neįdiegtas: {}
+1652|Gaminio spalva
+1653|Objektų spalva
+1654|Juoda ant šviesaus gaminio, balta ant tamsaus
+1655|Rodyti spaudos sritis
+1656|Objektai nerodomose dalyse: {}
+1657|Dalis
+1658|Mastelis
+1659|Šio objekto spalva
+1660|Kaip kiti
+1661|Tikrasis dydis
+1662|Dalies viduryje, horizontaliai
+1663|Spustelėkite objektą, kad nustatytumėte jo vietą, dydį ir spalvą.
+1664|Vilkite objektą, kad jį perkeltumėte, kampą – kad pakeistumėte dydį. Ratukas keičia mastelį, fono vilkimas stumia vaizdą, dvigubas spustelėjimas jį sutalpina.
+1665|Objektų vieta ant gaminio įrašoma su projektu; darbo srityje jų nepajudina.
+1666|Išsikiša už dalies
+1667|Peržiūros ant gaminio

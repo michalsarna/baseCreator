@@ -1646,3 +1646,23 @@
 1645|Triail
 1646|Níl mód seiceála ag an rialaitheoir seo.
 1647|Seol an jab i mód seiceála an rialaitheora: ní bhogann aon rud, agus téann an réamhamharc ar aghaidh de réir mar a fhreagraíonn an rialaitheoir na línte.
+1648|Réamhamharc ar tháirge
+1649|Réamhamharc ar tháirge…
+1650|Níl breiseán réamhamhairc ar tháirge suiteáilte. Tá ceann in Socruithe → Breiseáin… → Breiseáin oifigiúla (T-léinte agus geansaithe le cochall).
+1651|Níl breiseán an réamhamhairc seo suiteáilte: {}
+1652|Dath an táirge
+1653|Dath na n-oibiachtaí
+1654|Dubh ar tháirge geal, bán ar cheann dorcha
+1655|Taispeáin na limistéir phriontála
+1656|Oibiachtaí ar phíosaí nach dtaispeántar: {}
+1657|Píosa
+1658|Scála
+1659|Dath na hoibiachta seo
+1660|Cosúil leis na cinn eile
+1661|Fíormhéid
+1662|I lár an phíosa, go cothrománach
+1663|Cliceáil ar oibiacht chun a háit, a méid agus a dath a shocrú.
+1664|Tarraing oibiacht chun í a bhogadh, cúinne chun a méid a athrú. Zúmálann an roth, bogann tarraingt ar an gcúlra an pictiúr, cuireann déchliceáil in oiriúint é.
+1665|Sábháiltear áit na n-oibiachtaí ar an táirge leis an tionscadal; ní bhogann sé iad ar an limistéar oibre.
+1666|Gobann sé amach as an bpíosa
+1667|Réamhamhairc ar tháirge

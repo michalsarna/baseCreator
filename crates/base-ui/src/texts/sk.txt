@@ -1646,3 +1646,23 @@
 1645|Test
 1646|Tento riadiaci systém nemá režim kontroly.
 1647|Odoslať úlohu v režime kontroly riadiaceho systému: nič sa nepohne a náhľad postupuje tak, ako systém odpovedá na riadky.
+1648|Náhľad na produkte
+1649|Náhľad na produkte…
+1650|Nie je nainštalovaný žiadny doplnok náhľadu na produkte. Nastavenia → Doplnky… → Oficiálne doplnky jeden má (Tričká a mikiny).
+1651|Doplnok tohto náhľadu nie je nainštalovaný: {}
+1652|Farba produktu
+1653|Farba objektov
+1654|Čierna na svetlom produkte, biela na tmavom
+1655|Zobraziť plochy tlače
+1656|Objekty na nezobrazených dieloch: {}
+1657|Diel
+1658|Mierka
+1659|Farba tohto objektu
+1660|Ako ostatné
+1661|Skutočná veľkosť
+1662|V strede dielu, vodorovne
+1663|Kliknutím na objekt nastavíte jeho miesto, veľkosť a farbu.
+1664|Ťahaním objekt presuniete, ťahaním rohu zmeníte veľkosť. Koliesko zväčšuje, ťahanie pozadia posúva obraz, dvojklik ho prispôsobí.
+1665|Umiestnenie objektov na produkte sa ukladá s projektom; na pracovnej ploche ich nepresúva.
+1666|Presahuje diel
+1667|Náhľady na produkte

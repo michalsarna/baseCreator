@@ -141,7 +141,30 @@ An importer entry can have more than the script:
 A plugin that needs these (they came with baseCreator 1.6.0) says `"min_base": "1.6.0"`: older programs then refuse to load it
 and the official list does not offer it to them.
 
-## The scripts
+### Mockups: the drawing on a product (baseCreator 3.7.0)
+
+`"mockups": [ { "id": "garment", "name": "T-shirt or hoodie", "description": "…", "script": "garment.rhai", "params": [ … ] } ]`
+puts **View → Product preview…** to use: a tab beside the drawing with the pieces of a product (the front and the back of a T-shirt,
+a sleeve, a lid…) in true size, and the objects of the drawing on them. The person drags an object to its place or onto another
+piece, resizes it by a corner, turns and colours it; the form (`params`, as a generator's) and the colour of the product are in the
+column on the left. Where the objects are is saved in the project (the `mockup` section); the drawing on the work area does not move.
+
+The script's `fn mockup(p, ctx)` returns `#{ panels: [ … ] }`; `ctx.colour` is the colour of the product (`"#rrggbb"`). A panel is
+
+```rhai
+#{ id: "front", name: "Front",          // the id is kept in the project; the name is shown (and translated by `texts`)
+   under: [shapes], over: [shapes],     // drawn under and over the objects (a seam, a zip, a pocket edge go over)
+   area: [[x, y], …],                   // where objects may go: an object dropped with its middle inside belongs here
+   anchor: [x, y],                      // objects are measured from here, new ones are put here (the middle of the area when left out)
+   dims: [dim(x1, y1, x2, y2, offset)] } // lengths, shown in cm or inches, `offset` mm to the left of the way from 1 to 2
+```
+
+in millimetres of its own, Y down. The panels are put in a row, their y = 0 on one line. A shape of a panel may have `fill` and
+`stroke` (colours `"#rrggbb"` or `"#rrggbbaa"`, `"none"`), `width` (of the stroke, mm; 0.5 when not set), `dash` (dashes of that
+many mm, for stitches) and `opacity` (0–1); a shape with neither colour is a black line. `shade(colour, k)` makes a colour lighter
+(`k` up to 1, white) or darker (down to -1, black) and `lightness(colour)` says how light it is (0–1). See
+[`garments`](https://github.com/michalsarna/baseCreator-plugins/tree/main/plugins/garments).
+
 
 Each script defines one function. `ctx` is `#{ app, area_w, area_h }`: the program (`"millcreator"`…) and the size of the
 work area in mm. (A function that does not need `ctx` may leave the parameter out.)
@@ -151,6 +174,7 @@ work area in mm. (A function that does not need `ctx` may leave the parameter ou
 | importer | `fn read(text, ctx)` | the file as text (a blob of bytes for a `binary` importer) | shapes |
 | generator | `fn generate(p, ctx)` | the values of the form | shapes |
 | postprocessor | `fn post(lines, ctx)` | the lines of the program (array of strings) | the new lines (array of strings) |
+| mockup | `fn mockup(p, ctx)` | the values of the form; `ctx.colour` | `#{ panels: [...] }` (see Mockups) |
 
 *Shapes* are one shape, or an array of shapes (arrays can be nested). **Coordinates are millimetres, origin at the top
 left of the work area, Y down** — the same as the drawing. (An importer for a format with Y up turns it over with
@@ -187,15 +211,21 @@ Examples with tests are in `examples/plugins/`: a pack, an importer, two generat
 
 LightCreator, MillCreator and PenCreator show **Settings → Plugins…** (the window), **File → Import → Import with a plugin…** and **Generate shape…**; they read plugin file types on Open and on drag and drop, and pass the G-code of **Export G-code…** through the chosen postprocessor (not the job sent straight to the machine). MillCreator and PenCreator also list the presets of plugins when a device is added, and MillCreator adds the bits of `mill-tools` data files to its library by name.
 
+LightCreator and PenCreator also have **View → Product preview…** for mockups.
+
 Not supported (yet): parameters for postprocessors, plugins that add operations to the toolpaths, and plugins that talk to the machine.
 
 ## For programs on baseCreator
 
 * `base_core::plugins::Registry` loads the folder (`Registry::load(plugins_dir(base))`), switches plugins on and off,
-  installs a zip, and answers `presets()`, `data()`, `importer_for()`, `generators()`, `postprocessors()`, `translate()`
+  installs a zip, and answers `presets()`, `data()`, `importer_for()`, `generators()`, `postprocessors()`, `mockups()`, `translate()`
   and `sync_clipart()`.
 * `base_core::plugin_script`: `import`, `generate`, `postprocess` run a script and return `Shapes { scene, warnings }` or
   the lines; `check_output` is the check of the G-code lines.
+* `base_core::plugin_script::mockup` runs a mockup (`base_core::mockup::Mockup`: the panels); `base_core::mockup::MockupState` is the
+  `mockup` section of a project. `base_ui::mockup_ui` is the tab: the program keeps a `MockupTab`, shows it as the pane tab
+  `mockup_ui::TAB` (menu item `mockup_ui::MENU`), calls `show(ui, tab, &MockupHost { … }, section)` with the section of the active
+  drawing and stores the section it returns (a change of the person, so the drawing has unsaved work).
 * `base_core::registry` reads the official list (`parse_index`, `Entry::status`, `install`, `compare_versions`); the fetching is in `plugins_ui`.
 * `cargo run -p base-core --example check_plugins -- <folder>` loads a folder of plugins and runs their scripts (the CI of the plugins repository uses it).
 * `base_core::presets::with_plugins` adds the presets of plugins to a built-in list.

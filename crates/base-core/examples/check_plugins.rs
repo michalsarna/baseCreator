@@ -1,5 +1,5 @@
 //! Checks a folder of plugins the way a program loads them, and runs their scripts: every generator with its start
-//! values (and with every option of every choice), every postprocessor on a small program, every importer on the
+//! values (and with every option of every choice), every mockup (also with every bool turned over, on a light and a dark product), every postprocessor on a small program, every importer on the
 //! `tests/sample.<extension>` file of the plugin when there is one.
 //!
 //! Usage: `cargo run -p base-core --example check_plugins -- <folder with plugin folders>`
@@ -53,6 +53,36 @@ fn main() {
                     Ok(s) if s.scene.shapes.is_empty() => fail(format!("generator {} made no shapes with {v:?}", g.id)),
                     Ok(_) => {}
                     Err(e) => fail(format!("generator {} failed with {v:?}: {e}", g.id)),
+                }
+            }
+        }
+        for mk in &m.mockups {
+            let start = plugin_script::defaults_of(&mk.params);
+            let mut variants = vec![start.clone()];
+            for param in &mk.params {
+                match param.kind {
+                    ParamKind::Choice => {
+                        for o in &param.options {
+                            let mut v = start.clone();
+                            v.insert(param.id.clone(), serde_json::json!(o));
+                            variants.push(v);
+                        }
+                    }
+                    ParamKind::Bool => {
+                        let mut v = start.clone();
+                        v.insert(param.id.clone(), serde_json::json!(!start.get(&param.id).and_then(|b| b.as_bool()).unwrap_or(false)));
+                        variants.push(v);
+                    }
+                    _ => {}
+                }
+            }
+            for v in variants {
+                for colour in ["#ffffff", "#202020"] {
+                    match plugin_script::mockup(p, mk, &v, colour, &ctx) {
+                        Ok(r) if r.panels.iter().all(|pn| pn.under.is_empty()) => fail(format!("mockup {} drew nothing with {v:?}", mk.id)),
+                        Ok(_) => {}
+                        Err(e) => fail(format!("mockup {} failed with {v:?} on {colour}: {e}", mk.id)),
+                    }
                 }
             }
         }

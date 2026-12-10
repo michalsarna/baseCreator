@@ -39,6 +39,7 @@ pub mod layer_bar;
 pub mod layer_presets_ui;
 pub mod lead_ui;
 pub mod lines;
+pub mod mockup_ui;
 pub mod link;
 pub mod machine_ctl;
 pub mod markdown_ui;

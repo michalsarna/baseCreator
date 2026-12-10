@@ -1646,3 +1646,23 @@
 1645|Testkäik
 1646|Sellel kontrolleril pole kontrollrežiimi.
 1647|Saada töö kontrolleri kontrollrežiimis: miski ei liigu ja eelvaade liigub edasi nii, nagu kontroller ridadele vastab.
+1648|Eelvaade tootel
+1649|Eelvaade tootel…
+1650|Toote eelvaate pistikprogrammi pole paigaldatud. Seaded → Pistikprogrammid… → Ametlikud pistikprogrammid sisaldab ühte (T-särgid ja pusad).
+1651|Selle eelvaate pistikprogrammi pole paigaldatud: {}
+1652|Toote värv
+1653|Objektide värv
+1654|Must heledal tootel, valge tumedal
+1655|Näita trükialasid
+1656|Objektid osadel, mida ei näidata: {}
+1657|Osa
+1658|Mõõtkava
+1659|Selle objekti värv
+1660|Nagu teised
+1661|Tegelik suurus
+1662|Osa keskel, rõhtsalt
+1663|Klõpsake objektil, et määrata selle koht, suurus ja värv.
+1664|Lohistage objekti selle liigutamiseks, nurka suuruse muutmiseks. Ratas suumib, tausta lohistamine liigutab pilti, topeltklõps sobitab selle.
+1665|Objektide asukoht tootel salvestatakse koos projektiga; see ei liiguta neid tööalal.
+1666|Ulatub osast välja
+1667|Eelvaated tootel

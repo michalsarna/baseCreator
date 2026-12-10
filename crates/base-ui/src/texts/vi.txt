@@ -1646,3 +1646,23 @@
 1645|Chạy thử
 1646|Bộ điều khiển này không có chế độ kiểm tra.
 1647|Gửi công việc ở chế độ kiểm tra của bộ điều khiển: không có gì chuyển động, và bản xem trước tiến lên theo các dòng bộ điều khiển trả lời.
+1648|Xem trước trên sản phẩm
+1649|Xem trước trên sản phẩm…
+1650|Chưa cài plugin xem trước trên sản phẩm. Cài đặt → Plugin… → Plugin chính thức có một (Áo thun và áo hoodie).
+1651|Plugin của bản xem trước này chưa được cài: {}
+1652|Màu sản phẩm
+1653|Màu đối tượng
+1654|Đen trên sản phẩm sáng, trắng trên sản phẩm tối
+1655|Hiện vùng in
+1656|Đối tượng trên các phần không hiển thị: {}
+1657|Phần
+1658|Tỉ lệ
+1659|Màu của đối tượng này
+1660|Như các đối tượng khác
+1661|Kích thước thật
+1662|Ở giữa phần, theo chiều ngang
+1663|Nhấp vào một đối tượng để đặt vị trí, kích thước và màu của nó.
+1664|Kéo đối tượng để di chuyển, kéo góc để đổi kích thước. Con lăn phóng to, kéo nền để dịch hình, nhấp đúp để vừa khung.
+1665|Vị trí của đối tượng trên sản phẩm được lưu cùng dự án; nó không di chuyển chúng trên vùng làm việc.
+1666|Lòi ra ngoài phần
+1667|Xem trước trên sản phẩm

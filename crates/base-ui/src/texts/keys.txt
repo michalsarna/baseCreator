@@ -1646,3 +1646,23 @@
 1645	Test run
 1646	This controller has no check mode.
 1647	Send the job in the check mode of the controller: nothing moves, and the preview goes on as the controller answers the lines.
+1648	Product preview
+1649	Product preview…
+1650	No product preview plugin is installed. Settings → Plugins… → Official plugins has one (T-shirts and hoodies).
+1651	The plugin of this preview is not installed: {}
+1652	Colour of the product
+1653	Colour of the objects
+1654	Black on a light product, white on a dark one
+1655	Show the print areas
+1656	{} objects are on pieces that are not shown
+1657	Piece
+1658	Scale
+1659	Colour of this object
+1660	Like the others
+1661	Real size
+1662	In the middle of the piece, across
+1663	Click an object to set its place, size and colour.
+1664	Drag an object to move it, a corner to resize it. The wheel zooms, a drag on the background moves the picture, a double click fits it.
+1665	Where the objects are on the product is saved with the project; it does not move them on the work area.
+1666	Sticks out of the piece
+1667	Product previews

@@ -1646,3 +1646,23 @@
 1645|Teste
 1646|Este controlador não tem modo de verificação.
 1647|Envia o trabalho no modo de verificação do controlador: nada se move e a pré-visualização avança à medida que o controlador responde às linhas.
+1648|Pré-visualização no produto
+1649|Pré-visualização no produto…
+1650|Nenhum plugin de pré-visualização no produto está instalado. Definições → Plugins… → Plugins oficiais tem um (T-shirts e camisolas com capuz).
+1651|O plugin desta pré-visualização não está instalado: {}
+1652|Cor do produto
+1653|Cor dos objetos
+1654|Preto num produto claro, branco num escuro
+1655|Mostrar as áreas de impressão
+1656|Objetos em peças que não são mostradas: {}
+1657|Peça
+1658|Escala
+1659|Cor deste objeto
+1660|Como os outros
+1661|Tamanho real
+1662|No meio da peça, na horizontal
+1663|Clique num objeto para definir o seu lugar, tamanho e cor.
+1664|Arraste um objeto para o mover, um canto para mudar o tamanho. A roda faz zoom, arrastar o fundo move a imagem, um duplo clique ajusta-a.
+1665|O lugar dos objetos no produto é guardado com o projeto; não os move na área de trabalho.
+1666|Sai fora da peça
+1667|Pré-visualizações no produto

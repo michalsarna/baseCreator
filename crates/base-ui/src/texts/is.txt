@@ -1646,3 +1646,23 @@
 1645|Prófun
 1646|Þessi stýring hefur engan prófunarham.
 1647|Senda verkið í prófunarham stýringarinnar: ekkert hreyfist og forskoðunin heldur áfram eftir því sem stýringin svarar línunum.
+1648|Forskoðun á vöru
+1649|Forskoðun á vöru…
+1650|Engin viðbót fyrir forskoðun á vöru er uppsett. Stillingar → Viðbætur… → Opinberar viðbætur hefur eina (Bolir og hettupeysur).
+1651|Viðbót þessarar forskoðunar er ekki uppsett: {}
+1652|Litur vörunnar
+1653|Litur hlutanna
+1654|Svart á ljósri vöru, hvítt á dökkri
+1655|Sýna prentsvæðin
+1656|Hlutir á hlutum sem ekki eru sýndir: {}
+1657|Stykki
+1658|Kvarði
+1659|Litur þessa hlutar
+1660|Eins og hinir
+1661|Raunstærð
+1662|Í miðju stykkisins, lárétt
+1663|Smelltu á hlut til að stilla stað hans, stærð og lit.
+1664|Dragðu hlut til að færa hann, horn til að breyta stærð. Hjólið stækkar, að draga bakgrunninn færir myndina, tvísmellur fellir hana að.
+1665|Staður hlutanna á vörunni vistast með verkefninu; hann færir þá ekki á vinnusvæðinu.
+1666|Stendur út fyrir stykkið
+1667|Forskoðanir á vöru

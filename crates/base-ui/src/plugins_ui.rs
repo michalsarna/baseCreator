@@ -371,7 +371,7 @@ fn side_tab_id(plugin: &str) -> &'static str {
 }
 
 /// A text of a plugin (name, description, label) in the language of the program, when a plugin translates it.
-fn pt(reg: &Registry, s: &str) -> String {
+pub(crate) fn pt(reg: &Registry, s: &str) -> String {
     reg.translate(crate::i18n::lang().code(), s).unwrap_or(s).to_string()
 }
 
@@ -395,7 +395,7 @@ fn open_folder(dir: &Path) {
 
 fn provides(m: &base_core::plugins::Manifest) -> Vec<String> {
     let mut v = vec![];
-    for (name, n) in [("Presets", m.presets.len()), ("Clipart", m.clipart.len()), ("Translations", m.texts.len()), ("Data files", m.data.len()), ("Importers", m.importers.len()), ("Generators", m.generators.len()), ("Postprocessors", m.postprocessors.len())] {
+    for (name, n) in [("Presets", m.presets.len()), ("Clipart", m.clipart.len()), ("Translations", m.texts.len()), ("Data files", m.data.len()), ("Importers", m.importers.len()), ("Generators", m.generators.len()), ("Postprocessors", m.postprocessors.len()), ("Product previews", m.mockups.len())] {
         if n > 0 {
             v.push(format!("{}: {n}", tr(name)));
         }

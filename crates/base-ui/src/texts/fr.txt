@@ -1646,3 +1646,23 @@
 1645|Essai
 1646|Ce contrôleur n'a pas de mode de vérification.
 1647|Envoyer le travail en mode de vérification du contrôleur : rien ne bouge, et l'aperçu avance au rythme des réponses du contrôleur aux lignes.
+1648|Aperçu sur un produit
+1649|Aperçu sur un produit…
+1650|Aucun module d'aperçu sur un produit n'est installé. Réglages → Modules… → Modules officiels en propose un (T-shirts et sweats).
+1651|Le module de cet aperçu n'est pas installé : {}
+1652|Couleur du produit
+1653|Couleur des objets
+1654|Noir sur un produit clair, blanc sur un produit foncé
+1655|Afficher les zones d'impression
+1656|Objets sur des pièces non affichées : {}
+1657|Pièce
+1658|Échelle
+1659|Couleur de cet objet
+1660|Comme les autres
+1661|Taille réelle
+1662|Au milieu de la pièce, à l'horizontale
+1663|Cliquez sur un objet pour régler sa place, sa taille et sa couleur.
+1664|Faites glisser un objet pour le déplacer, un coin pour le redimensionner. La molette zoome, glisser le fond déplace l'image, un double clic l'ajuste.
+1665|La place des objets sur le produit est enregistrée avec le projet ; elle ne les déplace pas sur la zone de travail.
+1666|Dépasse de la pièce
+1667|Aperçus sur un produit

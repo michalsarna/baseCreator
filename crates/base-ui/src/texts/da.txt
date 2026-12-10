@@ -1646,3 +1646,23 @@
 1645|Testkørsel
 1646|Denne controller har ingen kontroltilstand.
 1647|Send jobbet i controllerens kontroltilstand: intet bevæger sig, og forhåndsvisningen går frem, efterhånden som controlleren svarer på linjerne.
+1648|Forhåndsvisning på produkt
+1649|Forhåndsvisning på produkt…
+1650|Der er intet plugin til forhåndsvisning på produkt installeret. Indstillinger → Plugins… → Officielle plugins har et (T-shirts og hættetrøjer).
+1651|Plugin'et til denne forhåndsvisning er ikke installeret: {}
+1652|Produktets farve
+1653|Objekternes farve
+1654|Sort på et lyst produkt, hvid på et mørkt
+1655|Vis trykområderne
+1656|Objekter på dele, der ikke vises: {}
+1657|Del
+1658|Skala
+1659|Dette objekts farve
+1660|Som de andre
+1661|Ægte størrelse
+1662|Midt på delen, vandret
+1663|Klik på et objekt for at angive dets placering, størrelse og farve.
+1664|Træk et objekt for at flytte det, et hjørne for at ændre størrelsen. Hjulet zoomer, træk i baggrunden flytter billedet, dobbeltklik tilpasser det.
+1665|Hvor objekterne er på produktet, gemmes med projektet; det flytter dem ikke på arbejdsområdet.
+1666|Stikker uden for delen
+1667|Forhåndsvisninger på produkt

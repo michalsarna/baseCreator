@@ -1646,3 +1646,23 @@
 1645|Prova
 1646|Dan il-kontrollur m'għandux mod ta' verifika.
 1647|Ibgħat ix-xogħol fil-mod ta' verifika tal-kontrollur: xejn ma jiċċaqlaq, u d-dehra minn qabel timxi 'l quddiem hekk kif il-kontrollur iwieġeb il-linji.
+1648|Dehra minn qabel fuq prodott
+1649|Dehra minn qabel fuq prodott…
+1650|M'hemm l-ebda plugin ta' dehra minn qabel fuq prodott installat. Settings → Plugins… → Plugins uffiċjali għandu wieħed (T-shirts u hoodies).
+1651|Il-plugin ta' din id-dehra minn qabel mhux installat: {}
+1652|Il-kulur tal-prodott
+1653|Il-kulur tal-oġġetti
+1654|Iswed fuq prodott ċar, abjad fuq wieħed skur
+1655|Uri l-oqsma tal-istampar
+1656|Oġġetti fuq biċċiet li mhumiex murija: {}
+1657|Biċċa
+1658|Skala
+1659|Il-kulur ta' dan l-oġġett
+1660|Bħall-oħrajn
+1661|Daqs reali
+1662|F'nofs il-biċċa, orizzontalment
+1663|Ikklikkja fuq oġġett biex tissettja postu, id-daqs u l-kulur tiegħu.
+1664|Ikkaxkar oġġett biex iċċaqilqu, kantuniera biex tibdel id-daqs. Ir-rota tkabbar, tkaxkir tal-isfond iċaqlaq l-istampa, klikk doppju jdaħħalha.
+1665|Fejn jinsabu l-oġġetti fuq il-prodott jiġi ssejvjat mal-proġett; ma jċaqlaqhomx fuq iż-żona tax-xogħol.
+1666|Joħroġ 'il barra mill-biċċa
+1667|Dehriet minn qabel fuq prodott

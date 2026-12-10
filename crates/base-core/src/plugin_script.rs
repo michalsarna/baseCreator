@@ -8,6 +8,7 @@
 //!   form are in `ctx.p`; an importer with `form` also has `fn form(data, ctx)` that returns more fields of the form)
 //! * generator: `fn generate(p, ctx)` returns shapes (`p` holds the values of the form)
 //! * postprocessor: `fn post(lines, ctx)` returns the lines of the program
+//! * mockup: `fn mockup(p, ctx)` returns the panels of a product (see [`mockup`]); `ctx.colour` is the colour of the product
 //!
 //! `ctx` is `#{ app, area_w, area_h }` (work area in mm). Shapes are built with `rect`, `rounded_rect`, `circle`,
 //! `ellipse`, `line`, `polyline`, `polygon`, `path` and `text`, moved with `translate`, `rotate`, `scale` and put on a
@@ -18,7 +19,8 @@
 //! `[x, y]`), and `xf_rings(rings, sx, sy, dx, dy)` moves and mirrors rings.
 use crate::bezier::{Contour, Node};
 use crate::geom::{Pt, Xf};
-use crate::plugins::{GeneratorDef, ImporterDef, ParamDef, ParamKind, Plugin, PostDef};
+use crate::mockup::{Dim, Mockup, Panel, Paint};
+use crate::plugins::{GeneratorDef, ImporterDef, MockupDef, ParamDef, ParamKind, Plugin, PostDef};
 use crate::scene::{Kind, Scene};
 use crate::text::TextData;
 use rhai::{Array, Blob, Dynamic, Engine, EvalAltResult, ImmutableString, Map, Scope, AST, FLOAT, INT};
@@ -315,9 +317,24 @@ fn engine_for(file_bytes: usize) -> Run {
         }
         Ok(true)
     });
+    // Mockups: a colour made lighter or darker, a dimension.
+    e.register_fn("shade", |c: ImmutableString, k: FLOAT| -> Result<String, Box<EvalAltResult>> {
+        let rgba = crate::mockup::parse_colour(&c).ok_or_else(|| format!("shade: {c:?} is not a colour like \"#rrggbb\""))?;
+        Ok(crate::mockup::hex(crate::mockup::shade(rgba, k)))
+    });
+    e.register_fn("lightness", |c: ImmutableString| -> Result<FLOAT, Box<EvalAltResult>> {
+        let rgba = crate::mockup::parse_colour(&c).ok_or_else(|| format!("lightness: {c:?} is not a colour like \"#rrggbb\""))?;
+        Ok(crate::mockup::lightness(rgba))
+    });
+    e.register_fn("dim", |x1: FLOAT, y1: FLOAT, x2: FLOAT, y2: FLOAT, offset: FLOAT| shape("dim", &[("x1", f(x1)), ("y1", f(y1)), ("x2", f(x2)), ("y2", f(y2)), ("offset", f(offset))]));
     // Integers where the script has a whole number: `rect(0, 0, 10, 5)` works too.
     e.register_fn("rect", |x: INT, y: INT, w: INT, h: INT| shape("rect", &[("x", f(x as f64)), ("y", f(y as f64)), ("w", f(w as f64)), ("h", f(h as f64))]));
     e.register_fn("circle", |cx: INT, cy: INT, r: INT| shape("ellipse", &[("x", f((cx - r) as f64)), ("y", f((cy - r) as f64)), ("w", f(2.0 * r as f64)), ("h", f(2.0 * r as f64))]));
+    e.register_fn("line", |x1: INT, y1: INT, x2: INT, y2: INT| {
+        let pts: Array = vec![Dynamic::from(vec![f(x1 as f64), f(y1 as f64)]), Dynamic::from(vec![f(x2 as f64), f(y2 as f64)])];
+        shape("polyline", &[("points", Dynamic::from(pts)), ("closed", Dynamic::from(false))])
+    });
+    e.register_fn("dim", |x1: INT, y1: INT, x2: INT, y2: INT, offset: INT| shape("dim", &[("x1", f(x1 as f64)), ("y1", f(y1 as f64)), ("x2", f(x2 as f64)), ("y2", f(y2 as f64)), ("offset", f(offset as f64))]));
     Run { engine: e, warnings }
 }
 
@@ -690,6 +707,120 @@ pub fn generate(plugin: &Plugin, def: &GeneratorDef, values: &serde_json::Map<St
     let ast = compile(&run, plugin, &def.script)?;
     let v = call(&run, &ast, "generate", Dynamic::from(form_values(def, values)), ctx)?;
     into_shapes(&run, v)
+}
+
+/// The most panels a mockup may have, and the most lines of one panel.
+const MAX_PANELS: usize = 24;
+const MAX_PANEL_PAINTS: usize = 2000;
+
+/// Run the script of a mockup with the values of its form and the colour of the product (`ctx.colour`, `#rrggbb`).
+///
+/// The script's `fn mockup(p, ctx)` returns `#{ panels: [...] }`; a panel is `#{ id, name, under: [shapes], over: [shapes], area:
+/// [[x, y], ...], anchor: [x, y], dims: [dim(...), ...] }` in its own millimetres. A shape may have `fill` and `stroke` (colours like
+/// `"#rrggbb"`), `width` (of the stroke, mm, 0.5 when not set), `dash` (mm) and `opacity` (0-1); a shape with neither is a black line.
+pub fn mockup(plugin: &Plugin, def: &MockupDef, values: &serde_json::Map<String, serde_json::Value>, colour: &str, ctx: &Ctx) -> Result<Mockup, String> {
+    let run = engine();
+    let ast = compile(&run, plugin, &def.script)?;
+    let mut c = ctx.map_with(Map::new());
+    c.insert("colour".into(), Dynamic::from(colour.to_string()));
+    let v = call_with(&run, &ast, "mockup", Dynamic::from(values_map(&def.params, values)), c)?;
+    let m = v.try_cast::<Map>().ok_or("mockup(…) must return a map #{ panels: [...] }")?;
+    let panels = m.get("panels").and_then(|p| p.clone().try_cast::<Array>()).ok_or("mockup(…) must return #{ panels: [...] }")?;
+    if panels.len() > MAX_PANELS {
+        return Err(format!("at most {MAX_PANELS} panels"));
+    }
+    let mut out = Mockup::default();
+    let mut nodes = 0usize;
+    for p in &panels {
+        let pm = p.clone().try_cast::<Map>().ok_or("a panel is a map #{ id, name, … }")?;
+        let id = text_of(&pm, "id");
+        if !crate::plugins::ok_id(&id) || out.panels.iter().any(|q| q.id == id) {
+            return Err(format!("panel {id:?}: not a valid id, or used twice"));
+        }
+        let name = text_of(&pm, "name");
+        let pts = |k: &str| -> Result<Vec<Pt>, String> {
+            match pm.get(k) {
+                None => Ok(vec![]),
+                Some(a) => a.clone().try_cast::<Array>().ok_or(format!("panel {id:?}: {k} is a list of [x, y]"))?.iter().map(|q| pt_of(q).ok_or(format!("panel {id:?}: a point of {k} is not [x, y]"))).collect(),
+            }
+        };
+        let area = pts("area")?;
+        if area.len() < 3 {
+            return Err(format!("panel {id:?}: the area needs at least three points"));
+        }
+        let area = crate::geom::Polyline::new(area, true);
+        let anchor = match pm.get("anchor") {
+            Some(a) => pt_of(a).ok_or(format!("panel {id:?}: the anchor is [x, y]"))?,
+            None => area.bounds().map(|b| b.center()).unwrap_or_default(),
+        };
+        let mut paints = |k: &str| -> Result<Vec<Paint>, String> {
+            let Some(list) = pm.get(k) else { return Ok(vec![]) };
+            let mut v = vec![];
+            paint_all(list, &mut v, &mut nodes, 0)?;
+            if v.len() > MAX_PANEL_PAINTS {
+                return Err(format!("panel {id:?}: too many shapes"));
+            }
+            Ok(v)
+        };
+        let (under, over) = (paints("under")?, paints("over")?);
+        let mut dims = vec![];
+        if let Some(list) = pm.get("dims") {
+            for d in list.clone().try_cast::<Array>().ok_or(format!("panel {id:?}: dims is a list of dim(…)"))? {
+                let dm = d.try_cast::<Map>().ok_or("a dimension is made with dim(x1, y1, x2, y2, offset)")?;
+                dims.push(Dim { a: Pt::new(field(&dm, "x1")?, field(&dm, "y1")?), b: Pt::new(field(&dm, "x2")?, field(&dm, "y2")?), offset: field_or(&dm, "offset", 10.0)? });
+            }
+        }
+        out.panels.push(Panel { id, name, under, over, area, anchor, dims });
+    }
+    if out.panels.is_empty() {
+        return Err("the mockup has no panels".into());
+    }
+    out.warnings = run.warnings.borrow().clone();
+    Ok(out)
+}
+
+fn text_of_or(m: &Map, k: &str) -> Option<String> {
+    m.get(k).and_then(|v| v.clone().into_string().ok())
+}
+
+/// The shapes of `list` (a shape or nested arrays of them) with their paint.
+fn paint_all(list: &Dynamic, out: &mut Vec<Paint>, nodes: &mut usize, depth: usize) -> Result<(), String> {
+    if depth > MAX_DEPTH {
+        return Err("shapes are nested too deep".into());
+    }
+    if let Some(a) = list.clone().try_cast::<Array>() {
+        for x in &a {
+            paint_all(x, out, nodes, depth + 1)?;
+        }
+        return Ok(());
+    }
+    let m = list.clone().try_cast::<Map>().ok_or_else(|| format!("expected shapes, got {}", list.type_name()))?;
+    let colour = |k: &str| -> Result<Option<crate::mockup::Rgba>, String> {
+        match text_of_or(&m, k) {
+            None => Ok(None),
+            Some(s) if s == "none" => Ok(None),
+            Some(s) => crate::mockup::parse_colour(&s).map(Some).ok_or(format!("{k}: {s:?} is not a colour like \"#rrggbb\"")),
+        }
+    };
+    let (mut fill, mut stroke) = (colour("fill")?, colour("stroke")?);
+    if fill.is_none() && stroke.is_none() && !m.contains_key("fill") && !m.contains_key("stroke") {
+        stroke = Some([0, 0, 0, 255]);
+    }
+    let opacity = field_or(&m, "opacity", 1.0)?.clamp(0.0, 1.0);
+    for c in [&mut fill, &mut stroke].into_iter().flatten() {
+        c[3] = (c[3] as f64 * opacity).round() as u8;
+    }
+    let width = field_or(&m, "width", 0.5)?.clamp(0.0, 1000.0);
+    let dash = field_or(&m, "dash", 0.0)?.clamp(0.0, 1000.0);
+    let mut b = Build { scene: crate::scene::Scene::default(), nodes: 0, warnings: vec![] };
+    b.add(&m, None, Xf::IDENTITY, depth)?;
+    let polys: Vec<crate::geom::Polyline> = b.scene.shapes.iter().flat_map(|s| s.polys()).collect();
+    *nodes += polys.iter().map(|p| p.pts.len()).sum::<usize>();
+    if *nodes > MAX_NODES {
+        return Err("the script made too many points".into());
+    }
+    out.push(Paint { polys, fill, stroke, width, dash });
+    Ok(())
 }
 
 /// Rewrite the lines of a G-code program with the postprocessor `def`. The result is checked with [`check_output`]; a
