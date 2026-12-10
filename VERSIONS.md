@@ -3,7 +3,7 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
-## v3.7.0 (not released yet)
+## v3.7.0
 
 - **Product preview: plugins can show the drawing on a product** (a new kind of plugin, `mockups`): a script draws the pieces of the
   product in true size and colour (the front and the back of a T-shirt, the sleeves, the hood…), and the tab of `base_ui::mockup_ui`
