@@ -710,6 +710,19 @@ fn picture(ui: &mut egui::Ui, tab: &mut MockupTab, host: &MockupHost, shown: &[O
     } else if matches!(tab.drag, Some(Drag::Move { .. })) || resp.hover_pos().is_some_and(|hp| hit(hp, zoom, centre).is_some()) {
         ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
     }
+    // The zoom buttons of every picture, over its lower left corner (×1.0 is the whole product).
+    let whole = fit().0;
+    let hint = tr("Drag an object to move it, a corner to resize it. The wheel zooms, a drag on the background moves the picture, a double click fits it.");
+    let cmd = crate::zoom_bar::overlay(ui, rect, (zoom / whole.max(1e-9)) as f32, &hint);
+    match cmd {
+        Some(crate::zoom_bar::ZoomCmd::In) => tab.view = Some(((zoom * crate::zoom_bar::STEP as f64).clamp(0.01, 50.0), centre)),
+        Some(crate::zoom_bar::ZoomCmd::Out) => tab.view = Some(((zoom / crate::zoom_bar::STEP as f64).clamp(0.01, 50.0), centre)),
+        Some(crate::zoom_bar::ZoomCmd::Whole) => tab.view = None,
+        Some(crate::zoom_bar::ZoomCmd::FitObjects) | None => {}
+    }
+    if cmd.is_some() {
+        ui.ctx().request_repaint();
+    }
     changed
 }
 
@@ -781,6 +794,56 @@ mod tests {
         assert_eq!(p.panel, "back");
         assert!((p.dx - 20.0).abs() < 1.0 && (p.dy - 10.0).abs() < 1.0, "{p:?}");
         assert_eq!(tab.sel, Some(format!("s{id}")), "the dragged object is the chosen one");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    /// The zoom bar of every picture: zoom in and out about the middle, and back to the whole product; the scale says ×1.0 for it.
+    #[test]
+    fn the_picture_has_the_zoom_buttons() {
+        let dir = std::env::temp_dir().join(format!("bc-mockup-zoom-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("t")).unwrap();
+        std::fs::write(dir.join("t/plugin.json"), r#"{"id":"t","name":"T","mockups":[{"id":"m","name":"Square","script":"m.rhai"}]}"#).unwrap();
+        std::fs::write(dir.join("t/m.rhai"), "fn mockup(p, ctx) { let a = polygon([[0, 0], [300, 0], [300, 300], [0, 300]]); #{ panels: [#{ id: \"front\", under: a, area: [[0, 0], [300, 0], [300, 300], [0, 300]] }] } }").unwrap();
+        let reg = Registry::load(&dir);
+        let scene = Scene::default();
+        let shown = |_: usize| true;
+        let host = MockupHost { app: "lightcreator", slot: 0, registry: &reg, scene: &scene, revision: 1, layer_shown: &shown, units: Units::Mm, area: (300.0, 200.0) };
+        let mut tab = MockupTab::default();
+        let ctx = egui::Context::default();
+        crate::fonts::install(&ctx);
+        let screen = ERect::from_min_size(Pos2::ZERO, Vec2::new(1000.0, 600.0));
+        let mut time = 0.0;
+        let mut frame = |tab: &mut MockupTab, events: Vec<egui::Event>| {
+            time += 0.1;
+            let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, time: Some(time), ..Default::default() }, |ui| {
+                egui::CentralPanel::no_frame().show(ui, |ui| assert!(show(ui, tab, &host, None).is_none(), "zooming changes nothing in the project"));
+            });
+            out.textures_delta.clear();
+        };
+        frame(&mut tab, vec![]);
+        frame(&mut tab, vec![]);
+        let (pic, whole, centre) = tab.last.unwrap();
+        let mut buttons: Vec<ERect> = ctx.viewport(|v| v.prev_pass.widgets.layers().flat_map(|(_, w)| w.iter().filter(|w| w.sense.senses_click() && (w.rect.width() - w.rect.height()).abs() < 1.0 && w.rect.width() < 40.0 && pic.contains_rect(w.rect) && w.rect.bottom() > pic.bottom() - 40.0 && w.rect.left() < pic.left() + 120.0).map(|w| w.rect)).collect());
+        buttons.sort_by(|a, b| a.left().total_cmp(&b.left()));
+        assert_eq!(buttons.len(), 3, "zoom in, zoom out, the whole picture: {buttons:?}");
+        let mut click = |tab: &mut MockupTab, b: ERect| {
+            let at = b.center();
+            let press = |down| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: down, modifiers: Default::default() };
+            frame(tab, vec![egui::Event::PointerMoved(at), press(true)]);
+            frame(tab, vec![press(false)]);
+            frame(tab, vec![]);
+        };
+        click(&mut tab, buttons[0]);
+        let (z, c) = tab.view.unwrap();
+        assert!((z / whole - crate::zoom_bar::STEP as f64).abs() < 1e-6, "zoomed in once: {}", z / whole);
+        assert!((c.x - centre.x).abs() < 1e-6 && (c.y - centre.y).abs() < 1e-6, "about the middle");
+        click(&mut tab, buttons[1]);
+        click(&mut tab, buttons[1]);
+        assert!((tab.view.unwrap().0 * crate::zoom_bar::STEP as f64 / whole - 1.0).abs() < 1e-6, "zoomed out twice");
+        click(&mut tab, buttons[2]);
+        assert!(tab.view.is_none(), "the whole product again");
+        assert!(tab.sel.is_none() && tab.drag.is_none(), "the buttons do not pick or drag anything");
         std::fs::remove_dir_all(dir).ok();
     }
 

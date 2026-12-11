@@ -22,6 +22,7 @@ pub mod text_ui;
 pub mod work_axes;
 
 pub use bars::{arrange_bar, dims_button, palette_button_size, tool_button, tool_palette};
+pub(crate) use bars::disable_without_drawing;
 pub use canvas::{CanvasView, EditorCanvas};
 pub use commands::EditorCommands;
 pub use context_menu::{add_as_zones, context_menu};

@@ -75,6 +75,7 @@ fn arrow(ui: &mut egui::Ui, icon: &str, enabled: bool) -> bool {
 }
 
 pub fn layer_bar<H: LayerBarHost>(h: &mut H, ui: &mut egui::Ui) {
+    crate::editor::disable_without_drawing(h, ui);
     let total = h.layer_total();
     let used: Vec<bool> = {
         let mut u = vec![false; total];
