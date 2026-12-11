@@ -64,6 +64,7 @@ fn separator(ui: &mut egui::Ui) {
 /// The tool palette: selecting and node editing, the tools that insert objects, then the boolean operations on the selection, then
 /// view navigation with the two fit buttons, then the generators and the clipart from the internet.
 pub fn tool_palette<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
+    disable_without_drawing(h, ui);
     ui.add_space(6.0);
     let size = palette_button_size(ui);
     let avail = ui.available_height();
@@ -145,8 +146,17 @@ pub fn tool_palette<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
     scroll_hints(ui, &out);
 }
 
+/// The tools, the arrange bar and the colours of the layers work on a drawing: with the preview, the G-code, the camera or another tab
+/// that is only looked at in front of the pane used last, they are greyed out (and do nothing).
+pub(crate) fn disable_without_drawing<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
+    if h.panes_mut().is_some_and(|p| !p.drawing_in_front()) {
+        ui.disable();
+    }
+}
+
 /// Narrow strip between the work area and the side panel: align, turn, mirror and group the selection.
 pub fn arrange_bar<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
+    disable_without_drawing(h, ui);
     let sel = h.ed().sel.clone();
     let any_unlocked = sel.iter().any(|id| h.scene().shape(*id).is_some_and(|s| !s.locked));
     let any_locked = sel.iter().any(|id| h.scene().shape(*id).is_some_and(|s| s.locked));

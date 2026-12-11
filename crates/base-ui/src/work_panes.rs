@@ -133,6 +133,13 @@ impl Panes {
         self.locate(c).is_some() || self.windows.iter().any(|w| w.content == c)
     }
 
+    /// Is a drawing in front of the pane used last (or no tab at all)? The preview, the G-code, the camera and the other tabs of the
+    /// programs are only looked at: the tool palette and the arrange bar are greyed out while one of them is in front.
+    pub fn drawing_in_front(&self) -> bool {
+        let pane = self.panes.get(self.focus.min(self.panes.len().saturating_sub(1)));
+        !matches!(pane.and_then(|p| p.shown()), Some(c) if !matches!(c, Content::Doc(_)))
+    }
+
     /// Show the tab (in its pane) and make its pane the one used last. `false` when the tab is not in a pane.
     pub fn select(&mut self, c: Content) -> bool {
         match self.locate(c) {
@@ -579,6 +586,12 @@ impl Panes {
             if body_zone.dnd_hover_payload::<Drag>().is_some() {
                 ui.painter().rect_stroke(body.shrink(1.0), 0.0, egui::Stroke::new(2.0, theme::accent()), egui::StrokeKind::Inside);
             }
+            // A press in the body makes this pane the one used last (the tools are greyed out while a tab that is only looked at is
+            // in front of it); not a press on a menu or a window that lies over it.
+            let pressed_here = ui.input(|inp| inp.pointer.any_pressed().then(|| inp.pointer.interact_pos()).flatten()).is_some_and(|at| body.contains(at) && ui.ctx().layer_id_at(at).is_none_or(|l| l == ui.layer_id()));
+            if pressed_here {
+                self.focus = i;
+            }
             // The body: what the shown tab shows.
             let mut cui = ui.new_child(egui::UiBuilder::new().max_rect(body));
             cui.set_clip_rect(body.intersect(ui.clip_rect()));
@@ -860,5 +873,32 @@ mod tests {
         assert_eq!(h.drew.len(), 3);
         assert!(h.drew.contains(&Camera) && h.drew.contains(&Preview) && h.drew.contains(&Doc(0)));
         assert_eq!(got, PaneEvent::Activate(0));
+    }
+
+    /// A press anywhere in the body of a pane (not only on its tab) makes it the pane used last: the tools follow what is in front.
+    #[test]
+    fn a_press_in_a_pane_makes_it_the_one_used_last() {
+        let ctx = egui::Context::default();
+        let mut h = Host { drew: vec![], click: None };
+        let mut p = with(&[Doc(0), Preview]);
+        p.split_off_one();
+        assert_eq!(p.layout(), vec![vec![Doc(0)], vec![Preview]]);
+        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000.0, 600.0));
+        let mut frame = |p: &mut Panes, events: Vec<egui::Event>| {
+            ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
+                p.show(&mut h, ui);
+            })
+            .textures_delta
+            .clear();
+        };
+        frame(&mut p, vec![]);
+        for (x, pane) in [(800.0, 1), (200.0, 0), (750.0, 1)] {
+            let at = egui::pos2(x, 400.0);
+            let press = |down| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: down, modifiers: Default::default() };
+            frame(&mut p, vec![egui::Event::PointerMoved(at), press(true)]);
+            frame(&mut p, vec![press(false)]);
+            assert_eq!(p.focus, pane, "a press at x = {x}");
+            assert_eq!(p.drawing_in_front(), pane == 0);
+        }
     }
 }

@@ -25,13 +25,15 @@ struct Host {
     zones: Option<Vec<base_core::zones::Zone>>,
     /// The ghosts of the other side of a two-sided job, already turned over.
     ghosts: Vec<base_core::scene::Shape>,
+    /// The panes of the central area, when the test has them.
+    panes: Option<crate::work_panes::Panes>,
 }
 
 impl Default for Host {
     fn default() -> Host {
         // Never touch the real user library in tests.
         let dir = std::env::temp_dir().join(format!("base-ui-clip-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
-        Host { scene: Scene::default(), ed: EditorState::default(), status: String::new(), undo: vec![], clip: ClipState::with_builtin(base_core::clipart::Library::open(dir), BUILTIN), calibration: None, cam: None, changed: 0, frames: 0, clip_img: None, sheets: None, zones: None, ghosts: vec![] }
+        Host { scene: Scene::default(), ed: EditorState::default(), status: String::new(), undo: vec![], clip: ClipState::with_builtin(base_core::clipart::Library::open(dir), BUILTIN), calibration: None, cam: None, changed: 0, frames: 0, clip_img: None, sheets: None, zones: None, ghosts: vec![], panes: None }
     }
 }
 
@@ -47,6 +49,9 @@ impl ClipHost for Host {
 impl EditorHost for Host {
     fn ed(&self) -> &EditorState {
         &self.ed
+    }
+    fn panes_mut(&mut self) -> Option<&mut crate::work_panes::Panes> {
+        self.panes.as_mut()
     }
     fn ed_mut(&mut self) -> &mut EditorState {
         &mut self.ed
@@ -630,6 +635,47 @@ fn the_names_of_the_layers_with_shapes_can_be_shown_beside_the_colours() {
     assert!(!shown.iter().any(|t| t == "Layer 1"), "a layer without shapes has no name: {shown:?}");
 }
 
+
+/// The tool palette, the arrange bar and the colours of the layers are greyed out while a tab that is only looked at (the preview, the G-code, the camera, a
+/// tab of the program) is in front of the pane used last, and work again when a drawing is in front.
+#[test]
+fn the_bars_are_greyed_out_when_no_drawing_is_in_front() {
+    use crate::work_panes::{Content, Pane, Panes};
+    let ctx = egui::Context::default();
+    let (mut h, a, _) = host_with_two_rects();
+    h.ed.sel = vec![a];
+    let enabled = |h: &mut Host| -> (usize, usize) {
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            egui::Panel::left("tools").exact_size(52.0).resizable(false).show(ui, |ui| super::tool_palette(h, ui));
+            egui::Panel::right("arrange").exact_size(40.0).resizable(false).show(ui, |ui| super::arrange_bar(h, ui));
+            egui::Panel::bottom("layers").exact_size(30.0).resizable(false).show(ui, |ui| crate::layer_bar::layer_bar(h, ui));
+        });
+        out.textures_delta.clear();
+        ctx.viewport(|v| {
+            let clickable: Vec<_> = v.prev_pass.widgets.layers().flat_map(|(_, w)| w.iter().filter(|w| w.sense.senses_click()).copied()).collect();
+            (clickable.len(), clickable.iter().filter(|w| w.enabled).count())
+        })
+    };
+    let (all, on) = enabled(&mut h);
+    assert!(all > 10 && on > 10, "a program without panes: the bars work ({on} of {all})");
+    let mut panes = Panes::default();
+    panes.panes = vec![Pane { tabs: vec![Content::Doc(0), Content::Preview], sel: 0, weight: 1.0, view: None }, Pane { tabs: vec![Content::Extra(1)], sel: 0, weight: 1.0, view: None }];
+    h.panes = Some(panes);
+    let (_, on) = enabled(&mut h);
+    assert!(on > 10, "the drawing in front: the bars work");
+    for front in [(0, 1), (1, 0)] {
+        let p = h.panes.as_mut().unwrap();
+        p.focus = front.0;
+        p.panes[front.0].sel = front.1;
+        let (all, on) = enabled(&mut h);
+        assert!(all > 10 && on == 0, "{front:?}: the preview or a tab of the program in front, nothing of the bars works ({on} of {all})");
+    }
+    // Back to the drawing in the first pane.
+    let p = h.panes.as_mut().unwrap();
+    p.focus = 0;
+    p.panes[0].sel = 0;
+    assert!(enabled(&mut h).1 > 10);
+}
 
 /// Escape does the editor's work and stays in the input for a question or a pick that is open too; the other keys are used up.
 #[test]
