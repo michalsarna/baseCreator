@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- AppStream data of the Linux packages (/usr/share/metainfo): the software centres (GNOME Software, KDE Discover, the
      App Center of Ubuntu) show the licence, the author and the date of the release of the installed program from it.
-     The release workflow puts the version and the day of the release in <releases/>. -->
+     The release workflow puts the version and the day of the release in the empty releases element. -->
 <component type="desktop-application">
   <id>io.github.michalsarna.basecreator</id>
   <name>BaseCreator</name>
