@@ -461,9 +461,10 @@ mod tests {
     #[test]
     #[ignore = "needs grbl-sim: tools/grbl-sim/build.sh"]
     fn grbl_sim_job_sent_right_after_connect_is_not_lost() {
-        // The app lets the user press Start as soon as the link reports "connected", while GRBL is still restarting from
-        // the soft reset (0x18) the worker sends on connect and throws away whatever it receives. The worker has to hold
-        // the job back until the banner, or the lines are lost and the job never finishes.
+        // The simulator is reached over TCP. That link still sends a soft reset (0x18) on connect, because nothing else
+        // reboots the controller, and GRBL throws away whatever it receives until the banner. The worker has to hold
+        // the job back until then, or the lines are lost and the job never finishes. A USB port is not reset this way:
+        // opening it already pulses DTR.
         let mut s = Session::connect();
         let job: Vec<String> = ["G21", "G90", "G0 X2 Y3", "M5"].iter().map(|l| l.to_string()).collect();
         s.run_job(job, 15.0);

@@ -591,9 +591,14 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
                             waiting_since = None;
                             stall_reported = false;
                             restarting = None;
-                            if let Some(b) = c.on_connect() {
-                                let _ = p.write_all(&[b]);
-                                restarting = Some(Instant::now());
+                            // A USB open already reboots the board. Do not send another 0x18 and do
+                            // not hold the queue for its banner: console lines would never go out.
+                            // TCP has no DTR pulse, so it still gets the soft reset.
+                            if tcp {
+                                if let Some(b) = c.on_connect() {
+                                    let _ = p.write_all(&[b]);
+                                    restarting = Some(Instant::now());
+                                }
                             }
                             port = Some(p);
                             queue.clear();
