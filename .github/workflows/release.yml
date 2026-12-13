@@ -55,7 +55,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: Linux build dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libudev-dev libxkbcommon-x11-dev libgl1-mesa-dev
+        run: sudo apt-get update && sudo apt-get install -y libudev-dev libxkbcommon-x11-dev libgl1-mesa-dev appstream
       # Windows: the C runtime is linked into the program, so it starts without the Visual C++ Redistributable
       # (VCRUNTIME140.dll is not on every Windows; the winget validation failed on it).
       - run: cargo build --release -p basecreator
@@ -73,12 +73,26 @@ jobs:
           name="basecreator-${TAG}-${{ matrix.name }}"
           if [ "$RUNNER_OS" = Windows ]; then 7z a "$name.zip" ./dist/*; else tar czf "$name.tar.gz" -C dist .; fi
 
+      # Linux: the AppStream data gets the version and the day of this release (the software centres show them).
+      - name: AppStream data
+        if: runner.os == 'Linux'
+        run: |
+          f=assets/io.github.michalsarna.basecreator.metainfo.xml
+          sed -i "s|<releases/>|<releases><release version=\"${TAG#v}\" date=\"$(date -u +%F)\"/></releases>|" "$f"
+          grep -q "<release version=\"${TAG#v}\"" "$f"
+          appstreamcli validate --no-net "$f"
+
       # Linux: .deb
       - name: Debian package
         if: runner.os == 'Linux'
         run: |
           cargo install cargo-deb --locked
           cargo deb -p basecreator --no-build --output "basecreator-${TAG}-linux-${{ matrix.deb }}.deb"
+          # The summary stays one line (a long one is wrapped into the description) and the AppStream data is in.
+          d="basecreator-${TAG}-linux-${{ matrix.deb }}.deb"
+          summary=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "basecreator") | .description')
+          [ "$(dpkg-deb -f "$d" Description | head -1)" = "$summary" ]
+          dpkg-deb -c "$d" | grep -q 'usr/share/metainfo/io.github.michalsarna.basecreator.metainfo.xml'
 
       # Linux: .rpm (Fedora, openSUSE), made without rpmbuild; then installed in a Fedora container, which must find
       # every library the program needs.
@@ -93,7 +107,8 @@ jobs:
             dnf install -y -q /w/$rpm
             rpm -qi basecreator | head -3
             if ldd /usr/bin/basecreator | grep 'not found'; then exit 1; fi
-            test -f /usr/share/applications/basecreator.desktop"
+            test -f /usr/share/applications/basecreator.desktop
+            test -f /usr/share/metainfo/io.github.michalsarna.basecreator.metainfo.xml"
 
       # Check that the C runtime really is linked in (see the build step).
       - name: Windows program needs no VCRUNTIME140.dll

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream data of the Linux packages (/usr/share/metainfo): the software centres (GNOME Software, KDE Discover, the
+     App Center of Ubuntu) show the licence, the author and the date of the release of the installed program from it.
+     The release workflow puts the version and the day of the release in <releases/>. -->
+<component type="desktop-application">
+  <id>io.github.michalsarna.basecreator</id>
+  <name>BaseCreator</name>
+  <summary>Drawing program for the project files of the Creator programs</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <developer id="io.github.michalsarna">
+    <name>BaseCreator contributors</name>
+  </developer>
+  <description>
+    <p>BaseCreator is an open-source drawing program.</p>
+    <p>Draw shapes or import SVG, PDF, DXF and LightBurn files, and save the project files that LightCreator, MillCreator and PenCreator open.</p>
+  </description>
+  <launchable type="desktop-id">basecreator.desktop</launchable>
+  <url type="homepage">https://michalsarna.github.io/creatorapps/</url>
+  <url type="bugtracker">https://github.com/michalsarna/baseCreator/issues</url>
+  <url type="help">https://github.com/michalsarna/baseCreator/wiki</url>
+  <url type="vcs-browser">https://github.com/michalsarna/baseCreator</url>
+  <provides>
+    <binary>basecreator</binary>
+    <mediatype>application/x-creator-project</mediatype>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases/>
+</component>

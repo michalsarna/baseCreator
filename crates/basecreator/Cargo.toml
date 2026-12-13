@@ -3,7 +3,7 @@ name = "basecreator"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "BaseCreator: an open-source drawing program that writes the project files of LightCreator, MillCreator and PenCreator"
+description = "Open-source drawing program for Creator project files"
 
 [dependencies]
 base-core = { path = "../base-core" }
@@ -44,6 +44,7 @@ assets = [
   ["target/release/basecreator", "usr/bin/", "755"],
   ["../../assets/basecreator.desktop", "usr/share/applications/", "644"],
   ["../../assets/basecreator-mime.xml", "usr/share/mime/packages/basecreator.xml", "644"],
+  ["../../assets/io.github.michalsarna.basecreator.metainfo.xml", "usr/share/metainfo/io.github.michalsarna.basecreator.metainfo.xml", "644"],
   ["../../assets/basecreator.thumbnailer", "usr/share/thumbnailers/basecreator.thumbnailer", "644"],
   ["../../assets/icons/icon-48.png", "usr/share/icons/hicolor/48x48/apps/basecreator.png", "644"],
   ["../../assets/icons/icon-128.png", "usr/share/icons/hicolor/128x128/apps/basecreator.png", "644"],
@@ -60,6 +61,7 @@ assets = [
   { source = "target/release/basecreator", dest = "/usr/bin/basecreator", mode = "755" },
   { source = "assets/basecreator.desktop", dest = "/usr/share/applications/basecreator.desktop", mode = "644" },
   { source = "assets/basecreator-mime.xml", dest = "/usr/share/mime/packages/basecreator.xml", mode = "644" },
+  { source = "assets/io.github.michalsarna.basecreator.metainfo.xml", dest = "/usr/share/metainfo/io.github.michalsarna.basecreator.metainfo.xml", mode = "644" },
   { source = "assets/basecreator.thumbnailer", dest = "/usr/share/thumbnailers/basecreator.thumbnailer", mode = "644" },
   { source = "assets/icons/icon-48.png", dest = "/usr/share/icons/hicolor/48x48/apps/basecreator.png", mode = "644" },
   { source = "assets/icons/icon-128.png", dest = "/usr/share/icons/hicolor/128x128/apps/basecreator.png", mode = "644" },
