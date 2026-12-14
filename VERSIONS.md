@@ -3,21 +3,21 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
-## v3.7.4 (not released yet)
+## v3.7.4
 
 - **USB connection to GRBL waits for the board to start** (LightCreator, MillCreator, PenCreator): opening a USB port restarts an Arduino, so the program sends nothing (no soft reset, no status request, no line) until GRBL prints its banner. A board that did not restart (native USB, no auto-reset) gets the soft reset after 3 s, as before. Bytes sent during the bootloader of an Arduino Mega 2560 kept GRBL from starting, and the console stayed silent. A network (TCP) connection still sends the soft reset at once.
 - **Release DTR after opening the port**: a new choice in the device settings (serial port only), off by default, for a board that stays in reset while DTR is set (some Arduino Mega boards on macOS). Leave it off for ESP32 boards (FluidNC, Grbl_ESP32): they can stay in reset then. Thanks to evolentini for finding and describing the problem (#284).
 - The dependencies are up to date (lopdf 0.48, serde_json, sha2, ureq, muda).
 
-## v3.7.3 (not released yet)
+## v3.7.3
 
 - The AppStream file of the Linux packages keeps its comment as written (the release step filled the releases in the comment too).
 
-## v3.7.2 (not released yet)
+## v3.7.2
 
 - **The Linux packages describe the program properly** (also in .rpm): the summary of the .deb is one short line (Ubuntu's App Center showed `??` in place of a dash and moved the last word into the description), and the packages bring AppStream data (`/usr/share/metainfo/io.github.michalsarna.basecreator.metainfo.xml`): the software centres (App Center, GNOME Software, KDE Discover) show the licence, the authors, the links and the day of the release of the installed program. The page of a .deb file that is not installed yet still says “unknown”: App Center and PackageKit do not read these fields from a file.
 
-## v3.7.1 (not released yet)
+## v3.7.1
 
 - **The tool palette and the arrange bar are greyed out when no drawing is in front**: while the preview, the G-code, the camera, the product preview or another tab of a program that is only looked at is shown in the pane used last, the tools on the left and the arrange bar on the right do nothing (`Panes::drawing_in_front`). A press anywhere in a pane (not only on its tab) now makes it the pane used last, so the tools come back as soon as you click a drawing.
 - **Zoom buttons in the product preview**: the usual bar in the lower left corner of the picture (zoom in, zoom out, the whole product, with the scale).
