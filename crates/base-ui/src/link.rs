@@ -49,7 +49,11 @@ fn open_link(t: &Target, flow: base_core::plotter::FlowControl) -> Result<(Box<d
                 FlowControl::Software => serialport::FlowControl::Software,
                 FlowControl::None => serialport::FlowControl::None,
             };
-            serialport::new(port, *baud).timeout(Duration::from_millis(5)).flow_control(flow).open().map(|p| (Box::new(p) as Box<dyn Link>, false)).map_err(|e| e.to_string())
+            let mut p = serialport::new(port, *baud).timeout(Duration::from_millis(5)).flow_control(flow).open().map_err(|e| e.to_string())?;
+            // macOS asserts DTR on open. The Mega's USB chip holds RESET down for as long as DTR
+            // stays set, so GRBL never starts and a console command such as `$H` does nothing.
+            let _ = p.write_data_terminal_ready(false);
+            Ok((Box::new(p) as Box<dyn Link>, false))
         }
         Target::Tcp { host, port } => {
             use std::net::{TcpStream, ToSocketAddrs};
@@ -591,14 +595,17 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
                             waiting_since = None;
                             stall_reported = false;
                             restarting = None;
-                            // A USB open already reboots the board. Do not send another 0x18 and do
-                            // not hold the queue for its banner: console lines would never go out.
-                            // TCP has no DTR pulse, so it still gets the soft reset.
                             if tcp {
+                                // TCP has no DTR pulse, so GRBL still gets the soft reset and the queue waits
+                                // for the banner that reset prints.
                                 if let Some(b) = c.on_connect() {
                                     let _ = p.write_all(&[b]);
                                     restarting = Some(Instant::now());
                                 }
+                            } else if c.on_connect().is_some() {
+                                // open_link already dropped DTR, and that edge reboots an Arduino. Hold every
+                                // line until the banner: a `?` or `$H` during the Mega bootloader leaves it silent.
+                                restarting = Some(Instant::now());
                             }
                             port = Some(p);
                             queue.clear();
@@ -856,7 +863,7 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
                     }
                 }
             }
-            if plot.is_none() && last_poll.elapsed() > Duration::from_millis(controller.poll_interval_ms()) {
+            if plot.is_none() && restarting.is_none() && last_poll.elapsed() > Duration::from_millis(controller.poll_interval_ms()) {
                 last_poll = Instant::now();
                 match controller.status_poll() {
                     StatusPoll::Byte(b) => {

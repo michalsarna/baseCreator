@@ -463,8 +463,8 @@ mod tests {
     fn grbl_sim_job_sent_right_after_connect_is_not_lost() {
         // The simulator is reached over TCP. That link still sends a soft reset (0x18) on connect, because nothing else
         // reboots the controller, and GRBL throws away whatever it receives until the banner. The worker has to hold
-        // the job back until then, or the lines are lost and the job never finishes. A USB port is not reset this way:
-        // opening it already pulses DTR.
+        // the job back until then, or the lines are lost and the job never finishes. A USB port releases DTR instead
+        // of sending 0x18: while DTR stays set, a Mega is held in reset and never prints that banner.
         let mut s = Session::connect();
         let job: Vec<String> = ["G21", "G90", "G0 X2 Y3", "M5"].iter().map(|l| l.to_string()).collect();
         s.run_job(job, 15.0);

@@ -404,10 +404,10 @@ impl Controller {
     }
     /// Soft reset sent when the link itself does not reboot the controller.
     ///
-    /// GRBL and older GRBL return `0x18`. The serial worker sends it only on TCP: opening a USB
-    /// port already pulses DTR and reboots an Arduino, and a second reset holds every command
-    /// until the startup banner is seen. When that banner is not read back, a console command
-    /// such as `$H` is never written. Abort still sends `0x18` through `abort_byte`.
+    /// GRBL and older GRBL return `0x18`. The serial worker sends it only on TCP. A USB open on
+    /// macOS leaves DTR set, and an Arduino Mega stays in reset until DTR is cleared; the worker
+    /// clears it and waits for the banner instead of writing `0x18`. Abort still sends `0x18`
+    /// through `abort_byte`.
     pub fn on_connect(self) -> Option<u8> {
         match self {
             Controller::Grbl | Controller::GrblOld => Some(0x18),
