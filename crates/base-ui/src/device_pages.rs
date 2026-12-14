@@ -408,3 +408,13 @@ pub fn copies_section(ui: &mut Ui, m: &mut Machine, c: &mut Control) -> Option<S
     let act = crate::firmware_ui::copies_ui(ui, &c.fw_copies, !m.fw.values.is_empty(), &[])?;
     crate::firmware_ui::run_copy_act(m, &mut c.fw_copies, act)
 }
+
+/// The row of the connection grid (serial port only) with the choice to clear DTR once the port is open
+/// (`Connection::release_dtr`).
+pub fn release_dtr_row(ui: &mut Ui, c: &mut base_core::machine::Connection) {
+    ui.label("DTR");
+    ui.checkbox(&mut c.release_dtr, tr("Release DTR after opening the port")).on_hover_text(tr(
+        "For a board that stays in reset while DTR is set, such as some Arduino Mega boards on macOS. Leave it off for ESP32 boards: they can stay in reset then.",
+    ));
+    ui.end_row();
+}

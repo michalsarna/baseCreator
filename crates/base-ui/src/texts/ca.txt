@@ -1666,3 +1666,5 @@
 1665|On són els objectes al producte es desa amb el projecte; no els mou a l'àrea de treball.
 1666|Sobresurt de la peça
 1667|Previsualitzacions en un producte
+1668|Allibera el DTR després d'obrir el port
+1669|Per a una placa que es queda en reinici mentre el DTR està activat, com algunes plaques Arduino Mega a macOS. Deixeu-ho desactivat per a les plaques ESP32: es podrien quedar en reinici.

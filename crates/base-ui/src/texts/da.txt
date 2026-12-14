@@ -1666,3 +1666,5 @@
 1665|Hvor objekterne er på produktet, gemmes med projektet; det flytter dem ikke på arbejdsområdet.
 1666|Stikker uden for delen
 1667|Forhåndsvisninger på produkt
+1668|Slip DTR efter åbning af porten
+1669|Til et kort, der bliver i nulstilling, mens DTR er sat, som nogle Arduino Mega-kort på macOS. Lad det være slået fra for ESP32-kort: de kan så blive i nulstilling.

@@ -1666,3 +1666,5 @@
 1665|Objektų vieta ant gaminio įrašoma su projektu; darbo srityje jų nepajudina.
 1666|Išsikiša už dalies
 1667|Peržiūros ant gaminio
+1668|Atleisti DTR atidarius prievadą
+1669|Plokštei, kuri lieka atstatymo būsenoje, kol nustatytas DTR, pvz., kai kurioms Arduino Mega plokštėms macOS sistemoje. ESP32 plokštėms palikite išjungtą: jos tada gali likti atstatymo būsenoje.

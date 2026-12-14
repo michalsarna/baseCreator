@@ -1666,3 +1666,5 @@
 1665|Objektide asukoht tootel salvestatakse koos projektiga; see ei liiguta neid tööalal.
 1666|Ulatub osast välja
 1667|Eelvaated tootel
+1668|Vabasta DTR pärast pordi avamist
+1669|Plaadile, mis jääb lähtestusse, kuni DTR on seatud, näiteks mõned Arduino Mega plaadid macOS-is. ESP32 plaatide puhul jäta välja: need võivad siis lähtestusse jääda.

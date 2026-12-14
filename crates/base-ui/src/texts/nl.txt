@@ -1666,3 +1666,5 @@
 1665|Waar de objecten op het product staan, wordt met het project opgeslagen; het verplaatst ze niet op het werkgebied.
 1666|Steekt buiten het deel uit
 1667|Voorbeelden op product
+1668|DTR loslaten na het openen van de poort
+1669|Voor een bord dat in reset blijft zolang DTR actief is, zoals sommige Arduino Mega-borden op macOS. Laat het uit voor ESP32-borden: die kunnen dan in reset blijven.

@@ -1666,3 +1666,5 @@
 1665|Objektu vieta uz produkta tiek saglabāta ar projektu; darba laukā tā tos nepārvieto.
 1666|Izvirzās ārpus daļas
 1667|Priekšskatījumi uz produkta
+1668|Atbrīvot DTR pēc porta atvēršanas
+1669|Platei, kas paliek atiestatīšanā, kamēr DTR ir iestatīts, piemēram, dažām Arduino Mega platēm macOS. ESP32 platēm atstājiet izslēgtu: tās tad var palikt atiestatīšanā.

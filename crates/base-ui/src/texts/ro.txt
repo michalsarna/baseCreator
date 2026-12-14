@@ -1666,3 +1666,5 @@
 1665|Locul obiectelor pe produs se salvează cu proiectul; nu le mută pe zona de lucru.
 1666|Iese din piesă
 1667|Previzualizări pe produs
+1668|Eliberează DTR după deschiderea portului
+1669|Pentru o placă ce rămâne în reset cât timp DTR este activ, cum sunt unele plăci Arduino Mega pe macOS. Lăsați dezactivat pentru plăcile ESP32: ele pot rămâne atunci în reset.

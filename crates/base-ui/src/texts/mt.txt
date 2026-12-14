@@ -1666,3 +1666,5 @@
 1665|Fejn jinsabu l-oġġetti fuq il-prodott jiġi ssejvjat mal-proġett; ma jċaqlaqhomx fuq iż-żona tax-xogħol.
 1666|Joħroġ 'il barra mill-biċċa
 1667|Dehriet minn qabel fuq prodott
+1668|Erħi d-DTR wara li jinfetaħ il-port
+1669|Għal bord li jibqa' f'reset sakemm id-DTR ikun issettjat, bħal xi bordijiet Arduino Mega fuq macOS. Ħallih mitfi għall-bordijiet ESP32: jistgħu jibqgħu f'reset.

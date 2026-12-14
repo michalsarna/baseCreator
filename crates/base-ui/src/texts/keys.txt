@@ -1666,3 +1666,5 @@
 1665	Where the objects are on the product is saved with the project; it does not move them on the work area.
 1666	Sticks out of the piece
 1667	Product previews
+1668	Release DTR after opening the port
+1669	For a board that stays in reset while DTR is set, such as some Arduino Mega boards on macOS. Leave it off for ESP32 boards: they can stay in reset then.

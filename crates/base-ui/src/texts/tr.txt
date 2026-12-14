@@ -1666,3 +1666,5 @@
 1665|Nesnelerin ürün üzerindeki yeri projeyle kaydedilir; onları çalışma alanında taşımaz.
 1666|Parçanın dışına taşıyor
 1667|Ürün önizlemeleri
+1668|Port açıldıktan sonra DTR'yi bırak
+1669|DTR etkin olduğu sürece sıfırlamada kalan bir kart için, örneğin macOS'taki bazı Arduino Mega kartları. ESP32 kartlarında kapalı bırakın: o zaman sıfırlamada kalabilirler.

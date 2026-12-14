@@ -1666,3 +1666,5 @@
 1665|Dónde están los objetos en el producto se guarda con el proyecto; no los mueve en el área de trabajo.
 1666|Sobresale de la pieza
 1667|Vistas previas en un producto
+1668|Liberar DTR tras abrir el puerto
+1669|Para una placa que se queda en reinicio mientras DTR está activo, como algunas placas Arduino Mega en macOS. Déjalo desactivado para placas ESP32: podrían quedarse en reinicio.
