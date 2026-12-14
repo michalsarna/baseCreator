@@ -1666,3 +1666,5 @@
 1665|Vị trí của đối tượng trên sản phẩm được lưu cùng dự án; nó không di chuyển chúng trên vùng làm việc.
 1666|Lòi ra ngoài phần
 1667|Xem trước trên sản phẩm
+1668|Nhả DTR sau khi mở cổng
+1669|Dành cho bo mạch bị giữ ở trạng thái reset khi DTR bật, như một số bo Arduino Mega trên macOS. Hãy để tắt với bo ESP32: chúng có thể bị giữ ở trạng thái reset.

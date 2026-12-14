@@ -1666,3 +1666,5 @@
 1665|Mesto predmetov na izdelku se shrani s projektom; na delovnem območju jih ne premakne.
 1666|Sega čez del
 1667|Predogledi na izdelku
+1668|Sprosti DTR po odprtju vrat
+1669|Za ploščo, ki ostane v ponastavitvi, dokler je DTR nastavljen, na primer nekatere plošče Arduino Mega v macOS. Za plošče ESP32 pustite izklopljeno: lahko bi ostale v ponastavitvi.

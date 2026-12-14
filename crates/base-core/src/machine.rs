@@ -192,6 +192,10 @@ pub struct Connection {
     /// to be in a safe place.
     #[serde(default)]
     pub unlock_on_connect: bool,
+    /// Clear DTR once the serial port is open. For a board that stays in reset while DTR is set (some Arduino Mega
+    /// boards on macOS); off by default, because an ESP32 board can stay in reset with DTR low and RTS high.
+    #[serde(default)]
+    pub release_dtr: bool,
     /// The GRBL of the machine (1.1 or the older 0.9).
     #[serde(default)]
     pub grbl_version: GrblVersion,
@@ -206,7 +210,7 @@ fn is_default_plotter(p: &crate::plotter::PlotterSettings) -> bool {
 
 impl Default for Connection {
     fn default() -> Self {
-        Connection { link: LinkKind::Serial, host: String::new(), tcp_port: 3333, port: String::new(), baud: 115_200, streaming: Streaming::Counting, usb_id: String::new(), auto_reconnect: false, home_on_connect: false, unlock_on_connect: false, grbl_version: GrblVersion::Grbl11, plotter: Default::default() }
+        Connection { link: LinkKind::Serial, host: String::new(), tcp_port: 3333, port: String::new(), baud: 115_200, streaming: Streaming::Counting, usb_id: String::new(), auto_reconnect: false, home_on_connect: false, unlock_on_connect: false, release_dtr: false, grbl_version: GrblVersion::Grbl11, plotter: Default::default() }
     }
 }
 

@@ -1666,3 +1666,5 @@
 1665|Sábháiltear áit na n-oibiachtaí ar an táirge leis an tionscadal; ní bhogann sé iad ar an limistéar oibre.
 1666|Gobann sé amach as an bpíosa
 1667|Réamhamhairc ar tháirge
+1668|Scaoil DTR tar éis an port a oscailt
+1669|Do chlár a fhanann in athshocrú fad atá DTR socraithe, mar roinnt clár Arduino Mega ar macOS. Fág múchta é do chláir ESP32: d'fhéadfaidís fanacht in athshocrú ansin.

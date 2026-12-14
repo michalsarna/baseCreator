@@ -1666,3 +1666,5 @@
 1665|Mjesto objekata na proizvodu čuva se s projektom; ne pomjera ih na radnoj površini.
 1666|Viri izvan dijela
 1667|Pregledi na proizvodu
+1668|Otpusti DTR nakon otvaranja porta
+1669|Za ploču koja ostaje u resetu dok je DTR postavljen, kao neke Arduino Mega ploče na macOS-u. Ostavite isključeno za ESP32 ploče: one tada mogu ostati u resetu.

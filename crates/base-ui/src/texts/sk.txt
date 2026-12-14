@@ -1666,3 +1666,5 @@
 1665|Umiestnenie objektov na produkte sa ukladá s projektom; na pracovnej ploche ich nepresúva.
 1666|Presahuje diel
 1667|Náhľady na produkte
+1668|Uvoľniť DTR po otvorení portu
+1669|Pre dosku, ktorá zostáva v resete, kým je DTR nastavený, napríklad niektoré dosky Arduino Mega v macOS. Pri doskách ESP32 nechajte vypnuté: mohli by potom zostať v resete.

@@ -1666,3 +1666,5 @@
 1665|La place des objets sur le produit est enregistrée avec le projet ; elle ne les déplace pas sur la zone de travail.
 1666|Dépasse de la pièce
 1667|Aperçus sur un produit
+1668|Relâcher DTR après l'ouverture du port
+1669|Pour une carte qui reste en réinitialisation tant que DTR est actif, comme certaines cartes Arduino Mega sous macOS. Laissez désactivé pour les cartes ESP32 : elles pourraient alors rester en réinitialisation.

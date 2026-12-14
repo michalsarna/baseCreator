@@ -1666,3 +1666,5 @@
 1665|Letak objek pada produk disimpan bersama proyek; tidak memindahkannya di area kerja.
 1666|Menonjol keluar dari bagian
 1667|Pratinjau pada produk
+1668|Lepaskan DTR setelah port dibuka
+1669|Untuk papan yang tetap dalam reset selama DTR aktif, seperti beberapa papan Arduino Mega di macOS. Biarkan nonaktif untuk papan ESP32: papan itu bisa tetap dalam reset.

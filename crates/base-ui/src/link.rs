@@ -12,16 +12,22 @@ use std::time::{Duration, Instant};
 /// Where to connect.
 #[derive(Clone, Debug)]
 pub enum Target {
-    Serial { port: String, baud: u32 },
+    /// `release_dtr`: clear DTR once the port is open (`Connection::release_dtr`).
+    Serial { port: String, baud: u32, release_dtr: bool },
     /// A raw TCP socket, e.g. `ser2net` on a Raspberry Pi.
     Tcp { host: String, port: u16 },
+    /// Tests: a TCP socket on this computer that the worker treats as a USB port (it waits for the boot banner).
+    #[cfg(test)]
+    TcpAsUsb { port: u16 },
 }
 
 impl Target {
     fn label(&self) -> String {
         match self {
-            Target::Serial { port, baud } => format!("{port} @ {baud}"),
+            Target::Serial { port, baud, .. } => format!("{port} @ {baud}"),
             Target::Tcp { host, port } => format!("{host}:{port}"),
+            #[cfg(test)]
+            Target::TcpAsUsb { port } => format!("127.0.0.1:{port}"),
         }
     }
 }
@@ -43,13 +49,19 @@ impl<T: Read + Write + Send> Link for T {}
 fn open_link(t: &Target, flow: base_core::plotter::FlowControl) -> Result<(Box<dyn Link>, bool), String> {
     use base_core::plotter::FlowControl;
     match t {
-        Target::Serial { port, baud } => {
+        Target::Serial { port, baud, release_dtr } => {
             let flow = match flow {
                 FlowControl::Hardware => serialport::FlowControl::Hardware,
                 FlowControl::Software => serialport::FlowControl::Software,
                 FlowControl::None => serialport::FlowControl::None,
             };
-            serialport::new(port, *baud).timeout(Duration::from_millis(5)).flow_control(flow).open().map(|p| (Box::new(p) as Box<dyn Link>, false)).map_err(|e| e.to_string())
+            let mut p = serialport::new(port, *baud).timeout(Duration::from_millis(5)).flow_control(flow).open().map_err(|e| e.to_string())?;
+            if *release_dtr {
+                // Some boards (an Arduino Mega on macOS) stay in reset while DTR is set; dropping it lets them start. Off by
+                // default: on an ESP32 board DTR and RTS drive the reset, and DTR alone low can hold it in reset instead.
+                let _ = p.write_data_terminal_ready(false);
+            }
+            Ok((Box::new(p) as Box<dyn Link>, false))
         }
         Target::Tcp { host, port } => {
             use std::net::{TcpStream, ToSocketAddrs};
@@ -67,6 +79,11 @@ fn open_link(t: &Target, flow: base_core::plotter::FlowControl) -> Result<(Box<d
                 }
             }
             Err(last)
+        }
+        #[cfg(test)]
+        Target::TcpAsUsb { port } => {
+            let (link, _) = open_link(&Target::Tcp { host: "127.0.0.1".into(), port: *port }, flow)?;
+            Ok((link, false))
         }
     }
 }
@@ -298,6 +315,30 @@ fn realtime_name(b: u8) -> String {
 const RX_BUFFER: usize = 120; // GRBL has 128 bytes; keep a margin.
 /// Longest wait for GRBL's start-up banner after a soft reset before streaming anyway.
 const BANNER_TIMEOUT: Duration = Duration::from_millis(2500);
+/// Longest wait for the banner of a board that restarts when its USB port is opened (an Arduino: bootloader, then
+/// GRBL) before it gets a soft reset after all. Bytes sent during the bootloader of an Arduino Mega keep GRBL from
+/// starting, so the wait is longer than that bootloader.
+const BOOT_WAIT: Duration = Duration::from_millis(3000);
+
+/// What the worker does right after the link is open.
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+enum OnConnect {
+    /// Nothing to wait for (Marlin, Smoothieware, the plotters).
+    Nothing,
+    /// Send the soft reset now and hold every line until the banner it prints (TCP: nothing else restarts the board).
+    ResetNow(u8),
+    /// USB: opening the port restarts an Arduino. Send nothing (no lines, no status requests) until its banner; a board
+    /// that did not restart gets the soft reset after `BOOT_WAIT`.
+    WaitForBoot(u8),
+}
+
+fn on_connect_plan(c: Controller, tcp: bool) -> OnConnect {
+    match c.on_connect() {
+        None => OnConnect::Nothing,
+        Some(b) if tcp => OnConnect::ResetNow(b),
+        Some(b) => OnConnect::WaitForBoot(b),
+    }
+}
 /// How long a running job may wait for an `ok` while the machine stands still before it is reported as stalled.
 const STALL_AFTER: Duration = Duration::from_secs(10);
 
@@ -553,6 +594,8 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
     // Set after a soft reset: GRBL drops everything it receives until it has restarted and printed its banner
     // (`Grbl 1.1h ['$' for help]`), so queued lines are held back until then.
     let mut restarting: Option<Instant> = None;
+    // Set with `restarting` after opening a USB port: the soft reset still to send when no banner comes (`BOOT_WAIT`).
+    let mut boot_reset: Option<u8> = None;
     let mut simple = false;
     // Since when a line has been waiting for its `ok`, and the machine state from the last status report.
     let mut waiting_since: Option<Instant> = None;
@@ -591,9 +634,17 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
                             waiting_since = None;
                             stall_reported = false;
                             restarting = None;
-                            if let Some(b) = c.on_connect() {
-                                let _ = p.write_all(&[b]);
-                                restarting = Some(Instant::now());
+                            boot_reset = None;
+                            match on_connect_plan(c, tcp) {
+                                OnConnect::Nothing => {}
+                                OnConnect::ResetNow(b) => {
+                                    let _ = p.write_all(&[b]);
+                                    restarting = Some(Instant::now());
+                                }
+                                OnConnect::WaitForBoot(b) => {
+                                    boot_reset = Some(b);
+                                    restarting = Some(Instant::now());
+                                }
                             }
                             port = Some(p);
                             queue.clear();
@@ -713,6 +764,7 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
                 if restarting.is_some() && is_banner(&line) {
                     // Restarted: anything sent before the reset is gone, and so are its acknowledgements.
                     restarting = None;
+                    boot_reset = None;
                     pending.clear();
                     emit(traffic(Dir::Rx, line, false));
                 } else if let Some((state, x, y)) = base_core::machine::parse_status(&line) {
@@ -744,7 +796,13 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
                     emit(traffic(Dir::Rx, line, false));
                 }
             }
-            if restarting.is_some_and(|t| t.elapsed() > BANNER_TIMEOUT) {
+            if let Some(b) = boot_reset.filter(|_| restarting.is_some_and(|t| t.elapsed() > BOOT_WAIT)) {
+                // Opening the port did not restart the board (native USB, a board without the auto-reset): restart it now.
+                boot_reset = None;
+                let _ = p.write_all(&[b]);
+                emit(traffic(Dir::Tx, realtime_name(b), false));
+                restarting = Some(Instant::now());
+            } else if boot_reset.is_none() && restarting.is_some_and(|t| t.elapsed() > BANNER_TIMEOUT) {
                 // No banner (a clone that does not print one?): stream anyway rather than hang.
                 restarting = None;
                 pending.clear();
@@ -851,7 +909,9 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
                     }
                 }
             }
-            if plot.is_none() && last_poll.elapsed() > Duration::from_millis(controller.poll_interval_ms()) {
+            // No status requests while the controller restarts: a `?` during the bootloader of an Arduino Mega keeps GRBL
+            // from starting.
+            if plot.is_none() && restarting.is_none() && last_poll.elapsed() > Duration::from_millis(controller.poll_interval_ms()) {
                 last_poll = Instant::now();
                 match controller.status_poll() {
                     StatusPoll::Byte(b) => {
@@ -1461,6 +1521,86 @@ mod tests {
         link.send(Cmd::Job(vec!["G21".into()]));
         assert!(wait_for(&link, 3.0, |e| matches!(e, Evt::Progress { done: 1, total: 1 })));
         assert!(t.elapsed() < BANNER_TIMEOUT / 2, "the job did not wait for the banner timeout: {:?}", t.elapsed());
+    }
+
+    #[test]
+    fn a_usb_port_waits_for_the_boot_and_tcp_resets_at_once() {
+        assert_eq!(on_connect_plan(Controller::Grbl, true), OnConnect::ResetNow(0x18));
+        assert_eq!(on_connect_plan(Controller::Grbl, false), OnConnect::WaitForBoot(0x18));
+        assert_eq!(on_connect_plan(Controller::GrblOld, false), OnConnect::WaitForBoot(0x18));
+        assert_eq!(on_connect_plan(Controller::Marlin, false), OnConnect::Nothing);
+        assert_eq!(on_connect_plan(Controller::Marlin, true), OnConnect::Nothing);
+    }
+
+    /// A board on a "USB port" (a socket the worker treats as one): it prints its banner `boot_ms` after the connection on
+    /// its own (an Arduino that restarted when the port opened), or never if `None`; a soft reset prints it at once. Every
+    /// byte received is kept with the time it came, for the test to look at.
+    fn fake_usb_board(listener: TcpListener, boot_ms: Option<u64>) -> std::sync::Arc<std::sync::Mutex<Vec<(u8, Duration)>>> {
+        let got = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let seen = got.clone();
+        std::thread::spawn(move || {
+            let (mut s, _) = listener.accept().unwrap();
+            s.set_read_timeout(Some(Duration::from_millis(5))).unwrap();
+            let (mut chunk, start, mut booted) = ([0u8; 64], Instant::now(), false);
+            while start.elapsed() < Duration::from_secs(8) {
+                if !booted && boot_ms.is_some_and(|ms| start.elapsed() >= Duration::from_millis(ms)) {
+                    booted = true;
+                    let _ = s.write_all(b"\r\nGrbl 1.1h ['$' for help]\r\n");
+                }
+                if let Ok(n) = s.read(&mut chunk) {
+                    for &b in &chunk[..n] {
+                        seen.lock().unwrap().push((b, start.elapsed()));
+                        match b {
+                            0x18 => {
+                                booted = true;
+                                let _ = s.write_all(b"\r\nGrbl 1.1h ['$' for help]\r\n");
+                            }
+                            b'\n' => {
+                                let _ = s.write_all(b"ok\n");
+                            }
+                            b'?' => {
+                                let _ = s.write_all(b"<Idle|MPos:0.000,0.000,0.000|FS:0,0>\n");
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+            }
+        });
+        got
+    }
+
+    #[test]
+    fn a_usb_board_gets_nothing_until_its_boot_banner() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let got = fake_usb_board(listener, Some(1200));
+        let link = LaserLink::spawn(egui::Context::default());
+        link.send(Cmd::Connect { target: Target::TcpAsUsb { port }, controller: Controller::Grbl, streaming: base_core::machine::Streaming::Counting });
+        assert!(wait_for(&link, 3.0, |e| matches!(e, Evt::Connected(true))));
+        link.send(Cmd::Job(vec!["G21".into(), "G0 X1".into()]));
+        assert!(wait_for(&link, 4.0, |e| matches!(e, Evt::Progress { done: 2, total: 2 })), "the job ran after the banner");
+        let got = got.lock().unwrap();
+        // No soft reset, no status request and no line while the bootloader runs: a Mega would not start GRBL then.
+        assert!(got.iter().all(|(_, t)| *t >= Duration::from_millis(1200)), "bytes before the banner: {:?}", got.iter().filter(|(_, t)| *t < Duration::from_millis(1200)).collect::<Vec<_>>());
+        assert!(!got.iter().any(|(b, _)| *b == 0x18), "a board that restarted gets no soft reset");
+    }
+
+    #[test]
+    fn a_usb_board_that_did_not_restart_gets_the_soft_reset_after_the_wait() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let got = fake_usb_board(listener, None);
+        let link = LaserLink::spawn(egui::Context::default());
+        link.send(Cmd::Connect { target: Target::TcpAsUsb { port }, controller: Controller::Grbl, streaming: base_core::machine::Streaming::Counting });
+        assert!(wait_for(&link, 3.0, |e| matches!(e, Evt::Connected(true))));
+        link.send(Cmd::Job(vec!["G21".into()]));
+        assert!(wait_for(&link, 6.0, |e| matches!(e, Evt::Progress { done: 1, total: 1 })), "the job ran after the soft reset");
+        let got = got.lock().unwrap();
+        let resets: Vec<_> = got.iter().filter(|(b, _)| *b == 0x18).collect();
+        assert_eq!(resets.len(), 1, "one soft reset: {resets:?}");
+        assert!(resets[0].1 >= BOOT_WAIT, "the soft reset came after the wait for the boot: {:?}", resets[0].1);
+        assert!(got.iter().all(|(_, t)| *t >= BOOT_WAIT), "nothing before the soft reset");
     }
 
     #[test]

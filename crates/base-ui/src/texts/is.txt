@@ -1666,3 +1666,5 @@
 1665|Staður hlutanna á vörunni vistast með verkefninu; hann færir þá ekki á vinnusvæðinu.
 1666|Stendur út fyrir stykkið
 1667|Forskoðanir á vöru
+1668|Sleppa DTR eftir að gáttin er opnuð
+1669|Fyrir borð sem helst í endurræsingu á meðan DTR er virkt, eins og sum Arduino Mega borð á macOS. Hafðu slökkt fyrir ESP32 borð: þau geta þá haldist í endurræsingu.

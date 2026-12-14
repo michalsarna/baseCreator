@@ -1666,3 +1666,5 @@
 1665|Var objekten är på produkten sparas med projektet; det flyttar dem inte på arbetsytan.
 1666|Sticker ut utanför delen
 1667|Förhandsvisningar på produkt
+1668|Släpp DTR efter att porten öppnats
+1669|För ett kort som stannar i återställning medan DTR är satt, som vissa Arduino Mega-kort på macOS. Låt det vara av för ESP32-kort: de kan då stanna i återställning.

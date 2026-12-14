@@ -3,6 +3,12 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.7.4 (not released yet)
+
+- **USB connection to GRBL waits for the board to start** (LightCreator, MillCreator, PenCreator): opening a USB port restarts an Arduino, so the program sends nothing (no soft reset, no status request, no line) until GRBL prints its banner. A board that did not restart (native USB, no auto-reset) gets the soft reset after 3 s, as before. Bytes sent during the bootloader of an Arduino Mega 2560 kept GRBL from starting, and the console stayed silent. A network (TCP) connection still sends the soft reset at once.
+- **Release DTR after opening the port**: a new choice in the device settings (serial port only), off by default, for a board that stays in reset while DTR is set (some Arduino Mega boards on macOS). Leave it off for ESP32 boards (FluidNC, Grbl_ESP32): they can stay in reset then. Thanks to evolentini for finding and describing the problem (#284).
+- The dependencies are up to date (lopdf 0.48, serde_json, sha2, ureq, muda).
+
 ## v3.7.3 (not released yet)
 
 - The AppStream file of the Linux packages keeps its comment as written (the release step filled the releases in the comment too).
