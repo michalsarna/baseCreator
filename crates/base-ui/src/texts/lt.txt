@@ -1668,3 +1668,18 @@
 1667|Peržiūros ant gaminio
 1668|Atleisti DTR atidarius prievadą
 1669|Plokštei, kuri lieka atstatymo būsenoje, kol nustatytas DTR, pvz., kai kurioms Arduino Mega plokštėms macOS sistemoje. ESP32 plokštėms palikite išjungtą: jos tada gali likti atstatymo būsenoje.
+1670|Išdėstymo sritis
+1671|Paversti išdėstymo sritimi
+1672|Atgal į stačiakampį
+1673|Išdėstyti srityje
+1674|Išdėstymo sritis – vieta formoms išdėstyti: ji piešiama brūkšnine linija ir niekada negraviruojama, nefrezuojama ir nebraižoma. Dešinės juostos „Išdėstyti srityje“ ją užpildo pasirinktomis formomis.
+1675|Išdėstyti srityje: į išdėstymo sritį dedama tiek pasirinktų formų, kiek telpa (stačiakampis sritimi paverčiamas dešiniuoju spustelėjimu), su Išdėstyti formas (nesting)… tarpu ir posūkiais; likusios lieka pasirinktos savo vietoje.
+1676|Stačiakampis dabar yra išdėstymo sritis: jis niekada negraviruojamas, nefrezuojamas ir nebraižomas. Pasirinkite formas ir naudokite „Išdėstyti srityje“.
+1677|Išdėstymo sritis vėl yra stačiakampis.
+1678|Pasirinkite tik vieną išdėstymo sritį.
+1679|Pirmiausia paverskite stačiakampį išdėstymo sritimi: spustelėkite jį dešiniuoju mygtuku.
+1680|Yra kelios išdėstymo sritys: pasirinkite pildomą kartu su formomis.
+1681|Išdėstymo sritis turi būti stačiakampis stačiais kampais.
+1682|Į išdėstymo sritį niekas netelpa.
+1683|Išdėstyta formų srityje: {}
+1684|Išdėstyta formų srityje: {}, netilpo (lieka pasirinktos): {}

@@ -1668,3 +1668,18 @@
 1667|Priekšskatījumi uz produkta
 1668|Atbrīvot DTR pēc porta atvēršanas
 1669|Platei, kas paliek atiestatīšanā, kamēr DTR ir iestatīts, piemēram, dažām Arduino Mega platēm macOS. ESP32 platēm atstājiet izslēgtu: tās tad var palikt atiestatīšanā.
+1670|Izkārtojuma apgabals
+1671|Padarīt par izkārtojuma apgabalu
+1672|Atpakaļ par taisnstūri
+1673|Izkārtot apgabalā
+1674|Izkārtojuma apgabals ir vieta formu izkārtošanai: tas tiek zīmēts ar raustītu līniju un nekad netiek gravēts, frēzēts vai ploterēts. Labās joslas „Izkārtot apgabalā“ to aizpilda ar atlasītajām formām.
+1675|Izkārtot apgabalā: izkārtojuma apgabalā tiek ievietots tik daudz atlasīto formu, cik ietilpst (taisnstūris par apgabalu kļūst ar labo klikšķi), ar Izkārtot formas (nesting)… atstarpi un pagriezieniem; pārējās paliek atlasītas savā vietā.
+1676|Taisnstūris tagad ir izkārtojuma apgabals: tas nekad netiek gravēts, frēzēts vai ploterēts. Atlasiet formas un izmantojiet „Izkārtot apgabalā“.
+1677|Izkārtojuma apgabals atkal ir taisnstūris.
+1678|Atlasiet tikai vienu izkārtojuma apgabalu.
+1679|Vispirms padariet taisnstūri par izkārtojuma apgabalu: noklikšķiniet uz tā ar labo pogu.
+1680|Ir vairāki izkārtojuma apgabali: atlasiet aizpildāmo kopā ar formām.
+1681|Izkārtojuma apgabalam jābūt taisnstūrim ar taisniem leņķiem.
+1682|Izkārtojuma apgabalā nekas neietilpst.
+1683|Apgabalā izkārtotas formas: {}
+1684|Apgabalā izkārtotas formas: {}, neietilpa (paliek atlasītas): {}

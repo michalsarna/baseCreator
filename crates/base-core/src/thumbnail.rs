@@ -23,6 +23,8 @@ pub fn png(scene: &Scene) -> Option<Vec<u8>> {
 
 /// The picture of `scene` as PNG, at most `size` pixels a side.
 pub fn png_sized(scene: &Scene, size: u32) -> Option<Vec<u8>> {
+    // A nesting area is only a place to nest shapes in: never written out.
+    let scene = &*scene.without_nest_areas();
     let polys: Vec<Polyline> = scene.shapes.iter().take(MAX_SHAPES).flat_map(|s| s.polys_tol(0.2)).filter(|p| p.pts.len() >= 2).collect();
     let b = polys.iter().filter_map(|p| p.bounds()).reduce(crate::geom::Rect::union)?;
     let (w, h) = ((b.max.x - b.min.x).max(1e-6), (b.max.y - b.min.y).max(1e-6));

@@ -1668,3 +1668,18 @@
 1667|Voorbeelden op product
 1668|DTR loslaten na het openen van de poort
 1669|Voor een bord dat in reset blijft zolang DTR actief is, zoals sommige Arduino Mega-borden op macOS. Laat het uit voor ESP32-borden: die kunnen dan in reset blijven.
+1670|Nestgebied
+1671|Maak nestgebied
+1672|Terug naar rechthoek
+1673|Nesten in het gebied
+1674|Een nestgebied is een plek om vormen in te nesten: het wordt gestippeld getekend en wordt nooit gegraveerd, gefreesd of geplot. ‘Nesten in het gebied’ in de rechterbalk vult het met de geselecteerde vormen.
+1675|Nesten in het gebied: zoveel geselecteerde vormen als passen gaan in het nestgebied (een rechthoek wordt er een met een rechtermuisklik), met de tussenruimte en draaiingen van Vormen nesten…; de rest blijft geselecteerd op zijn plaats.
+1676|De rechthoek is nu een nestgebied: hij wordt nooit gegraveerd, gefreesd of geplot. Selecteer vormen en gebruik ‘Nesten in het gebied’.
+1677|Het nestgebied is weer een rechthoek.
+1678|Selecteer maar één nestgebied.
+1679|Maak eerst een rechthoek tot nestgebied: klik er met rechts op.
+1680|Er zijn meerdere nestgebieden: selecteer het te vullen gebied samen met de vormen.
+1681|Het nestgebied moet een rechthoek met rechte hoeken zijn.
+1682|Er past niets in het nestgebied.
+1683|{} vormen in het gebied genest
+1684|{} vormen in het gebied genest, {} pasten niet en blijven geselecteerd

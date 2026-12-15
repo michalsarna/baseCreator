@@ -47,6 +47,7 @@ fn allowed<H: EditorHost>(h: &H, s: &Sel, act: StdAct) -> bool {
         StdAct::Unlock => s.locked,
         StdAct::AdjustImage | StdAct::EditImage | StdAct::TraceImage | StdAct::StyleTrace => s.image,
         StdAct::ToImage => s.to_image,
+        StdAct::ToggleNestArea | StdAct::NestIntoArea => act.enabled(h),
         _ => act.enabled(h),
     }
 }
@@ -123,6 +124,7 @@ fn array_entries() -> Vec<Option<(StdAct, &'static str)>> {
         Some((CopyAlongPath, "Copy along path…")),
         None,
         Some((NestShapes, "Nest shapes…")),
+        Some((NestIntoArea, "Nest into the area")),
     ]
 }
 
@@ -190,6 +192,15 @@ pub fn context_menu<H: EditorHost>(h: &mut H, ui: &mut egui::Ui, resp: &egui::Re
         if sel.to_image {
             ui.separator();
             item(ui, StdAct::ToImage, "Convert to image…");
+        }
+        // A rectangle (or several) becomes a nesting area, an area a rectangle again.
+        if super::nest_area::can_switch(h) {
+            ui.separator();
+            let btn = egui::Button::image_and_text(icons::slot(Some(StdAct::ToggleNestArea.icon()), theme::text()), tr(super::nest_area::switch_label(h)));
+            if ui.add(btn).on_hover_text(tr("A nesting area is a place to nest shapes in: it is drawn dashed and never burned, milled or plotted. Nest into the area on the right bar fills it with the selected shapes.")).clicked() {
+                chosen = Some(StdAct::ToggleNestArea);
+                ui.close();
+            }
         }
         if h.can_add_zones() {
             ui.separator();

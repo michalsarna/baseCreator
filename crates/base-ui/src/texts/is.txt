@@ -1668,3 +1668,18 @@
 1667|Forskoðanir á vöru
 1668|Sleppa DTR eftir að gáttin er opnuð
 1669|Fyrir borð sem helst í endurræsingu á meðan DTR er virkt, eins og sum Arduino Mega borð á macOS. Hafðu slökkt fyrir ESP32 borð: þau geta þá haldist í endurræsingu.
+1670|Röðunarsvæði
+1671|Gera að röðunarsvæði
+1672|Aftur í rétthyrning
+1673|Raða á svæðið
+1674|Röðunarsvæði er staður til að raða formum á: það er teiknað með strikalínu og er aldrei brennt, fræst eða teiknað af vél. „Raða á svæðið“ á hægri stikunni fyllir það með völdu formunum.
+1675|Raða á svæðið: eins mörg valin form og komast fyrir fara á röðunarsvæðið (rétthyrningur verður að svæði með hægrismelli), með bili og snúningum úr Raða formum (nesting)…; afgangurinn helst valinn á sínum stað.
+1676|Rétthyrningurinn er nú röðunarsvæði: hann er aldrei brenndur, fræstur eða teiknaður af vél. Veldu form og notaðu „Raða á svæðið“.
+1677|Röðunarsvæðið er aftur rétthyrningur.
+1678|Veldu aðeins eitt röðunarsvæði.
+1679|Gerðu fyrst rétthyrning að röðunarsvæði: hægrismelltu á hann.
+1680|Það eru nokkur röðunarsvæði: veldu það sem á að fylla ásamt formunum.
+1681|Röðunarsvæðið verður að vera rétthyrningur með réttum hornum.
+1682|Ekkert kemst fyrir á röðunarsvæðinu.
+1683|Formum raðað á svæðið: {}
+1684|Formum raðað á svæðið: {}, komust ekki fyrir (haldast valin): {}

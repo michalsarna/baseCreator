@@ -1668,3 +1668,18 @@
 1667|Pregledi na proizvodu
 1668|Otpusti DTR nakon otvaranja porta
 1669|Za pločicu koja ostaje u resetu dok je DTR postavljen, poput nekih Arduino Mega pločica na macOS-u. Za ESP32 pločice ostavite isključeno: tada mogu ostati u resetu.
+1670|Područje za slaganje
+1671|Pretvori u područje za slaganje
+1672|Natrag u pravokutnik
+1673|Složi u područje
+1674|Područje za slaganje mjesto je za slaganje oblika: crta se isprekidano i nikad se ne gravira, glođe ni crta. „Složi u područje“ na desnoj traci popunjava ga odabranim oblicima.
+1675|Složi u područje: u područje za slaganje ide onoliko odabranih oblika koliko stane (pravokutnik to postaje desnim klikom), s razmakom i okretima iz Složi oblike (nesting)…; ostali ostaju odabrani na svom mjestu.
+1676|Pravokutnik je sada područje za slaganje: nikad se ne gravira, glođe ni crta. Odaberite oblike i upotrijebite „Složi u područje“.
+1677|Područje za slaganje opet je pravokutnik.
+1678|Odaberite samo jedno područje za slaganje.
+1679|Najprije pretvorite pravokutnik u područje za slaganje: kliknite ga desnom tipkom.
+1680|Postoji više područja za slaganje: odaberite ono koje treba popuniti zajedno s oblicima.
+1681|Područje za slaganje mora biti pravokutnik s pravim kutovima.
+1682|Ništa ne stane u područje za slaganje.
+1683|Složeno oblika u područje: {}
+1684|Složeno oblika u područje: {}, nije stalo (ostaju odabrani): {}

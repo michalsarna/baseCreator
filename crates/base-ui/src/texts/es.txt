@@ -1668,3 +1668,18 @@
 1667|Vistas previas en un producto
 1668|Liberar DTR tras abrir el puerto
 1669|Para una placa que se queda en reinicio mientras DTR está activo, como algunas placas Arduino Mega en macOS. Déjalo desactivado para placas ESP32: podrían quedarse en reinicio.
+1670|Área de anidado
+1671|Convertir en área de anidado
+1672|Volver a rectángulo
+1673|Anidar en el área
+1674|Un área de anidado es un lugar donde anidar formas: se dibuja discontinua y nunca se graba, fresa ni traza. «Anidar en el área» de la barra derecha la llena con las formas seleccionadas.
+1675|Anidar en el área: entran en el área de anidado tantas formas seleccionadas como quepan (un rectángulo se convierte en área con el clic derecho), con la separación y los giros de Anidar formas…; el resto queda seleccionado en su sitio.
+1676|El rectángulo es ahora un área de anidado: nunca se graba, fresa ni traza. Seleccione formas y use «Anidar en el área».
+1677|El área de anidado vuelve a ser un rectángulo.
+1678|Seleccione solo un área de anidado.
+1679|Primero convierta un rectángulo en área de anidado: haga clic derecho sobre él.
+1680|Hay varias áreas de anidado: seleccione la que se debe llenar junto con las formas.
+1681|El área de anidado debe ser un rectángulo con ángulos rectos.
+1682|No cabe nada en el área de anidado.
+1683|{} formas anidadas en el área
+1684|{} formas anidadas en el área, {} no cupieron y quedan seleccionadas

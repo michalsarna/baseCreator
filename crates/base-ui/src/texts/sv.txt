@@ -1668,3 +1668,18 @@
 1667|Förhandsvisningar på produkt
 1668|Släpp DTR efter att porten öppnats
 1669|För ett kort som stannar i återställning medan DTR är satt, som vissa Arduino Mega-kort på macOS. Låt det vara av för ESP32-kort: de kan då stanna i återställning.
+1670|Nestningsområde
+1671|Gör till nestningsområde
+1672|Tillbaka till rektangel
+1673|Placera i området
+1674|Ett nestningsområde är en plats att placera former i: det ritas streckat och graveras, fräses eller plottas aldrig. ”Placera i området” i högra listen fyller det med de markerade formerna.
+1675|Placera i området: så många markerade former som får plats hamnar i nestningsområdet (en rektangel blir ett område med högerklick), med avståndet och vridningarna från Placera former (nesting)…; resten förblir markerat på sin plats.
+1676|Rektangeln är nu ett nestningsområde: den graveras, fräses eller plottas aldrig. Markera former och använd ”Placera i området”.
+1677|Nestningsområdet är en rektangel igen.
+1678|Markera bara ett nestningsområde.
+1679|Gör först en rektangel till ett nestningsområde: högerklicka på den.
+1680|Det finns flera nestningsområden: markera det som ska fyllas tillsammans med formerna.
+1681|Nestningsområdet måste vara en rektangel med räta vinklar.
+1682|Ingenting får plats i nestningsområdet.
+1683|{} former placerade i området
+1684|{} former placerade i området, {} fick inte plats och förblir markerade

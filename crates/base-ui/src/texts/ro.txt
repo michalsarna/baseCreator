@@ -1668,3 +1668,18 @@
 1667|Previzualizări pe produs
 1668|Eliberează DTR după deschiderea portului
 1669|Pentru o placă ce rămâne în reset cât timp DTR este activ, cum sunt unele plăci Arduino Mega pe macOS. Lăsați dezactivat pentru plăcile ESP32: ele pot rămâne atunci în reset.
+1670|Zonă de aranjare
+1671|Transformă în zonă de aranjare
+1672|Înapoi la dreptunghi
+1673|Aranjează în zonă
+1674|O zonă de aranjare este un loc în care se aranjează forme: se desenează punctat și nu este niciodată gravată, frezată sau trasată. „Aranjează în zonă” din bara dreaptă o umple cu formele selectate.
+1675|Aranjează în zonă: în zona de aranjare intră câte forme selectate încap (un dreptunghi devine zonă cu clic dreapta), cu distanța și rotirile din Aranjează formele (nesting)…; restul rămâne selectat la locul lui.
+1676|Dreptunghiul este acum o zonă de aranjare: nu este niciodată gravat, frezat sau trasat. Selectați forme și folosiți „Aranjează în zonă”.
+1677|Zona de aranjare este din nou un dreptunghi.
+1678|Selectați o singură zonă de aranjare.
+1679|Mai întâi transformați un dreptunghi în zonă de aranjare: clic dreapta pe el.
+1680|Există mai multe zone de aranjare: selectați-o pe cea de umplut împreună cu formele.
+1681|Zona de aranjare trebuie să fie un dreptunghi cu unghiuri drepte.
+1682|Nimic nu încape în zona de aranjare.
+1683|Forme aranjate în zonă: {}
+1684|Forme aranjate în zonă: {}, nu au încăput (rămân selectate): {}

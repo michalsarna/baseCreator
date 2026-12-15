@@ -82,7 +82,7 @@ fn centre(r: base_core::geom::Rect) -> Pt {
 pub trait EditorDesign: EditorHost {
     /// The selected shapes that can be worked on (not locked).
     fn design_ids(&self) -> Vec<u64> {
-        self.ed().sel.iter().copied().filter(|id| self.scene().shape(*id).is_some_and(|s| !s.locked)).collect()
+        self.ed().sel.iter().copied().filter(|id| self.scene().shape(*id).is_some_and(|s| !s.locked && !s.nest_area)).collect()
     }
 
     /// A copy of a shape with the transform changed.

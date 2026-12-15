@@ -1668,3 +1668,18 @@
 1667|Előnézetek terméken
 1668|DTR elengedése a port megnyitása után
 1669|Olyan panelhez, amely reset állapotban marad, amíg a DTR be van állítva, például egyes Arduino Mega panelek macOS-en. ESP32 paneleknél hagyja kikapcsolva: azok ekkor reset állapotban maradhatnak.
+1670|Elrendezési terület
+1671|Elrendezési területté alakítás
+1672|Vissza téglalappá
+1673|Elrendezés a területen
+1674|Az elrendezési terület az alakzatok elrendezésére szolgáló hely: szaggatott vonallal rajzolódik, és soha nem gravírozzuk, marjuk vagy rajzoljuk ki. A jobb oldali sáv „Elrendezés a területen” gombja kitölti a kijelölt alakzatokkal.
+1675|Elrendezés a területen: annyi kijelölt alakzat kerül az elrendezési területre, amennyi elfér (a téglalap jobb kattintással lesz terület), az Alakzatok elrendezése (nesting)… távolságával és elforgatásaival; a többi kijelölve a helyén marad.
+1676|A téglalap most elrendezési terület: soha nem gravírozzuk, marjuk vagy rajzoljuk ki. Jelöljön ki alakzatokat, és használja az „Elrendezés a területen” parancsot.
+1677|Az elrendezési terület ismét téglalap.
+1678|Csak egy elrendezési területet jelöljön ki.
+1679|Először alakítson egy téglalapot elrendezési területté: kattintson rá jobb gombbal.
+1680|Több elrendezési terület van: jelölje ki a kitöltendőt az alakzatokkal együtt.
+1681|Az elrendezési területnek derékszögű téglalapnak kell lennie.
+1682|Semmi sem fér el az elrendezési területen.
+1683|A területre elrendezett alakzatok: {}
+1684|A területre elrendezett alakzatok: {}, nem fért el (kijelölve marad): {}

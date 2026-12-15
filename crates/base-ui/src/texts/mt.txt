@@ -1668,3 +1668,18 @@
 1667|Dehriet minn qabel fuq prodott
 1668|Erħi d-DTR wara li jinfetaħ il-port
 1669|Għal bord li jibqa' f'reset sakemm id-DTR ikun issettjat, bħal xi bordijiet Arduino Mega fuq macOS. Ħallih mitfi għall-bordijiet ESP32: jistgħu jibqgħu f'reset.
+1670|Żona tan-nesting
+1671|Agħmel żona tan-nesting
+1672|Lura għal rettangolu
+1673|Poġġi fiż-żona
+1674|Żona tan-nesting hija post fejn jitpoġġew il-forom: tinġibed bi strixxi u qatt ma tiġi nċiżi, mitħuna jew ippjottjata. „Poġġi fiż-żona“ fil-virga tal-lemin timlieha bil-forom magħżula.
+1675|Poġġi fiż-żona: jidħlu fiż-żona tan-nesting kemm jista' jkun forom magħżula (rettangolu jsir żona bil-klikk tal-lemin), bid-distanza u d-dawriet ta' Poġġi l-forom (nesting)…; il-bqija jibqgħu magħżula f'posthom.
+1676|Ir-rettangolu issa huwa żona tan-nesting: qatt ma jiġi nċiż, mitħun jew ippjottjat. Agħżel forom u uża „Poġġi fiż-żona“.
+1677|Iż-żona tan-nesting reġgħet rettangolu.
+1678|Agħżel żona tan-nesting waħda biss.
+1679|L-ewwel agħmel rettangolu żona tan-nesting: agħfas fuqu bil-lemin.
+1680|Hemm diversi żoni tan-nesting: agħżel dik li trid timla flimkien mal-forom.
+1681|Iż-żona tan-nesting trid tkun rettangolu b'kantunieri retti.
+1682|Xejn ma jidħol fiż-żona tan-nesting.
+1683|Forom imqiegħda fiż-żona: {}
+1684|Forom imqiegħda fiż-żona: {}, ma daħlux (jibqgħu magħżula): {}

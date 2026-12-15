@@ -1668,3 +1668,18 @@
 1667	Product previews
 1668	Release DTR after opening the port
 1669	For a board that stays in reset while DTR is set, such as some Arduino Mega boards on macOS. Leave it off for ESP32 boards: they can stay in reset then.
+1670	Nesting area
+1671	Make nesting area
+1672	Back to a rectangle
+1673	Nest into the area
+1674	A nesting area is a place to nest shapes in: it is drawn dashed and never burned, milled or plotted. Nest into the area on the right bar fills it with the selected shapes.
+1675	Nest into the area: as many selected shapes as fit go into the nesting area (a rectangle made one by a right click), at the gap and turns of Nest shapes…; the rest stays selected where it was.
+1676	The rectangle is a nesting area now: it is never burned, milled or plotted. Select shapes and use Nest into the area.
+1677	The nesting area is a rectangle again.
+1678	Select only one nesting area.
+1679	Make a rectangle a nesting area first: right click on it.
+1680	There are several nesting areas: select the one to fill together with the shapes.
+1681	The nesting area must be a rectangle with square corners.
+1682	Nothing fits in the nesting area.
+1683	{} shapes nested in the area
+1684	{} shapes nested in the area, {} did not fit and stay selected

@@ -1668,3 +1668,18 @@
 1667|Pré-visualizações no produto
 1668|Libertar DTR após abrir a porta
 1669|Para uma placa que fica em reinício enquanto o DTR está ativo, como algumas placas Arduino Mega no macOS. Deixe desligado para placas ESP32: podem ficar em reinício.
+1670|Área de encaixe
+1671|Tornar área de encaixe
+1672|Voltar a retângulo
+1673|Encaixar na área
+1674|Uma área de encaixe é um lugar para encaixar formas: é desenhada tracejada e nunca é gravada, fresada nem plotada. «Encaixar na área» na barra da direita preenche-a com as formas selecionadas.
+1675|Encaixar na área: entram na área de encaixe tantas formas selecionadas quanto couberem (um retângulo torna-se área com o clique direito), com o espaçamento e as rotações de Encaixar formas…; o resto fica selecionado no seu lugar.
+1676|O retângulo agora é uma área de encaixe: nunca é gravado, fresado nem plotado. Selecione formas e use «Encaixar na área».
+1677|A área de encaixe voltou a ser um retângulo.
+1678|Selecione só uma área de encaixe.
+1679|Primeiro torne um retângulo área de encaixe: clique nele com o botão direito.
+1680|Há várias áreas de encaixe: selecione a que deve ser preenchida junto com as formas.
+1681|A área de encaixe tem de ser um retângulo com ângulos retos.
+1682|Nada cabe na área de encaixe.
+1683|{} formas encaixadas na área
+1684|{} formas encaixadas na área, {} não couberam e ficam selecionadas

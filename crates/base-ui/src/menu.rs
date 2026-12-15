@@ -223,6 +223,10 @@ pub enum StdAct {
     SerialText,
     MakeCode,
     NestShapes,
+    /// The selected rectangles become nesting areas (or rectangles again): places to nest shapes in, never made.
+    ToggleNestArea,
+    /// As many selected shapes as fit go into the nesting area.
+    NestIntoArea,
     MeasureShapes,
     BackgroundPicture,
     /// Choose a tool of the palette (the *Insert* menu lists the ones that insert objects).
@@ -329,6 +333,8 @@ impl StdAct {
                 h.ed_mut().design.area = (w, hh);
                 h.ed_mut().design.open = Some(crate::editor::DesignCmd::Nest);
             }
+            StdAct::ToggleNestArea => crate::editor::nest_area::switch(h),
+            StdAct::NestIntoArea => crate::editor::nest_area::nest_into_area(h),
             StdAct::MeasureShapes => h.ed_mut().design.open = Some(crate::editor::DesignCmd::Measure),
             StdAct::BackgroundPicture => h.ed_mut().show_background = true,
             StdAct::Tool(t) => crate::editor::select_tool(h.ed_mut(), t),
@@ -385,6 +391,8 @@ impl StdAct {
             StdAct::CenterEachOther => h.ed().sel.len() >= 2,
             StdAct::AddAsZones => h.can_add_zones() && h.ed().sel.iter().any(|id| h.scene().shape(*id).is_some_and(|s| !s.locked)),
             StdAct::ToImage => crate::editor::to_image::can_convert(h),
+            StdAct::ToggleNestArea => crate::editor::nest_area::can_switch(h),
+            StdAct::NestIntoArea => crate::editor::nest_area::can_nest(h),
             StdAct::AdjustImage | StdAct::EditImage | StdAct::TraceImage | StdAct::StyleTrace | StdAct::GeometricTrace => h.ed().sel.first().and_then(|id| h.scene().shape(*id)).is_some_and(|s| matches!(s.kind, base_core::scene::Kind::Image(_))),
             _ => true,
         }
@@ -397,6 +405,7 @@ impl StdAct {
             StdAct::ToggleSnap => Some(h.ed().snap),
             StdAct::ToggleSnapObjects => Some(h.ed().snap_objects),
             StdAct::ToggleAutoFit => Some(h.ed().view.auto_fit),
+            StdAct::ToggleNestArea => Some(crate::editor::nest_area::all_areas(h)),
             StdAct::Tool(t) => Some(h.ed().tool == t),
             StdAct::SplitView(_) | StdAct::SingleView => None,
             _ => None,
@@ -467,6 +476,8 @@ impl StdAct {
             StdAct::SerialText => "type",
             StdAct::MakeCode => "grid-2x2",
             StdAct::NestShapes => "layers",
+            StdAct::ToggleNestArea => "square-dashed",
+            StdAct::NestIntoArea => "package-open",
             StdAct::MeasureShapes => "move",
             StdAct::BackgroundPicture => "image",
             StdAct::Tool(t) => crate::icons::tool_icon(t),
@@ -573,6 +584,8 @@ pub mod std_entries {
             Item(StdAct::SerialText, "Serial text…", None),
             Item(StdAct::MakeCode, "Barcode / QR code…", None),
             Item(StdAct::NestShapes, "Nest shapes…", None),
+            Item(StdAct::ToggleNestArea, "Nesting area", None),
+            Item(StdAct::NestIntoArea, "Nest into the area", None),
             Item(StdAct::MeasureShapes, "Measure…", None),
         ]
     }

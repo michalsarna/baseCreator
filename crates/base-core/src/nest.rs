@@ -100,13 +100,23 @@ impl Sheet {
         (0..=(self.h - m.rows.len()).min(limit)).find_map(|cy| (0..=self.w - m.width).find(|&cx| self.fits(m, cx, cy)).map(|cx| (cx, cy)))
     }
     fn take(&mut self, m: &Mask, cx: usize, cy: usize) {
+        self.block(m, cx as isize, cy as isize);
+    }
+    /// Take the cells of `m` put with its first cell at (`cx`, `cy`), which may lie off the sheet: only what is on it is taken.
+    fn block(&mut self, m: &Mask, cx: isize, cy: isize) {
         for (r, runs) in m.rows.iter().enumerate() {
+            let y = cy + r as isize;
+            if y < 0 || y >= self.h as isize {
+                continue;
+            }
+            let y = y as usize;
             for &(a, b) in runs {
-                for x in a..b {
-                    self.taken[cy + r][cx + x] = true;
+                let (from, to) = ((cx + a as isize).max(0), (cx + b as isize).min(self.w as isize));
+                for x in from..to.max(from) {
+                    self.taken[y][x as usize] = true;
                 }
             }
-            self.recount(cy + r);
+            self.recount(y);
         }
     }
 }
@@ -115,6 +125,21 @@ impl Sheet {
 /// turned, 2 = also upside down, 4 = by quarters, 8 = by eighths): the transform to apply to the part, or `None` for a part that does
 /// not fit (any more). The parts are in the coordinates of the sheet as they are now.
 pub fn nest(parts: &[Vec<Polyline>], area: Rect, gap: f64, turns: u32) -> Vec<Option<Xf>> {
+    nest_ordered(parts, &[], area, gap, turns, Order::BiggestFirst)
+}
+
+/// In which order the parts are put on the sheet.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Order {
+    /// The biggest first (by the area of its box): the most of the sheet is used.
+    BiggestFirst,
+    /// The smallest first: the most parts fit.
+    SmallestFirst,
+}
+
+/// Nest as [`nest`], around `obstacles` (outlines already on the sheet, in its coordinates, which no part may come nearer than `gap`),
+/// the parts in the `order` given.
+pub fn nest_ordered(parts: &[Vec<Polyline>], obstacles: &[Vec<Polyline>], area: Rect, gap: f64, turns: u32, order: Order) -> Vec<Option<Xf>> {
     let (aw, ah) = (area.max.x - area.min.x, area.max.y - area.min.y);
     let mut out = vec![None; parts.len()];
     if !(aw > 0.0 && ah > 0.0) {
@@ -124,12 +149,24 @@ pub fn nest(parts: &[Vec<Polyline>], area: Rect, gap: f64, turns: u32) -> Vec<Op
     let mut sheet = Sheet::new((aw / cell).floor() as usize, (ah / cell).floor() as usize);
     // Grown by half the gap on each part, and by most of a cell so that what the grid misses is never closer than the gap.
     let grow = gap.max(0.0) / 2.0 + cell * 0.75;
+    for o in obstacles {
+        let polys: Vec<Polyline> = o.iter().filter(|p| p.closed && p.pts.len() >= 3).cloned().collect();
+        if let Some(m) = mask_of(&polys, grow, cell) {
+            let (cx, cy) = (((m.corner.x - area.min.x) / cell).floor() as isize, ((m.corner.y - area.min.y) / cell).floor() as isize);
+            // One cell more on every side: the mask of the obstacle does not start on a line of the grid.
+            for (dx, dy) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+                sheet.block(&m, cx + dx, cy + dy);
+            }
+        }
+    }
     let turns = turns.clamp(1, 36);
-    // The biggest first (by the area of its box).
-    let mut order: Vec<usize> = (0..parts.len()).collect();
+    let mut order_of: Vec<usize> = (0..parts.len()).collect();
     let size = |i: usize| crate::design::box_of(&parts[i]).map_or(0.0, |b| (b.max.x - b.min.x) * (b.max.y - b.min.y));
-    order.sort_by(|&a, &b| size(b).total_cmp(&size(a)));
-    for i in order {
+    match order {
+        Order::BiggestFirst => order_of.sort_by(|&a, &b| size(b).total_cmp(&size(a))),
+        Order::SmallestFirst => order_of.sort_by(|&a, &b| size(a).total_cmp(&size(b))),
+    }
+    for i in order_of {
         let polys: Vec<Polyline> = parts[i].iter().filter(|p| p.closed && p.pts.len() >= 3).cloned().collect();
         let Some(centre) = crate::design::box_of(&polys).map(|b| b.center()) else { continue };
         let mut best: Option<(usize, usize, Xf, Mask)> = None;
@@ -151,6 +188,73 @@ pub fn nest(parts: &[Vec<Polyline>], area: Rect, gap: f64, turns: u32) -> Vec<Op
         }
     }
     out
+}
+
+
+/// The outline a part is nested by: its closed outlines, or, when it has open lines (a drawing for a pen, a single line), the convex
+/// hull round all its points, so that it is placed too (a straight line gets a hair of width).
+pub fn outline_of(part: &[Polyline]) -> Vec<Polyline> {
+    if !part.is_empty() && part.iter().all(|p| p.closed && p.pts.len() >= 3) {
+        return part.to_vec();
+    }
+    let pts: Vec<(f64, f64)> = part.iter().flat_map(|p| p.pts.iter().map(|q| (q.x, q.y))).collect();
+    let hull = crate::hull::convex_hull(&pts);
+    let ring = Polyline::new(hull.iter().map(|&(x, y)| Pt::new(x, y)).collect(), true);
+    if hull.len() >= 3 && ring.area().abs() > 1e-6 {
+        return vec![ring];
+    }
+    // A line (or a point): the hull has no inside; a thin box round it.
+    let Some(b) = crate::design::box_of(part) else { return vec![] };
+    let e = 0.05;
+    vec![Polyline::new(vec![Pt::new(b.min.x - e, b.min.y - e), Pt::new(b.max.x + e, b.min.y - e), Pt::new(b.max.x + e, b.max.y + e), Pt::new(b.min.x - e, b.max.y + e)], true)]
+}
+
+/// As many of the parts as fit: nested the biggest first and the smallest first, the way that places more parts is kept (with as many,
+/// the one that covers more). The outlines are taken by [`outline_of`].
+pub fn nest_most(parts: &[Vec<Polyline>], obstacles: &[Vec<Polyline>], area: Rect, gap: f64, turns: u32) -> Vec<Option<Xf>> {
+    let outlines: Vec<Vec<Polyline>> = parts.iter().map(|p| outline_of(p)).collect();
+    let walls: Vec<Vec<Polyline>> = obstacles.iter().map(|p| outline_of(p)).collect();
+    let size = |i: usize| crate::design::box_of(&outlines[i]).map_or(0.0, |b| (b.max.x - b.min.x) * (b.max.y - b.min.y));
+    let score = |places: &[Option<Xf>]| (places.iter().filter(|p| p.is_some()).count(), places.iter().enumerate().filter(|(_, p)| p.is_some()).map(|(i, _)| size(i)).sum::<f64>());
+    let big = nest_ordered(&outlines, &walls, area, gap, turns, Order::BiggestFirst);
+    let small = nest_ordered(&outlines, &walls, area, gap, turns, Order::SmallestFirst);
+    let (a, b) = (score(&big), score(&small));
+    if b.0 > a.0 || (b.0 == a.0 && b.1 > a.1 + 1e-9) {
+        small
+    } else {
+        big
+    }
+}
+
+/// Why the parts cannot be nested in an area.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum AreaError {
+    /// The area is slanted (its corners are not square) or has no size.
+    NotARectangle,
+}
+
+/// Nest as many `parts` as fit into the rectangle with the corners `corners` (in order round it, as a turned or mirrored rectangle
+/// has them), around the `obstacles`, at least `gap` apart: the transform of each part (in the coordinates of the drawing), `None`
+/// for a part that does not fit. The parts are only moved and turned, never mirrored; in a turned area they are laid out along its
+/// sides.
+pub fn nest_in_area(parts: &[Vec<Polyline>], obstacles: &[Vec<Polyline>], corners: [Pt; 4], gap: f64, turns: u32) -> Result<Vec<Option<Xf>>, AreaError> {
+    let (u, v) = (Pt::new(corners[1].x - corners[0].x, corners[1].y - corners[0].y), Pt::new(corners[3].x - corners[0].x, corners[3].y - corners[0].y));
+    let (lu, lv) = (u.x.hypot(u.y), v.x.hypot(v.y));
+    if !(lu > 1e-6 && lv > 1e-6) || ((u.x * v.x + u.y * v.y) / (lu * lv)).abs() > 1e-3 {
+        return Err(AreaError::NotARectangle);
+    }
+    // Into the frame of the area: turned so that its first side lies along x.
+    let angle = u.y.atan2(u.x);
+    let to_local = Xf::rotate(-angle);
+    let back = Xf::rotate(angle);
+    let local: Vec<Pt> = corners.iter().map(|c| to_local.apply(*c)).collect();
+    let (mut min, mut max) = (local[0], local[0]);
+    for p in &local {
+        (min.x, min.y, max.x, max.y) = (min.x.min(p.x), min.y.min(p.y), max.x.max(p.x), max.y.max(p.y));
+    }
+    let moved = |set: &[Vec<Polyline>]| -> Vec<Vec<Polyline>> { set.iter().map(|part| part.iter().map(|p| p.transformed(&to_local)).collect()).collect() };
+    let places = nest_most(&moved(parts), &moved(obstacles), Rect { min, max }, gap, turns);
+    Ok(places.into_iter().map(|x| x.map(|x| to_local.then(x).then(back))).collect())
 }
 
 #[cfg(test)]
@@ -233,4 +337,76 @@ mod tests {
         let boxes = super::super::design::nest_boxes(&[(40.0, 40.0), (40.0, 40.0)], (59.0, 59.0), 1.0, true);
         assert!(boxes.is_none(), "by their boxes they do not fit");
     }
+
+    #[test]
+    fn the_most_parts_win_over_the_biggest_first() {
+        // A 100 x 30 bar and five 20 x 20 squares on 120 x 40: the bar first leaves no room for a square, the squares first fit all five.
+        let mut parts = vec![vec![rect(0.0, 100.0, 100.0, 30.0)]];
+        parts.extend((0..5).map(|i| vec![rect(i as f64 * 30.0, 200.0, 20.0, 20.0)]));
+        let area = sheet(120.0, 40.0);
+        assert_eq!(nest_ordered(&parts, &[], area, 2.0, 1, Order::BiggestFirst).iter().filter(|p| p.is_some()).count(), 1);
+        let places = nest_most(&parts, &[], area, 2.0, 1);
+        assert_eq!(places.iter().filter(|p| p.is_some()).count(), 5, "{places:?}");
+        assert!(places[0].is_none(), "the bar is the one left out");
+        check(&parts, &places, area, 2.0);
+    }
+
+    #[test]
+    fn parts_keep_away_from_what_is_already_in_the_area() {
+        // A 20 x 20 square already stands at the left of a 50 x 20 area: two 12 x 12 squares go to its right, not over it.
+        let wall = vec![rect(0.0, 0.0, 20.0, 20.0)];
+        let parts: Vec<Vec<Polyline>> = (0..2).map(|i| vec![rect(100.0 + i as f64 * 20.0, 100.0, 12.0, 12.0)]).collect();
+        let area = sheet(50.0, 20.0);
+        let places = nest_most(&parts, std::slice::from_ref(&wall), area, 1.0, 1);
+        let placed: Vec<Vec<Polyline>> = parts.iter().zip(&places).filter_map(|(p, x)| x.as_ref().map(|x| moved(p, x))).collect();
+        assert!(!placed.is_empty());
+        for p in &placed {
+            assert!(crate::design::box_of(p).unwrap().min.x >= 20.0 + 1.0 - 0.05, "{p:?}");
+        }
+        let mut all = placed.clone();
+        all.push(wall);
+        let ids: Vec<Option<Xf>> = vec![Some(Xf::IDENTITY); all.len()];
+        check(&all, &ids, area, 1.0);
+    }
+
+    #[test]
+    fn open_lines_are_nested_by_the_band_round_them() {
+        // A zigzag (open) and a single straight line: both are placed, inside the area.
+        let zig = vec![Polyline::new(vec![Pt::new(200.0, 0.0), Pt::new(210.0, 10.0), Pt::new(220.0, 0.0), Pt::new(230.0, 10.0)], false)];
+        let line = vec![Polyline::new(vec![Pt::new(300.0, 0.0), Pt::new(330.0, 0.0)], false)];
+        assert!(nest(&[zig.clone()], sheet(50.0, 50.0), 1.0, 1)[0].is_none(), "the plain nest leaves open lines out");
+        let area = sheet(50.0, 50.0);
+        let places = nest_most(&[zig.clone(), line.clone()], &[], area, 1.0, 1);
+        assert!(places.iter().all(Option::is_some), "{places:?}");
+        for (p, x) in [zig, line].iter().zip(&places) {
+            let b = crate::design::box_of(&moved(p, x.as_ref().unwrap())).unwrap();
+            assert!(b.min.x >= -1e-6 && b.min.y >= -1e-6 && b.max.x <= 50.0 + 1e-6 && b.max.y <= 50.0 + 1e-6, "{b:?}");
+        }
+    }
+
+    #[test]
+    fn a_turned_area_is_filled_along_its_sides() {
+        // A 60 x 40 area turned by 30 degrees about (100, 50); four 15 x 15 squares from far away.
+        let turn = Xf::rotate_about(30f64.to_radians(), Pt::new(100.0, 50.0));
+        let corners = [Pt::new(100.0, 50.0), Pt::new(160.0, 50.0), Pt::new(160.0, 90.0), Pt::new(100.0, 90.0)].map(|c| turn.apply(c));
+        let parts: Vec<Vec<Polyline>> = (0..4).map(|i| vec![rect(500.0 + i as f64 * 30.0, 500.0, 15.0, 15.0)]).collect();
+        let places = nest_in_area(&parts, &[], corners, 2.0, 4).unwrap();
+        assert!(places.iter().all(Option::is_some), "{places:?}");
+        // Back in the frame of the area every part lies inside 60 x 40, and none overlaps another.
+        let back = turn.inverse().unwrap();
+        let local: Vec<Vec<Polyline>> = parts.iter().zip(&places).map(|(p, x)| moved(&moved(p, x.as_ref().unwrap()), &back)).collect();
+        let area = Rect { min: Pt::new(100.0, 50.0), max: Pt::new(160.0, 90.0) };
+        let ids: Vec<Option<Xf>> = vec![Some(Xf::IDENTITY); local.len()];
+        check(&local, &ids, area, 2.0);
+        // Moved and turned only: the squares keep their size and are not mirrored.
+        for (p, x) in parts.iter().zip(&places) {
+            let x = x.as_ref().unwrap();
+            assert!((x.det() - 1.0).abs() < 1e-9, "{x:?}");
+            assert!((moved(p, x)[0].area().abs() - 225.0).abs() < 1e-6);
+        }
+        // A slanted area is refused.
+        let slant = [Pt::new(0.0, 0.0), Pt::new(60.0, 0.0), Pt::new(80.0, 40.0), Pt::new(20.0, 40.0)];
+        assert_eq!(nest_in_area(&parts, &[], slant, 2.0, 4), Err(AreaError::NotARectangle));
+    }
+
 }

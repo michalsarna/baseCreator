@@ -54,7 +54,7 @@ pub struct ToImageDlg {
 
 /// Are there shapes selected, and none of them a picture?
 pub fn can_convert<H: EditorHost + ?Sized>(h: &H) -> bool {
-    let shapes: Vec<_> = h.ed().sel.iter().filter_map(|id| h.scene().shape(*id)).collect();
+    let shapes: Vec<_> = h.ed().sel.iter().filter_map(|id| h.scene().shape(*id)).filter(|s| !s.nest_area).collect();
     !shapes.is_empty() && !shapes.iter().any(|s| matches!(s.kind, Kind::Image(_)))
 }
 
@@ -239,7 +239,7 @@ pub fn open<H: EditorHost + ?Sized>(h: &mut H) {
     if !can_convert(h) {
         return;
     }
-    let ids = h.ed().sel.clone();
+    let ids: Vec<u64> = h.ed().sel.iter().copied().filter(|id| h.scene().shape(*id).is_some_and(|s| !s.nest_area)).collect();
     let polys: Vec<Vec<Polyline>> = ids.iter().filter_map(|id| h.scene().shape(*id)).map(|s| s.polys()).collect();
     match ToImageDlg::new(ids, polys) {
         Some(d) => h.ed_mut().to_image_dlg = Some(d),

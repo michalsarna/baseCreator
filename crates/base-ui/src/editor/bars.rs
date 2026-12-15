@@ -162,7 +162,9 @@ pub fn arrange_bar<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
     let any_locked = sel.iter().any(|id| h.scene().shape(*id).is_some_and(|s| s.locked));
     let grouped = sel.iter().any(|id| h.scene().shape(*id).is_some_and(|s| s.group.is_some()));
     let multi = sel.len() >= 2;
-    let sections: [Vec<(StdAct, bool, &str)>; 4] = [
+    // On with any selection: without an area the button says how to make one.
+    let nest = any_unlocked && !h.ed().locked;
+    let sections: [Vec<(StdAct, bool, &str)>; 5] = [
         vec![
             (StdAct::Align(0), any_unlocked, "Align left"),
             (StdAct::Align(1), any_unlocked, "Align centre (H)"),
@@ -181,6 +183,7 @@ pub fn arrange_bar<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
         ],
         vec![(StdAct::Group, multi, "Group"), (StdAct::Ungroup, grouped, "Ungroup"), (StdAct::Lock, any_unlocked, "Lock"), (StdAct::Unlock, any_locked, "Unlock")],
         vec![(StdAct::ToFront, any_unlocked, "Bring to front"), (StdAct::ToBack, any_unlocked, "Send to back")],
+        vec![(StdAct::NestIntoArea, nest, "Nest into the area: as many selected shapes as fit go into the nesting area (a rectangle made one by a right click), at the gap and turns of Nest shapes…; the rest stays selected where it was.")],
     ];
     let mut chosen = None;
     let out = egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {

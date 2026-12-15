@@ -147,6 +147,7 @@ pub trait EditorCanvas: EditorHost {
         self.paint_work_area(&view);
 
         self.paint_under_shapes(&view);
+        super::nest_area::paint(self, &painter, o);
 
         // ---- shapes ----
         let dim_pictures = self.dim_pictures();
@@ -174,8 +175,10 @@ pub trait EditorCanvas: EditorHost {
         let mut lines = crate::lines::Lines::new(rect);
         for s in &self.scene().shapes {
             let Some(c) = self.shape_color(s.layer) else { continue };
+            // A nesting area is never made: dashed, in a colour of its own, not that of its layer.
+            let c = if s.nest_area { super::nest_area::AREA_INK } else { c };
             let st = Stroke::new(self.ed().grid_prefs.line_width, c);
-            let dashed = self.shape_dashed(s);
+            let dashed = s.nest_area || self.shape_dashed(s);
             for p in s.polys() {
                 let pts: Vec<Pos2> = p.pts.iter().map(|q| self.w2s(o, *q)).collect();
                 if pts.len() < 2 {

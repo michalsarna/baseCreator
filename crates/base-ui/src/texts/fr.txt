@@ -1668,3 +1668,18 @@
 1667|Aperçus sur un produit
 1668|Relâcher DTR après l'ouverture du port
 1669|Pour une carte qui reste en réinitialisation tant que DTR est actif, comme certaines cartes Arduino Mega sous macOS. Laissez désactivé pour les cartes ESP32 : elles pourraient alors rester en réinitialisation.
+1670|Zone d'imbrication
+1671|Faire une zone d'imbrication
+1672|Revenir au rectangle
+1673|Imbriquer dans la zone
+1674|Une zone d'imbrication est un endroit où imbriquer des formes : elle est dessinée en pointillé et n'est jamais gravée, fraisée ni tracée. « Imbriquer dans la zone » dans la barre de droite la remplit avec les formes sélectionnées.
+1675|Imbriquer dans la zone : autant de formes sélectionnées que possible entrent dans la zone d'imbrication (un rectangle le devient par un clic droit), avec l'écart et les rotations d'Imbriquer les formes… ; le reste reste sélectionné à sa place.
+1676|Le rectangle est maintenant une zone d'imbrication : il n'est jamais gravé, fraisé ni tracé. Sélectionnez des formes et utilisez « Imbriquer dans la zone ».
+1677|La zone d'imbrication est de nouveau un rectangle.
+1678|Sélectionnez une seule zone d'imbrication.
+1679|Faites d'abord d'un rectangle une zone d'imbrication : clic droit dessus.
+1680|Il y a plusieurs zones d'imbrication : sélectionnez celle à remplir avec les formes.
+1681|La zone d'imbrication doit être un rectangle à angles droits.
+1682|Rien ne tient dans la zone d'imbrication.
+1683|{} formes imbriquées dans la zone
+1684|{} formes imbriquées dans la zone, {} n'ont pas tenu et restent sélectionnées

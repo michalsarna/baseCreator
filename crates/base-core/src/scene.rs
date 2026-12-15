@@ -35,6 +35,11 @@ pub struct Shape {
     /// A locked shape cannot be moved, edited or deleted; it can still be selected and copied.
     #[serde(default)]
     pub locked: bool,
+    /// A nesting area: a rectangle that is only a place to nest other shapes in. It is drawn dashed and never made: no job, preview,
+    /// export or plot has it ([`Scene::without_nest_areas`]). Only a `Kind::Rect` is one. Not written when off, so a drawing without
+    /// areas is saved as before.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub nest_area: bool,
 }
 
 impl Shape {
@@ -102,6 +107,10 @@ impl Shape {
     }
     /// Convert into editable Bézier contours, baking the transform into the nodes.
     pub fn to_bezier(&mut self) {
+        // A nesting area stays a rectangle: as anything else it could no longer be filled or made a rectangle again.
+        if self.nest_area {
+            return;
+        }
         let xf = self.xf;
         let cs: Vec<Contour> = self.local_contours().iter().map(|c| c.transformed(&xf)).collect();
         self.kind = Kind::Bezier(cs);
@@ -109,7 +118,7 @@ impl Shape {
     }
     /// Convert any shape into a generic path (baking the transform in).
     pub fn bake(&mut self) {
-        if self.is_image() {
+        if self.is_image() || self.nest_area {
             return;
         }
         let polys = self.polys();
@@ -145,7 +154,15 @@ impl Scene {
     /// job is made of. What lies wholly beside the work area (a drawing kept there for later) is never in a preview, and a big one
     /// there no longer makes the preview slow.
     pub fn on_area(&self, w: f64, h: f64) -> Scene {
-        Scene { shapes: self.shapes.iter().filter(|s| Self::lies_on(s, w, h)).cloned().collect(), next_id: self.next_id, next_group: self.next_group }
+        Scene { shapes: self.shapes.iter().filter(|s| !s.nest_area && Self::lies_on(s, w, h)).cloned().collect(), next_id: self.next_id, next_group: self.next_group }
+    }
+
+    /// The scene without its nesting areas: what a job, a preview, an export or a plot is made of. Borrowed when there is none.
+    pub fn without_nest_areas(&self) -> std::borrow::Cow<'_, Scene> {
+        if !self.shapes.iter().any(|s| s.nest_area) {
+            return std::borrow::Cow::Borrowed(self);
+        }
+        std::borrow::Cow::Owned(Scene { shapes: self.shapes.iter().filter(|s| !s.nest_area).cloned().collect(), next_id: self.next_id, next_group: self.next_group })
     }
 
     /// Does shape `s` lie at least partly on a work area of `w` x `h`?
@@ -158,7 +175,7 @@ impl Scene {
     pub fn outside_area(&self, w: f64, h: f64, made: impl Fn(usize) -> bool) -> (usize, usize) {
         const HAIR: f64 = 1e-6;
         let (mut off, mut partly) = (0, 0);
-        for s in self.shapes.iter().filter(|s| made(s.layer)) {
+        for s in self.shapes.iter().filter(|s| !s.nest_area && made(s.layer)) {
             let Some(b) = s.bounds() else { continue };
             if !Self::lies_on(s, w, h) {
                 off += 1;
@@ -171,7 +188,7 @@ impl Scene {
     pub fn add(&mut self, layer: usize, kind: Kind, xf: Xf) -> u64 {
         let id = self.next_id;
         self.next_id += 1;
-        self.shapes.push(Shape { id, layer, kind, xf, group: None, locked: false });
+        self.shapes.push(Shape { id, layer, kind, xf, group: None, locked: false, nest_area: false });
         id
     }
     pub fn add_shape(&mut self, mut s: Shape) -> u64 {
