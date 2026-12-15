@@ -341,8 +341,10 @@ pub trait EditorHost: Sized {
         if let Some(s) = visible().find(|s| s.polys().iter().any(|q| q.dist_to(p) <= tol)) {
             return Some(s.id);
         }
-        // Inside a closed shape: pick the smallest one that contains the point.
+        // Inside a closed shape: pick the smallest one that contains the point. A nesting area is picked by its outline only, so a
+        // drag inside it selects what lies there instead of moving the area.
         visible()
+            .filter(|s| !s.nest_area)
             .filter_map(|s| {
                 let polys = s.polys();
                 let inside = polys.iter().filter(|q| q.closed).fold(false, |a, q| a ^ q.contains(p));
@@ -521,7 +523,8 @@ pub trait EditorHost: Sized {
             .filter(|id| {
                 self.scene().shape(*id).is_some_and(|s| {
                     // Text stays live text until you convert it to curves yourself.
-                    let editable = !s.locked && !matches!(s.kind, Kind::Image { .. } | Kind::Text(_));
+                    // A nesting area keeps its rectangle (it is moved and sized, never edited by nodes).
+                    let editable = !s.locked && !s.nest_area && !matches!(s.kind, Kind::Image { .. } | Kind::Text(_));
                     editable && (!matches!(s.kind, Kind::Bezier(_)) || s.xf != Xf::IDENTITY)
                 })
             })

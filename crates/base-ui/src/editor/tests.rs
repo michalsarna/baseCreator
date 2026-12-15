@@ -1467,6 +1467,26 @@ fn a_rectangle_becomes_a_nesting_area_and_the_selection_is_nested_into_it() {
     h.ed.sel = vec![bar];
     nest_area::nest_into_area(&mut h);
     assert_eq!(h.said(), crate::i18n::tr("Nothing fits in the nesting area."));
+    // A click inside the area does not pick it (only its outline does), so a drag there selects what lies in it.
+    let inside = base_core::geom::Pt::new(a.min.x + 2.0, a.max.y - 2.0);
+    assert_ne!(h.hit_shape(inside), Some(area));
+    let edge = base_core::geom::Pt::new(a.min.x, (a.min.y + a.max.y) / 2.0);
+    assert_eq!(h.hit_shape(edge), Some(area));
+    // Commands that change the kind of a shape leave the area a rectangle (else it could not be filled or switched back).
+    let undo_before = h.undo.len();
+    for act in [StdAct::ToCurves, StdAct::ToPath, StdAct::EditNodes] {
+        h.ed.sel = vec![area];
+        act.run(&mut h);
+        h.ed.tool = Tool::Select;
+        assert!(matches!(h.scene.shape(area).unwrap().kind, Kind::Rect { .. }), "{act:?}");
+    }
+    h.ed.sel = vec![area, squares[0]];
+    StdAct::BoolUnion.run(&mut h);
+    h.offset_selected(2.0, false);
+    h.round_corners(2.0);
+    let s = h.scene.shape(area).expect("still there");
+    assert!(s.nest_area && matches!(s.kind, Kind::Rect { w, h } if w == 100.0 && h == 40.0));
+    let _ = undo_before;
     // Design commands leave the area alone; turning it back makes a plain rectangle.
     h.ed.sel = vec![area];
     assert!(h.design_ids().is_empty());

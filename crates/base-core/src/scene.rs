@@ -107,6 +107,10 @@ impl Shape {
     }
     /// Convert into editable Bézier contours, baking the transform into the nodes.
     pub fn to_bezier(&mut self) {
+        // A nesting area stays a rectangle: as anything else it could no longer be filled or made a rectangle again.
+        if self.nest_area {
+            return;
+        }
         let xf = self.xf;
         let cs: Vec<Contour> = self.local_contours().iter().map(|c| c.transformed(&xf)).collect();
         self.kind = Kind::Bezier(cs);
@@ -114,7 +118,7 @@ impl Shape {
     }
     /// Convert any shape into a generic path (baking the transform in).
     pub fn bake(&mut self) {
-        if self.is_image() {
+        if self.is_image() || self.nest_area {
             return;
         }
         let polys = self.polys();

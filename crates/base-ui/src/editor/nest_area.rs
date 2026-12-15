@@ -15,11 +15,11 @@ pub fn corners(s: &Shape) -> Option<[Pt; 4]> {
     Some([Pt::new(0.0, 0.0), Pt::new(w, 0.0), Pt::new(w, h), Pt::new(0.0, h)].map(|c| s.xf.apply(c)))
 }
 
-/// The selected shapes that can be switched between a rectangle and a nesting area: all of them unlocked rectangles. `None` when the
-/// selection has anything else.
+/// The selected shapes that can be switched between a rectangle and a nesting area: all of them unlocked rectangles (or areas, which
+/// can always be switched back). `None` when the selection has anything else.
 fn switchable<H: EditorHost>(h: &H) -> Option<Vec<u64>> {
     let sel = &h.ed().sel;
-    let ok = !sel.is_empty() && sel.iter().all(|id| h.scene().shape(*id).is_some_and(|s| !s.locked && matches!(s.kind, Kind::Rect { .. })));
+    let ok = !sel.is_empty() && sel.iter().all(|id| h.scene().shape(*id).is_some_and(|s| !s.locked && (s.nest_area || matches!(s.kind, Kind::Rect { .. }))));
     ok.then(|| sel.clone())
 }
 
@@ -89,7 +89,11 @@ pub fn nest_into_area<H: EditorHost>(h: &mut H) {
             return;
         }
     };
-    let Some(corners) = h.scene().shape(area_id).and_then(corners) else { return };
+    let Some(corners) = h.scene().shape(area_id).and_then(corners) else {
+        // Only a rectangle is filled (the editor keeps areas rectangles; an area of another shape can only be switched back).
+        h.say(tr("Make a rectangle a nesting area first: right click on it.").to_string());
+        return;
+    };
     // The parts: the selected unlocked shapes, those of one group together.
     let mut parts: Vec<(Option<u64>, Vec<u64>)> = vec![];
     for id in h.ed().sel.clone() {

@@ -75,7 +75,7 @@ impl Exchange {
 pub trait EditorShapeOps: EditorHost {
     /// Combine the selected shapes (in selection order) with a boolean operation.
     fn bool_op(&mut self, op: BoolOp) {
-        let ids: Vec<u64> = self.ed().sel.iter().copied().filter(|id| self.scene().shape(*id).is_some_and(|s| !s.is_image() && !s.locked)).collect();
+        let ids: Vec<u64> = self.ed().sel.iter().copied().filter(|id| self.scene().shape(*id).is_some_and(|s| !s.is_image() && !s.locked && !s.nest_area)).collect();
         if ids.len() < 2 {
             self.say(tr("Select at least two shapes (not images).").to_string());
             return;
@@ -101,7 +101,7 @@ pub trait EditorShapeOps: EditorHost {
     /// (`join`), or only close the paths whose two ends are within `tol` (`!join`).
     fn join_selected(&mut self, tol: f64, join: bool) {
         use base_core::export::contours_of;
-        let ids: Vec<u64> = self.ed().sel.iter().copied().filter(|id| self.scene().shape(*id).is_some_and(|s| !s.is_image() && !s.locked)).collect();
+        let ids: Vec<u64> = self.ed().sel.iter().copied().filter(|id| self.scene().shape(*id).is_some_and(|s| !s.is_image() && !s.locked && !s.nest_area)).collect();
         // The contours of each layer.
         let mut layers: Vec<(usize, Vec<Contour>)> = vec![];
         for id in &ids {
@@ -144,7 +144,7 @@ pub trait EditorShapeOps: EditorHost {
 
     /// Add the notches of dogbone (or T-bone) corners to the selected shapes, for a round bit of radius `r`.
     fn dogbone_selected(&mut self, r: f64, tbone: bool) {
-        let ids: Vec<u64> = self.ed().sel.iter().copied().filter(|id| self.scene().shape(*id).is_some_and(|s| !s.is_image() && !s.locked)).collect();
+        let ids: Vec<u64> = self.ed().sel.iter().copied().filter(|id| self.scene().shape(*id).is_some_and(|s| !s.is_image() && !s.locked && !s.nest_area)).collect();
         let mut made: Vec<(u64, usize, Vec<base_core::geom::Polyline>)> = vec![];
         for id in &ids {
             let Some(s) = self.scene().shape(*id) else { continue };
@@ -260,7 +260,8 @@ pub trait EditorShapeOps: EditorHost {
 
     /// Offset the outlines of the selected shapes by `d` mm (negative shrinks).
     fn offset_selected(&mut self, d: f64, keep_original: bool) {
-        let ids: Vec<u64> = self.ed().sel.clone();
+        // A nesting area is neither offset nor taken away.
+        let ids: Vec<u64> = self.ed().sel.iter().copied().filter(|id| self.scene().shape(*id).is_some_and(|s| !s.nest_area)).collect();
         let mut created: Vec<(usize, Vec<base_core::geom::Polyline>)> = vec![];
         for id in &ids {
             let Some(s) = self.scene().shape(*id) else { continue };
@@ -293,7 +294,7 @@ pub trait EditorShapeOps: EditorHost {
         }
         let seg = |id: u64| -> Option<(u64, (Pt, Pt))> {
             let s = self.scene().shape(id)?;
-            if s.is_image() {
+            if s.is_image() || s.nest_area {
                 return None;
             }
             let cs: Vec<Contour> = s.local_contours().iter().map(|c| c.transformed(&s.xf)).collect();
@@ -322,7 +323,7 @@ pub trait EditorShapeOps: EditorHost {
             self.say(tr("Joined the two lines with a rounded corner.").to_string());
             return;
         }
-        let ids: Vec<u64> = self.scene().unlocked_ids(&self.ed().sel).into_iter().filter(|id| self.scene().shape(*id).is_some_and(|s| !s.is_image())).collect();
+        let ids: Vec<u64> = self.scene().unlocked_ids(&self.ed().sel).into_iter().filter(|id| self.scene().shape(*id).is_some_and(|s| !s.is_image() && !s.nest_area)).collect();
         if ids.is_empty() {
             self.say(tr("Select shapes to round first.").to_string());
             return;
@@ -358,7 +359,7 @@ pub trait EditorShapeOps: EditorHost {
         self.checkpoint();
         for id in self.ed().sel.clone() {
             if let Some(s) = self.scene_mut().unlocked_mut(id) {
-                if !s.is_image() {
+                if !s.is_image() && !s.nest_area {
                     s.to_bezier();
                 }
             }
