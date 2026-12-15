@@ -1668,3 +1668,18 @@
 1667|Pratinjau pada produk
 1668|Lepaskan DTR setelah port dibuka
 1669|Untuk papan yang tetap dalam reset selama DTR aktif, seperti beberapa papan Arduino Mega di macOS. Biarkan nonaktif untuk papan ESP32: papan itu bisa tetap dalam reset.
+1670|Area susun
+1671|Jadikan area susun
+1672|Kembali ke persegi panjang
+1673|Susun ke area
+1674|Area susun adalah tempat untuk menyusun bentuk: digambar putus-putus dan tidak pernah diukir, difrais, atau diplot. „Susun ke area“ di bilah kanan mengisinya dengan bentuk yang dipilih.
+1675|Susun ke area: sebanyak mungkin bentuk terpilih yang muat masuk ke area susun (persegi panjang dijadikan area dengan klik kanan), dengan jarak dan putaran dari Susun bentuk…; sisanya tetap terpilih di tempatnya.
+1676|Persegi panjang ini sekarang area susun: tidak pernah diukir, difrais, atau diplot. Pilih bentuk lalu gunakan „Susun ke area“.
+1677|Area susun kembali menjadi persegi panjang.
+1678|Pilih hanya satu area susun.
+1679|Jadikan dulu sebuah persegi panjang area susun: klik kanan padanya.
+1680|Ada beberapa area susun: pilih yang akan diisi bersama bentuknya.
+1681|Area susun harus berupa persegi panjang bersudut siku-siku.
+1682|Tidak ada yang muat di area susun.
+1683|{} bentuk disusun ke area
+1684|{} bentuk disusun ke area, {} tidak muat dan tetap terpilih

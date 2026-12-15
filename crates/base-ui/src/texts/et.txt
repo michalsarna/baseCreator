@@ -1668,3 +1668,18 @@
 1667|Eelvaated tootel
 1668|Vabasta DTR pärast pordi avamist
 1669|Plaadile, mis jääb lähtestusse, kuni DTR on seatud, näiteks mõned Arduino Mega plaadid macOS-is. ESP32 plaatide puhul jäta välja: need võivad siis lähtestusse jääda.
+1670|Paigutusala
+1671|Tee paigutusalaks
+1672|Tagasi ristkülikuks
+1673|Paiguta alasse
+1674|Paigutusala on koht kujundite paigutamiseks: see joonistatakse katkendjoonega ja seda ei graveerita, freesita ega joonistata kunagi. Parema riba „Paiguta alasse“ täidab selle valitud kujunditega.
+1675|Paiguta alasse: paigutusalasse läheb nii palju valitud kujundeid, kui mahub (ristkülik muudetakse alaks paremklõpsuga), akna Paiguta kujundid (nesting)… vahe ja pööretega; ülejäänud jäävad valituks oma kohale.
+1676|Ristkülik on nüüd paigutusala: seda ei graveerita, freesita ega joonistata kunagi. Valige kujundid ja kasutage „Paiguta alasse“.
+1677|Paigutusala on jälle ristkülik.
+1678|Valige ainult üks paigutusala.
+1679|Tehke kõigepealt ristkülikust paigutusala: paremklõpsake seda.
+1680|Paigutusalasid on mitu: valige täidetav koos kujunditega.
+1681|Paigutusala peab olema täisnurkadega ristkülik.
+1682|Paigutusalasse ei mahu midagi.
+1683|Alasse paigutatud kujundeid: {}
+1684|Alasse paigutatud kujundeid: {}, ei mahtunud (jäävad valituks): {}

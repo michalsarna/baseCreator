@@ -1668,3 +1668,18 @@
 1667|Previsualitzacions en un producte
 1668|Allibera el DTR després d'obrir el port
 1669|Per a una placa que es queda en reinici mentre el DTR està activat, com algunes plaques Arduino Mega a macOS. Deixeu-ho desactivat per a les plaques ESP32: es podrien quedar en reinici.
+1670|Àrea d'encaix
+1671|Converteix en àrea d'encaix
+1672|Torna a rectangle
+1673|Encaixa a l'àrea
+1674|Una àrea d'encaix és un lloc on encaixar formes: es dibuixa discontínua i mai no es grava, es fresa ni es traça. «Encaixa a l'àrea» de la barra dreta l'omple amb les formes seleccionades.
+1675|Encaixa a l'àrea: hi entren tantes formes seleccionades com hi càpiguen (un rectangle es converteix en àrea amb el clic dret), amb la separació i els girs d'Encaixa les formes…; la resta queda seleccionada al seu lloc.
+1676|El rectangle ara és una àrea d'encaix: mai no es grava, es fresa ni es traça. Seleccioneu formes i feu servir «Encaixa a l'àrea».
+1677|L'àrea d'encaix torna a ser un rectangle.
+1678|Seleccioneu només una àrea d'encaix.
+1679|Primer convertiu un rectangle en àrea d'encaix: feu-hi clic dret.
+1680|Hi ha diverses àrees d'encaix: seleccioneu la que s'ha d'omplir juntament amb les formes.
+1681|L'àrea d'encaix ha de ser un rectangle amb angles rectes.
+1682|No hi cap res a l'àrea d'encaix.
+1683|{} formes encaixades a l'àrea
+1684|{} formes encaixades a l'àrea, {} no hi cabien i queden seleccionades

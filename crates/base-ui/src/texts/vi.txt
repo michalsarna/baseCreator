@@ -1668,3 +1668,18 @@
 1667|Xem trước trên sản phẩm
 1668|Nhả DTR sau khi mở cổng
 1669|Dành cho bo mạch bị giữ ở trạng thái reset khi DTR bật, như một số bo Arduino Mega trên macOS. Hãy để tắt với bo ESP32: chúng có thể bị giữ ở trạng thái reset.
+1670|Vùng xếp hình
+1671|Biến thành vùng xếp hình
+1672|Trở lại hình chữ nhật
+1673|Xếp vào vùng
+1674|Vùng xếp hình là chỗ để xếp các hình: được vẽ nét đứt và không bao giờ được khắc, phay hay vẽ bằng máy. „Xếp vào vùng“ trên thanh bên phải sẽ lấp đầy nó bằng các hình đã chọn.
+1675|Xếp vào vùng: càng nhiều hình đã chọn vừa thì càng được đưa vào vùng xếp hình (nhấp chuột phải để biến một hình chữ nhật thành vùng), với khoảng cách và góc xoay của Xếp hình…; phần còn lại vẫn được chọn tại chỗ.
+1676|Hình chữ nhật giờ là vùng xếp hình: không bao giờ được khắc, phay hay vẽ bằng máy. Chọn các hình rồi dùng „Xếp vào vùng“.
+1677|Vùng xếp hình đã trở lại là hình chữ nhật.
+1678|Chỉ chọn một vùng xếp hình.
+1679|Trước hết hãy biến một hình chữ nhật thành vùng xếp hình: nhấp chuột phải vào nó.
+1680|Có nhiều vùng xếp hình: hãy chọn vùng cần lấp cùng với các hình.
+1681|Vùng xếp hình phải là hình chữ nhật có các góc vuông.
+1682|Không có gì vừa trong vùng xếp hình.
+1683|Đã xếp {} hình vào vùng
+1684|Đã xếp {} hình vào vùng, {} hình không vừa và vẫn được chọn

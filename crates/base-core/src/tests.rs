@@ -313,17 +313,17 @@ fn xf_inverse_roundtrip() {
 #[test]
 fn crossing_selection_touches_partially_overlapped_shapes() {
     let area = Rect { min: Pt::new(0.0, 0.0), max: Pt::new(10.0, 10.0) };
-    let rect_at = |x: f64, y: f64, s: f64| Shape { id: 1, layer: 0, kind: Kind::Rect { w: s, h: s }, xf: Xf::translate(x, y), group: None, locked: false };
+    let rect_at = |x: f64, y: f64, s: f64| Shape { id: 1, layer: 0, kind: Kind::Rect { w: s, h: s }, xf: Xf::translate(x, y), group: None, locked: false, nest_area: false };
     assert!(rect_at(5.0, 5.0, 20.0).intersects_rect(&area), "partial overlap");
     assert!(rect_at(2.0, 2.0, 3.0).intersects_rect(&area), "fully inside");
     assert!(rect_at(-50.0, -50.0, 200.0).intersects_rect(&area), "area fully inside a big shape");
     assert!(!rect_at(11.0, 11.0, 5.0).intersects_rect(&area), "outside");
     // A diagonal line whose bounding box overlaps the area but which misses it.
-    let line = Shape { id: 2, layer: 0, kind: Kind::Path(vec![Polyline::new(vec![Pt::new(-1.0, 8.0), Pt::new(8.0, 20.0)], false)]), xf: Xf::IDENTITY, group: None, locked: false };
+    let line = Shape { id: 2, layer: 0, kind: Kind::Path(vec![Polyline::new(vec![Pt::new(-1.0, 8.0), Pt::new(8.0, 20.0)], false)]), xf: Xf::IDENTITY, group: None, locked: false, nest_area: false };
     assert!(!line.intersects_rect(&Rect { min: Pt::new(0.0, 0.0), max: Pt::new(3.0, 3.0) }));
     assert!(line.intersects_rect(&area));
     // A line crossing straight through the area with no vertex inside it.
-    let through = Shape { id: 3, layer: 0, kind: Kind::Path(vec![Polyline::new(vec![Pt::new(-5.0, 5.0), Pt::new(15.0, 5.0)], false)]), xf: Xf::IDENTITY, group: None, locked: false };
+    let through = Shape { id: 3, layer: 0, kind: Kind::Path(vec![Polyline::new(vec![Pt::new(-5.0, 5.0), Pt::new(15.0, 5.0)], false)]), xf: Xf::IDENTITY, group: None, locked: false, nest_area: false };
     assert!(through.intersects_rect(&area));
 }
 
@@ -410,7 +410,7 @@ fn text_produces_outlines() {
     let t = TextData { text: "Hi".into(), size: 10.0, ..TextData::default() };
     let c = text::contours(&t);
     assert!(c.len() >= 3, "{}", c.len());
-    let s = Shape { id: 1, layer: 0, kind: Kind::Text(t), xf: Xf::IDENTITY, group: None, locked: false };
+    let s = Shape { id: 1, layer: 0, kind: Kind::Text(t), xf: Xf::IDENTITY, group: None, locked: false, nest_area: false };
     let b = s.bounds().unwrap();
     assert!(b.width() > 5.0 && b.height() > 4.0 && b.height() < 12.0, "{:?}", b);
 }
@@ -822,4 +822,32 @@ fn inset_rings_take_every_island_by_itself() {
     let ring = [sq(0.0, 0.0, 40.0), sq(10.0, 10.0, 20.0)];
     let r = ops::inset_rings(&ring, 1.0, 1000);
     assert!(r.iter().all(|p| p.pts.iter().all(|q| !(q.x > 10.5 && q.x < 29.5 && q.y > 10.5 && q.y < 29.5))), "nothing in the hole");
+}
+
+#[test]
+fn a_nesting_area_is_never_made_and_saved_only_when_there_is_one() {
+    let mut scene = Scene::default();
+    let part = scene.add(0, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(5.0, 5.0));
+    let area = scene.add(0, Kind::Rect { w: 100.0, h: 50.0 }, Xf::IDENTITY);
+    // Without an area the file is as before: no word of areas in it.
+    let plain = project::Project::new(scene.clone()).to_json();
+    assert!(!plain.contains("nest_area"), "a drawing without areas is saved as before");
+    assert!(matches!(scene.without_nest_areas(), std::borrow::Cow::Borrowed(_)));
+    scene.shape_mut(area).unwrap().nest_area = true;
+    // Never in a job, a preview or an export, but kept in the drawing and in the file.
+    let ids = |s: &Scene| s.shapes.iter().map(|s| s.id).collect::<Vec<_>>();
+    assert_eq!(ids(&scene.on_area(300.0, 200.0)), [part]);
+    assert_eq!(ids(&scene.without_nest_areas()), [part]);
+    assert_eq!(scene.outside_area(10.0, 10.0, |_| true), (0, 1), "only the part counts as reaching beyond the work area");
+    let svg = export::svg(&scene, &[], 300.0, 200.0, &|_| "Layer".into(), &|_| [0, 0, 0]);
+    assert_eq!(svg.matches("<path").count(), 1, "{svg}");
+    let mut only_part = scene.clone();
+    only_part.shapes.retain(|s| s.id == part);
+    let mut drawn = scene.clone();
+    drawn.shape_mut(area).unwrap().nest_area = false;
+    assert_eq!(export::hpgl(&scene, &[], 200.0), export::hpgl(&only_part, &[], 200.0), "the area is not plotted");
+    assert_ne!(export::hpgl(&drawn, &[], 200.0), export::hpgl(&only_part, &[], 200.0), "a plain rectangle is");
+    let back = project::Project::from_json(&project::Project::new(scene.clone()).to_json()).unwrap();
+    assert!(back.scene.shape(area).unwrap().nest_area);
+    assert!(!back.scene.shape(part).unwrap().nest_area);
 }

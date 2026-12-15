@@ -1668,3 +1668,18 @@
 1667|Ürün önizlemeleri
 1668|Port açıldıktan sonra DTR'yi bırak
 1669|DTR etkin olduğu sürece sıfırlamada kalan bir kart için, örneğin macOS'taki bazı Arduino Mega kartları. ESP32 kartlarında kapalı bırakın: o zaman sıfırlamada kalabilirler.
+1670|Yerleştirme alanı
+1671|Yerleştirme alanı yap
+1672|Dikdörtgene geri dön
+1673|Alana yerleştir
+1674|Yerleştirme alanı şekillerin yerleştirildiği bir yerdir: kesik çizgiyle çizilir ve hiçbir zaman kazınmaz, frezelenmez veya çizdirilmez. Sağ çubuktaki „Alana yerleştir“ onu seçili şekillerle doldurur.
+1675|Alana yerleştir: seçili şekillerden sığabildiği kadarı yerleştirme alanına girer (bir dikdörtgen sağ tıklamayla alan yapılır), Şekilleri yerleştir… penceresinin aralığı ve dönüşleriyle; kalanlar yerinde seçili kalır.
+1676|Dikdörtgen artık bir yerleştirme alanı: hiçbir zaman kazınmaz, frezelenmez veya çizdirilmez. Şekilleri seçip „Alana yerleştir“i kullanın.
+1677|Yerleştirme alanı yeniden dikdörtgen oldu.
+1678|Yalnızca bir yerleştirme alanı seçin.
+1679|Önce bir dikdörtgeni yerleştirme alanı yapın: üzerine sağ tıklayın.
+1680|Birden çok yerleştirme alanı var: doldurulacak olanı şekillerle birlikte seçin.
+1681|Yerleştirme alanı dik açılı bir dikdörtgen olmalıdır.
+1682|Yerleştirme alanına hiçbir şey sığmıyor.
+1683|Alana yerleştirilen şekil: {}
+1684|Alana yerleştirilen şekil: {}, sığmayan (seçili kalır): {}

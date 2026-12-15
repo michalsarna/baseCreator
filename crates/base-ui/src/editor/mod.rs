@@ -20,6 +20,7 @@ mod shape_ops;
 pub mod ruler;
 pub mod text_ui;
 pub mod work_axes;
+pub mod nest_area;
 
 pub use bars::{arrange_bar, dims_button, palette_button_size, tool_button, tool_palette};
 pub(crate) use bars::disable_without_drawing;

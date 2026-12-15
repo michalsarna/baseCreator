@@ -593,6 +593,8 @@ pub fn png_of(im: &ImageData) -> Option<Vec<u8>> {
 /// layer of the same number, one cut setting (or MillMage layer) for each layer used. `area` is the work area (width, height) in
 /// millimetres: LightBurn's Y counts up from the bottom.
 pub fn write(scene: &Scene, ids: &[u64], area: (f64, f64), layers: &LayerInfo, flavor: Flavor) -> String {
+    // A nesting area is only a place to nest shapes in: never written out.
+    let scene = &*scene.without_nest_areas();
     use std::fmt::Write;
     let picked = |x: &&crate::scene::Shape| ids.is_empty() || ids.contains(&x.id);
     let mut used: Vec<usize> = scene.shapes.iter().filter(picked).map(|x| x.layer).collect();

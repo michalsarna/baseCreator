@@ -1668,3 +1668,18 @@
 1667|Náhľady na produkte
 1668|Uvoľniť DTR po otvorení portu
 1669|Pre dosku, ktorá zostáva v resete, kým je DTR nastavený, napríklad niektoré dosky Arduino Mega v macOS. Pri doskách ESP32 nechajte vypnuté: mohli by potom zostať v resete.
+1670|Oblasť pre nesting
+1671|Urobiť oblasť pre nesting
+1672|Späť na obdĺžnik
+1673|Rozmiestniť do oblasti
+1674|Oblasť pre nesting je miesto na rozmiestnenie tvarov: kreslí sa čiarkovane a nikdy sa nevypaľuje, nefrézuje ani nekreslí. „Rozmiestniť do oblasti“ na pravej lište ju vyplní vybranými tvarmi.
+1675|Rozmiestniť do oblasti: do oblasti pre nesting sa zmestí čo najviac vybraných tvarov (obdĺžnik sa ňou stane pravým kliknutím), s medzerou a otáčaním z okna Rozmiestniť tvary (nesting)…; zvyšok zostane vybraný na svojom mieste.
+1676|Obdĺžnik je teraz oblasť pre nesting: nikdy sa nevypaľuje, nefrézuje ani nekreslí. Vyberte tvary a použite „Rozmiestniť do oblasti“.
+1677|Oblasť pre nesting je opäť obdĺžnik.
+1678|Vyberte len jednu oblasť pre nesting.
+1679|Najprv urobte z obdĺžnika oblasť pre nesting: kliknite naň pravým tlačidlom.
+1680|Oblastí pre nesting je niekoľko: vyberte tú, ktorú vyplniť, spolu s tvarmi.
+1681|Oblasť pre nesting musí byť obdĺžnik s pravými uhlami.
+1682|Do oblasti pre nesting sa nič nezmestí.
+1683|Tvarov rozmiestnených do oblasti: {}
+1684|Tvarov rozmiestnených do oblasti: {}, nezmestilo sa (zostávajú vybrané): {}

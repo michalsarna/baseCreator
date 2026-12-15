@@ -1409,3 +1409,67 @@ fn a_click_on_the_line_of_the_selected_object_swaps_its_handles() {
     click(&mut h, Pt::new(100.0, 20.0));
     assert_eq!(h.ed.sel, vec![other], "a click on another object selects it");
 }
+
+#[test]
+fn a_rectangle_becomes_a_nesting_area_and_the_selection_is_nested_into_it() {
+    use crate::menu::StdAct;
+    let mut h = Host::default();
+    // A 100 x 40 rectangle turned by a quarter about (200, 0) (it stands 40 wide and 100 high), and parts far away: six 15 x 15 squares,
+    // which fit two by three, and a 120 x 10 bar, which never does.
+    let area = h.scene.add(0, Kind::Rect { w: 100.0, h: 40.0 }, Xf::rotate_about(std::f64::consts::FRAC_PI_2, base_core::geom::Pt::new(200.0, 0.0)));
+    let squares: Vec<u64> = (0..6).map(|i| h.scene.add(1, Kind::Rect { w: 15.0, h: 15.0 }, Xf::translate(400.0 + i as f64 * 20.0, 300.0))).collect();
+    let bar = h.scene.add(1, Kind::Rect { w: 120.0, h: 10.0 }, Xf::translate(400.0, 400.0));
+    // Nothing to nest into yet.
+    h.ed.sel = squares.clone();
+    assert!(!StdAct::NestIntoArea.enabled(&h));
+    nest_area::nest_into_area(&mut h);
+    assert_eq!(h.said(), crate::i18n::tr("Make a rectangle a nesting area first: right click on it."));
+    // The switch takes rectangles only; it makes the area and turns it back.
+    h.ed.sel = vec![area, squares[0]];
+    assert!(StdAct::ToggleNestArea.enabled(&h), "two rectangles");
+    h.ed.sel = vec![area];
+    assert_eq!(nest_area::switch_label(&h), "Make nesting area");
+    StdAct::ToggleNestArea.run(&mut h);
+    assert!(h.scene.shape(area).unwrap().nest_area);
+    assert_eq!(nest_area::switch_label(&h), "Back to a rectangle");
+    assert_eq!(StdAct::ToggleNestArea.checked(&h), Some(true));
+    // The area is drawn (dashed, with its name) without trouble.
+    let ctx = egui::Context::default();
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+        egui::CentralPanel::no_frame().show(ui, |ui| h.canvas(ui));
+    });
+    out.textures_delta.clear();
+    // Nest: the squares go in, the bar stays where it was and stays selected; one step of undo.
+    let undo_before = h.undo.len();
+    let mut sel = squares.clone();
+    sel.push(bar);
+    h.ed.sel = sel;
+    assert!(StdAct::NestIntoArea.enabled(&h));
+    StdAct::NestIntoArea.run(&mut h);
+    assert_eq!(h.undo.len(), undo_before + 1);
+    assert_eq!(h.ed.sel, vec![bar], "{}", h.said());
+    assert_eq!(h.scene.shape(bar).unwrap().xf, Xf::translate(400.0, 400.0));
+    // Inside the area (turned by a quarter, so its box is the area itself: 40 wide, 100 high).
+    let a = h.scene.shape(area).unwrap().bounds().unwrap();
+    assert!(((a.max.x - a.min.x) - 40.0).abs() < 1e-6 && ((a.max.y - a.min.y) - 100.0).abs() < 1e-6, "{a:?}");
+    for id in &squares {
+        let b = h.scene.shape(*id).unwrap().bounds().unwrap();
+        assert!(b.min.x >= a.min.x - 1e-6 && b.max.x <= a.max.x + 1e-6 && b.min.y >= a.min.y - 1e-6 && b.max.y <= a.max.y + 1e-6, "{id}: {b:?} in {a:?}");
+    }
+    for (i, a) in squares.iter().enumerate() {
+        for b in &squares[i + 1..] {
+            let (p, q) = (h.scene.shape(*a).unwrap().bounds().unwrap(), h.scene.shape(*b).unwrap().bounds().unwrap());
+            assert!(p.max.x <= q.min.x + 1e-6 || q.max.x <= p.min.x + 1e-6 || p.max.y <= q.min.y + 1e-6 || q.max.y <= p.min.y + 1e-6, "{a} and {b} overlap");
+        }
+    }
+    assert!(!h.scene.shape(area).unwrap().nest_area || h.scene.shape(area).unwrap().xf == Xf::rotate_about(std::f64::consts::FRAC_PI_2, base_core::geom::Pt::new(200.0, 0.0)), "the area itself does not move");
+    // Nesting again keeps clear of what is in the area now: nothing more fits.
+    h.ed.sel = vec![bar];
+    nest_area::nest_into_area(&mut h);
+    assert_eq!(h.said(), crate::i18n::tr("Nothing fits in the nesting area."));
+    // Design commands leave the area alone; turning it back makes a plain rectangle.
+    h.ed.sel = vec![area];
+    assert!(h.design_ids().is_empty());
+    StdAct::ToggleNestArea.run(&mut h);
+    assert!(!h.scene.shape(area).unwrap().nest_area);
+}

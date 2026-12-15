@@ -1668,3 +1668,18 @@
 1667|Réamhamhairc ar tháirge
 1668|Scaoil DTR tar éis an port a oscailt
 1669|Do chlár a fhanann in athshocrú fad atá DTR socraithe, mar roinnt clár Arduino Mega ar macOS. Fág múchta é do chláir ESP32: d'fhéadfaidís fanacht in athshocrú ansin.
+1670|Limistéar neadaithe
+1671|Déan limistéar neadaithe de
+1672|Ar ais go dronuilleog
+1673|Neadaigh sa limistéar
+1674|Is áit é limistéar neadaithe chun cruthanna a neadú ann: tarraingítear le líne bhriste é agus ní ghreanntar, ní mhuileann ná ní bhreactar riamh é. Líonann „Neadaigh sa limistéar“ ar an mbarra ar dheis é leis na cruthanna roghnaithe.
+1675|Neadaigh sa limistéar: téann an oiread cruthanna roghnaithe agus a luíonn isteach sa limistéar neadaithe (déantar limistéar de dhronuilleog le cliceáil dheis), leis an mbearna agus na casaí ó Neadaigh cruthanna…; fanann an chuid eile roghnaithe ina háit.
+1676|Is limistéar neadaithe an dronuilleog anois: ní ghreanntar, ní mhuileann ná ní bhreactar riamh í. Roghnaigh cruthanna agus úsáid „Neadaigh sa limistéar“.
+1677|Is dronuilleog arís an limistéar neadaithe.
+1678|Roghnaigh limistéar neadaithe amháin.
+1679|Déan limistéar neadaithe de dhronuilleog ar dtús: cliceáil ar dheis air.
+1680|Tá roinnt limistéar neadaithe ann: roghnaigh an ceann le líonadh mar aon leis na cruthanna.
+1681|Caithfidh an limistéar neadaithe a bheith ina dhronuilleog le dronuillinneacha.
+1682|Ní luíonn aon rud sa limistéar neadaithe.
+1683|Cruthanna neadaithe sa limistéar: {}
+1684|Cruthanna neadaithe sa limistéar: {}, níor luigh (fanann roghnaithe): {}

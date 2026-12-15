@@ -1668,3 +1668,18 @@
 1667|Predogledi na izdelku
 1668|Sprosti DTR po odprtju vrat
 1669|Za ploščo, ki ostane v ponastavitvi, dokler je DTR nastavljen, na primer nekatere plošče Arduino Mega v macOS. Za plošče ESP32 pustite izklopljeno: lahko bi ostale v ponastavitvi.
+1670|Območje za razporejanje
+1671|Spremeni v območje za razporejanje
+1672|Nazaj v pravokotnik
+1673|Razporedi v območje
+1674|Območje za razporejanje je prostor za razporejanje oblik: riše se črtkano in se nikoli ne gravira, rezka ali riše s strojem. »Razporedi v območje« v desni vrstici ga zapolni z izbranimi oblikami.
+1675|Razporedi v območje: v območje za razporejanje gre toliko izbranih oblik, kolikor jih gre (pravokotnik to postane z desnim klikom), z razmikom in vrtenji iz Razporedi oblike (nesting)…; preostale ostanejo izbrane na svojem mestu.
+1676|Pravokotnik je zdaj območje za razporejanje: nikoli se ne gravira, rezka ali riše s strojem. Izberite oblike in uporabite »Razporedi v območje«.
+1677|Območje za razporejanje je spet pravokotnik.
+1678|Izberite samo eno območje za razporejanje.
+1679|Najprej spremenite pravokotnik v območje za razporejanje: kliknite ga z desno tipko.
+1680|Območij za razporejanje je več: izberite tisto, ki ga je treba zapolniti, skupaj z oblikami.
+1681|Območje za razporejanje mora biti pravokotnik s pravimi koti.
+1682|V območje za razporejanje ne gre nič.
+1683|Oblik razporejenih v območje: {}
+1684|Oblik razporejenih v območje: {}, ni šlo (ostanejo izbrane): {}

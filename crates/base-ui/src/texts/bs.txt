@@ -1668,3 +1668,18 @@
 1667|Pregledi na proizvodu
 1668|Otpusti DTR nakon otvaranja porta
 1669|Za ploču koja ostaje u resetu dok je DTR postavljen, kao neke Arduino Mega ploče na macOS-u. Ostavite isključeno za ESP32 ploče: one tada mogu ostati u resetu.
+1670|Područje za raspoređivanje
+1671|Pretvori u područje za raspoređivanje
+1672|Nazad u pravougaonik
+1673|Rasporedi u područje
+1674|Područje za raspoređivanje je mjesto za slaganje oblika: crta se isprekidano i nikad se ne gravira, glođe niti crta. „Rasporedi u područje“ na desnoj traci ga popunjava odabranim oblicima.
+1675|Rasporedi u područje: u područje za raspoređivanje ide onoliko odabranih oblika koliko stane (pravougaonik to postaje desnim klikom), s razmakom i okretima iz Rasporedi oblike…; ostali ostaju odabrani na svom mjestu.
+1676|Pravougaonik je sada područje za raspoređivanje: nikad se ne gravira, glođe niti crta. Odaberite oblike i koristite „Rasporedi u područje“.
+1677|Područje za raspoređivanje je ponovo pravougaonik.
+1678|Odaberite samo jedno područje za raspoređivanje.
+1679|Prvo pretvorite pravougaonik u područje za raspoređivanje: kliknite ga desnim klikom.
+1680|Postoji više područja za raspoređivanje: odaberite ono koje treba popuniti zajedno s oblicima.
+1681|Područje za raspoređivanje mora biti pravougaonik s pravim uglovima.
+1682|Ništa ne stane u područje za raspoređivanje.
+1683|Raspoređeno oblika u područje: {}
+1684|Raspoređeno oblika u područje: {}, nije stalo (ostaju odabrani): {}

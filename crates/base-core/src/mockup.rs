@@ -186,6 +186,8 @@ pub struct Obj {
 
 /// The objects of the drawing, in the order of the drawing.
 pub fn objects(scene: &Scene) -> Vec<Obj> {
+    // A nesting area is only a place to nest shapes in: never written out.
+    let scene = &*scene.without_nest_areas();
     let mut out: Vec<Obj> = vec![];
     for s in &scene.shapes {
         let key = match s.group {

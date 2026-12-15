@@ -56,6 +56,8 @@ fn path_data(cs: &[Contour]) -> String {
 /// An SVG of the shapes `ids` (all the shapes when `ids` is empty), `w` × `h` millimetres, one path per shape in the colour of its
 /// layer (`color(layer)`), with the layer in a group named by `layer_name`.
 pub fn svg(scene: &Scene, ids: &[u64], w: f64, h: f64, layer_name: &dyn Fn(usize) -> String, color: &dyn Fn(usize) -> [u8; 3]) -> String {
+    // A nesting area is only a place to nest shapes in: never written out.
+    let scene = &*scene.without_nest_areas();
     let mut s = String::new();
     let _ = write!(s, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"{w}mm\" height=\"{h}mm\" viewBox=\"0 0 {w} {h}\">\n");
     let mut layers: Vec<usize> = scene.shapes.iter().filter(|x| ids.is_empty() || ids.contains(&x.id)).map(|x| x.layer).collect();
@@ -89,6 +91,8 @@ pub fn svg(scene: &Scene, ids: &[u64], w: f64, h: f64, layer_name: &dyn Fn(usize
 /// A DXF of the old kind (R12, `AC1009`, ASCII, millimetres; *legacy* in LightBurn) of the shapes `ids` (all when empty): one DXF layer for each layer of the project, named by
 /// `layer_name`; the curves are flattened to within 0.01 mm. `area_h` is the height of the work area: the scene counts Y down, DXF up.
 pub fn dxf(scene: &Scene, ids: &[u64], area_h: f64, layer_name: &dyn Fn(usize) -> String) -> String {
+    // A nesting area is only a place to nest shapes in: never written out.
+    let scene = &*scene.without_nest_areas();
     let clean = |n: String| -> String { n.chars().map(|c| if c.is_alphanumeric() || c == '_' || c == '-' { c } else { '_' }).collect() };
     let mut layers: Vec<usize> = scene.shapes.iter().filter(|x| ids.is_empty() || ids.contains(&x.id)).map(|x| x.layer).collect();
     layers.sort_unstable();
@@ -125,6 +129,8 @@ pub fn dxf(scene: &Scene, ids: &[u64], area_h: f64, layer_name: &dyn Fn(usize) -
 /// writes it: the tables a strict reader wants (handles, block records, model and paper space), one DXF layer for each layer of the
 /// project, every contour an `LWPOLYLINE` with the curves flattened to within 0.01 mm. `dxf` writes the older R12 kind.
 pub fn dxf_modern(scene: &Scene, ids: &[u64], area_h: f64, layer_name: &dyn Fn(usize) -> String) -> String {
+    // A nesting area is only a place to nest shapes in: never written out.
+    let scene = &*scene.without_nest_areas();
     let clean = |n: String| -> String { n.chars().map(|c| if c.is_alphanumeric() || c == '_' || c == '-' { c } else { '_' }).collect() };
     let mut layers: Vec<usize> = scene.shapes.iter().filter(|x| ids.is_empty() || ids.contains(&x.id)).map(|x| x.layer).collect();
     layers.sort_unstable();
@@ -320,6 +326,8 @@ pub fn pictures_in(scene: &Scene, ids: &[u64]) -> usize {
 /// HPGL (`.plt`) of the shapes `ids` (all when empty): 40 plotter units per millimetre, one pen per layer (pen = layer + 1); the curves
 /// are flattened to within 0.01 mm. `area_h` is the height of the work area: the scene counts Y down, HPGL up.
 pub fn hpgl(scene: &Scene, ids: &[u64], area_h: f64) -> String {
+    // A nesting area is only a place to nest shapes in: never written out.
+    let scene = &*scene.without_nest_areas();
     let unit = |v: f64| (v * 40.0).round() as i64;
     let mut layers: Vec<usize> = scene.shapes.iter().filter(|x| ids.is_empty() || ids.contains(&x.id)).map(|x| x.layer).collect();
     layers.sort_unstable();
