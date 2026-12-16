@@ -1683,3 +1683,6 @@
 1682|Tidak ada yang muat di area susun.
 1683|{} bentuk disusun ke area
 1684|{} bentuk disusun ke area, {} tidak muat dan tetap terpilih
+1685|Area susun {}
+1686|Area susun yang mana?
+1687|Ada beberapa area susun: pilih area yang akan diisi dengan bentuk yang dipilih.

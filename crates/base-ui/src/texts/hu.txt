@@ -1683,3 +1683,6 @@
 1682|Semmi sem fér el az elrendezési területen.
 1683|A területre elrendezett alakzatok: {}
 1684|A területre elrendezett alakzatok: {}, nem fért el (kijelölve marad): {}
+1685|Elrendezési terület {}
+1686|Melyik elrendezési terület?
+1687|Több elrendezési terület van: válassza ki azt, amelyiket a kijelölt alakzatokkal kell kitölteni.

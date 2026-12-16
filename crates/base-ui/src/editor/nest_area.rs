@@ -62,33 +62,94 @@ pub fn can_nest<H: EditorHost>(h: &H) -> bool {
     h.scene().shapes.iter().any(|s| s.nest_area) && h.ed().sel.iter().any(|id| h.scene().shape(*id).is_some_and(|s| !s.locked && !s.nest_area))
 }
 
-/// The area to fill: the selected one, or the only one of the drawing. `Err` with what to tell the person.
-fn the_area<H: EditorHost>(h: &H) -> Result<u64, &'static str> {
+/// The nesting areas of the drawing in the order of their numbers: the order they were made in.
+pub fn areas(scene: &base_core::scene::Scene) -> Vec<u64> {
+    let mut ids: Vec<u64> = scene.shapes.iter().filter(|s| s.nest_area).map(|s| s.id).collect();
+    ids.sort_unstable();
+    ids
+}
+
+/// The number of a nesting area, from 1, as it is written on it and in the window that asks which area to fill.
+pub fn number(scene: &base_core::scene::Scene, id: u64) -> Option<usize> {
+    areas(scene).iter().position(|a| *a == id).map(|i| i + 1)
+}
+
+/// The area to fill: the selected one, or the only one of the drawing; `None` when there are several to choose from. `Err` with what
+/// to tell the person.
+fn the_area<H: EditorHost>(h: &H) -> Result<Option<u64>, &'static str> {
     let chosen: Vec<u64> = h.ed().sel.iter().copied().filter(|id| h.scene().shape(*id).is_some_and(|s| s.nest_area)).collect();
     match chosen.len() {
-        1 => return Ok(chosen[0]),
+        1 => return Ok(Some(chosen[0])),
         0 => {}
         _ => return Err("Select only one nesting area."),
     }
-    let all: Vec<u64> = h.scene().shapes.iter().filter(|s| s.nest_area).map(|s| s.id).collect();
+    let all = areas(h.scene());
     match all.len() {
         0 => Err("Make a rectangle a nesting area first: right click on it."),
-        1 => Ok(all[0]),
-        _ => Err("There are several nesting areas: select the one to fill together with the shapes."),
+        1 => Ok(Some(all[0])),
+        _ => Ok(None),
     }
 }
 
-/// Nest the selected shapes into the nesting area: as many as fit, by their real outlines (open lines by the band round them), at
-/// the gap and in the turns of *Nest shapes…*, around the shapes that already lie in the area. A group is one part. What does not fit
-/// stays where it was and stays selected.
+/// Nest the selected shapes into the nesting area: the selected one, the only one, or, when there are several, the one chosen in the
+/// window that opens (`window`).
 pub fn nest_into_area<H: EditorHost>(h: &mut H) {
-    let area_id = match the_area(h) {
-        Ok(id) => id,
-        Err(msg) => {
-            h.say(tr(msg).to_string());
-            return;
+    match the_area(h) {
+        Ok(Some(id)) => nest_into(h, id),
+        Ok(None) => {
+            if h.ed().sel.iter().any(|id| h.scene().shape(*id).is_some_and(|s| !s.locked && !s.nest_area)) {
+                h.ed_mut().nest_pick = true;
+            } else {
+                h.say(tr("Select something first.").to_string());
+            }
         }
-    };
+        Err(msg) => h.say(tr(msg).to_string()),
+    }
+}
+
+/// The window that asks which nesting area the selected shapes go into: a button for each area, by its number; the area under the
+/// mouse is drawn stronger on the work area.
+pub fn window<H: EditorHost + ?Sized>(h: &mut H, ctx: &egui::Context) {
+    h.ed_mut().nest_hover = None;
+    if !h.ed().nest_pick {
+        return;
+    }
+    let all = areas(h.scene());
+    if all.len() < 2 {
+        h.ed_mut().nest_pick = false;
+        return;
+    }
+    let mut open = true;
+    let (mut chosen, mut hover, mut cancel) = (None, None, false);
+    crate::window::popup(ctx, "w_nest_pick", &tr("Which nesting area?"), [320.0, 120.0], &mut open, |ui| {
+        ui.label(tr("There are several nesting areas: choose the one to fill with the selected shapes."));
+        ui.add_space(4.0);
+        for (i, id) in all.iter().enumerate() {
+            let b = ui.add_sized([ui.available_width(), 26.0], egui::Button::new(egui::RichText::new(trf("Nesting area {}", &[&(i + 1)])).color(AREA_INK).strong()));
+            if b.hovered() {
+                hover = Some(*id);
+            }
+            if b.clicked() {
+                chosen = Some(*id);
+            }
+        }
+        ui.add_space(4.0);
+        cancel = ui.button(tr("Cancel")).clicked();
+    });
+    h.ed_mut().nest_hover = hover;
+    if let Some(id) = chosen {
+        h.ed_mut().nest_pick = false;
+        h.ed_mut().nest_hover = None;
+        nest_into(h, id);
+    } else if cancel || !open {
+        h.ed_mut().nest_pick = false;
+    }
+}
+
+/// Nest the selected shapes into the nesting area `area_id`: as many as fit, by their real outlines (open lines by the band round
+/// them), at the gap and in the turns of *Nest shapes…*, around the shapes that already lie in the area. A group is one part. What
+/// does not fit stays where it was and stays selected.
+pub fn nest_into<H: EditorHost + ?Sized>(h: &mut H, area_id: u64) {
     let Some(corners) = h.scene().shape(area_id).and_then(corners) else {
         // Only a rectangle is filled (the editor keeps areas rectangles; an area of another shape can only be switched back).
         h.say(tr("Make a rectangle a nesting area first: right click on it.").to_string());
@@ -152,7 +213,7 @@ pub fn nest_into_area<H: EditorHost>(h: &mut H) {
     }
 }
 
-fn move_all<H: EditorHost>(h: &mut H, ids: &[u64], xf: &Xf) {
+fn move_all<H: EditorHost + ?Sized>(h: &mut H, ids: &[u64], xf: &Xf) {
     for id in ids {
         if let Some(s) = h.scene_mut().shape_mut(*id) {
             s.xf = s.xf.then(*xf);
@@ -162,11 +223,16 @@ fn move_all<H: EditorHost>(h: &mut H, ids: &[u64], xf: &Xf) {
 
 /// Paint the nesting areas: a pale fill and the name in the first corner (the dashed outline is drawn with the other shapes).
 pub fn paint<H: EditorHost>(h: &H, painter: &egui::Painter, o: egui::Pos2) {
+    let numbers = areas(h.scene());
     for s in h.scene().shapes.iter().filter(|s| s.nest_area && h.layer_visible(s.layer)) {
         let Some(c) = corners(s) else { continue };
         let pts: Vec<egui::Pos2> = c.iter().map(|p| h.w2s(o, *p)).collect();
-        painter.add(egui::Shape::convex_polygon(pts.clone(), AREA_INK.gamma_multiply(0.08), egui::Stroke::NONE));
+        // The area whose button in the window of choice is under the mouse stands out.
+        let lit = h.ed().nest_hover == Some(s.id);
+        let stroke = if lit { egui::Stroke::new(2.5, AREA_INK) } else { egui::Stroke::NONE };
+        painter.add(egui::Shape::convex_polygon(pts.clone(), AREA_INK.gamma_multiply(if lit { 0.25 } else { 0.08 }), stroke));
         let at = pts.iter().copied().fold(pts[0], |a, p| if p.y < a.y - 0.5 || ((p.y - a.y).abs() <= 0.5 && p.x < a.x) { p } else { a });
-        painter.text(at + egui::vec2(4.0, 3.0), egui::Align2::LEFT_TOP, tr("Nesting area"), egui::FontId::proportional(11.0), AREA_INK);
+        let n = numbers.iter().position(|a| *a == s.id).map_or(0, |i| i + 1);
+        painter.text(at + egui::vec2(4.0, 3.0), egui::Align2::LEFT_TOP, trf("Nesting area {}", &[&n]), egui::FontId::proportional(if lit { 13.0 } else { 11.0 }), AREA_INK);
     }
 }

@@ -439,6 +439,10 @@ pub struct EditorState {
     pub photo_dlg: Option<photo_edit::PhotoDlg>,
     /// The window that turns the selected shapes into a picture.
     pub to_image_dlg: Option<to_image::ToImageDlg>,
+    /// The window that asks which nesting area the selected shapes go into is open (there are several areas).
+    pub nest_pick: bool,
+    /// The nesting area whose button in that window is under the mouse: drawn stronger.
+    pub nest_hover: Option<u64>,
 }
 
 /// What of the editor belongs to one open drawing (a tab): the selection, the layer new shapes go to and the view.
@@ -553,6 +557,8 @@ impl EditorState {
             style_dlg: None,
             photo_dlg: None,
             to_image_dlg: None,
+            nest_pick: false,
+            nest_hover: None,
         }
     }
 }

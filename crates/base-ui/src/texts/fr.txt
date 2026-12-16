@@ -1683,3 +1683,6 @@
 1682|Rien ne tient dans la zone d'imbrication.
 1683|{} formes imbriquées dans la zone
 1684|{} formes imbriquées dans la zone, {} n'ont pas tenu et restent sélectionnées
+1685|Zone d'imbrication {}
+1686|Quelle zone d'imbrication ?
+1687|Il y a plusieurs zones d'imbrication : choisissez celle à remplir avec les formes sélectionnées.

@@ -1683,3 +1683,6 @@
 1682|Do oblasti pre nesting sa nič nezmestí.
 1683|Tvarov rozmiestnených do oblasti: {}
 1684|Tvarov rozmiestnených do oblasti: {}, nezmestilo sa (zostávajú vybrané): {}
+1685|Oblasť pre nesting {}
+1686|Ktorá oblasť pre nesting?
+1687|Oblastí pre nesting je niekoľko: vyberte tú, ktorú vyplniť vybranými tvarmi.

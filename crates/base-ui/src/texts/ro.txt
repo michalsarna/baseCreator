@@ -1683,3 +1683,6 @@
 1682|Nimic nu încape în zona de aranjare.
 1683|Forme aranjate în zonă: {}
 1684|Forme aranjate în zonă: {}, nu au încăput (rămân selectate): {}
+1685|Zonă de aranjare {}
+1686|Care zonă de aranjare?
+1687|Există mai multe zone de aranjare: alegeți-o pe cea de umplut cu formele selectate.

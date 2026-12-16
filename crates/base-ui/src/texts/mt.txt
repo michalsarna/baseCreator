@@ -1683,3 +1683,6 @@
 1682|Xejn ma jidħol fiż-żona tan-nesting.
 1683|Forom imqiegħda fiż-żona: {}
 1684|Forom imqiegħda fiż-żona: {}, ma daħlux (jibqgħu magħżula): {}
+1685|Żona tan-nesting {}
+1686|Liema żona tan-nesting?
+1687|Hemm diversi żoni tan-nesting: agħżel dik li għandha timtela bil-forom magħżula.

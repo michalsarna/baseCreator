@@ -1683,3 +1683,6 @@
 1682|Er past niets in het nestgebied.
 1683|{} vormen in het gebied genest
 1684|{} vormen in het gebied genest, {} pasten niet en blijven geselecteerd
+1685|Nestgebied {}
+1686|Welk nestgebied?
+1687|Er zijn meerdere nestgebieden: kies het gebied dat met de geselecteerde vormen wordt gevuld.

@@ -1683,3 +1683,6 @@
 1682|Ingenting får plats i nestningsområdet.
 1683|{} former placerade i området
 1684|{} former placerade i området, {} fick inte plats och förblir markerade
+1685|Nestningsområde {}
+1686|Vilket nestningsområde?
+1687|Det finns flera nestningsområden: välj det som ska fyllas med de markerade formerna.
