@@ -1683,3 +1683,6 @@
 1682|Không có gì vừa trong vùng xếp hình.
 1683|Đã xếp {} hình vào vùng
 1684|Đã xếp {} hình vào vùng, {} hình không vừa và vẫn được chọn
+1685|Vùng xếp hình {}
+1686|Vùng xếp hình nào?
+1687|Có nhiều vùng xếp hình: hãy chọn vùng sẽ được lấp bằng các hình đã chọn.

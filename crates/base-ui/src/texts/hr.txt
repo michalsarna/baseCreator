@@ -1683,3 +1683,6 @@
 1682|Ništa ne stane u područje za slaganje.
 1683|Složeno oblika u područje: {}
 1684|Složeno oblika u područje: {}, nije stalo (ostaju odabrani): {}
+1685|Područje za slaganje {}
+1686|Koje područje za slaganje?
+1687|Postoji nekoliko područja za slaganje: odaberite ono koje treba popuniti odabranim oblicima.

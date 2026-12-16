@@ -1683,3 +1683,6 @@
 1682|No hi cap res a l'àrea d'encaix.
 1683|{} formes encaixades a l'àrea
 1684|{} formes encaixades a l'àrea, {} no hi cabien i queden seleccionades
+1685|Àrea d'encaix {}
+1686|Quina àrea d'encaix?
+1687|Hi ha diverses àrees d'encaix: tria la que s'ha d'omplir amb les formes seleccionades.

@@ -1683,3 +1683,6 @@
 1682|Ingenting får plass i nesting-området.
 1683|{} former plassert i området
 1684|{} former plassert i området, {} fikk ikke plass og forblir valgt
+1685|Nesting-område {}
+1686|Hvilket nesting-område?
+1687|Det er flere nesting-områder: velg det som skal fylles med de valgte figurene.

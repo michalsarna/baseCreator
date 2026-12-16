@@ -1683,3 +1683,6 @@
 1682|Į išdėstymo sritį niekas netelpa.
 1683|Išdėstyta formų srityje: {}
 1684|Išdėstyta formų srityje: {}, netilpo (lieka pasirinktos): {}
+1685|Išdėstymo sritis {}
+1686|Kuri išdėstymo sritis?
+1687|Yra kelios išdėstymo sritys: pasirinkite tą, kurią užpildyti pažymėtomis figūromis.

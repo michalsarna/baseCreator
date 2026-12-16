@@ -1683,3 +1683,6 @@
 1682|Ekkert kemst fyrir á röðunarsvæðinu.
 1683|Formum raðað á svæðið: {}
 1684|Formum raðað á svæðið: {}, komust ekki fyrir (haldast valin): {}
+1685|Röðunarsvæði {}
+1686|Hvaða röðunarsvæði?
+1687|Röðunarsvæðin eru nokkur: veldu það sem á að fylla með völdu formunum.

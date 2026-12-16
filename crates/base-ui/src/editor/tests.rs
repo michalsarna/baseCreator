@@ -1493,3 +1493,64 @@ fn a_rectangle_becomes_a_nesting_area_and_the_selection_is_nested_into_it() {
     StdAct::ToggleNestArea.run(&mut h);
     assert!(!h.scene.shape(area).unwrap().nest_area);
 }
+
+#[test]
+fn with_several_nesting_areas_a_window_asks_which_one_by_its_number() {
+    use crate::menu::StdAct;
+    let mut h = Host::default();
+    // Two areas, numbered in the order they were made (also when the second one is moved to the back), and three squares.
+    let one = h.scene.add(0, Kind::Rect { w: 60.0, h: 60.0 }, Xf::translate(0.0, 0.0));
+    let two = h.scene.add(0, Kind::Rect { w: 60.0, h: 60.0 }, Xf::translate(200.0, 0.0));
+    for id in [one, two] {
+        h.scene.shape_mut(id).unwrap().nest_area = true;
+    }
+    let two_shape = h.scene.shapes.remove(1);
+    h.scene.shapes.insert(0, two_shape);
+    assert_eq!((nest_area::number(&h.scene, one), nest_area::number(&h.scene, two)), (Some(1), Some(2)));
+    let squares: Vec<u64> = (0..3).map(|i| h.scene.add(1, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(400.0 + i as f64 * 20.0, 300.0))).collect();
+    let before: Vec<Xf> = squares.iter().map(|id| h.scene.shape(*id).unwrap().xf).collect();
+    // Without an area among the selection the button asks; nothing moves yet.
+    h.ed.sel = squares.clone();
+    StdAct::NestIntoArea.run(&mut h);
+    assert!(h.ed.nest_pick);
+    assert_eq!(squares.iter().map(|id| h.scene.shape(*id).unwrap().xf).collect::<Vec<_>>(), before);
+    // The window: a button for each area; the one under the mouse is drawn stronger; a click on "Nesting area 2" fills that one.
+    let ctx = egui::Context::default();
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 1000.0));
+    let mut t = 0.0;
+    let mut frame = |h: &mut Host, events: Vec<egui::Event>| {
+        t += 0.05;
+        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), time: Some(t), events, ..Default::default() }, |ui| h.image_dialogs(&ui.ctx().clone()));
+        out.textures_delta.clear();
+    };
+    for _ in 0..3 {
+        frame(&mut h, vec![]);
+    }
+    let mut buttons: Vec<egui::Rect> = ctx.viewport(|v| v.prev_pass.widgets.layers().filter(|(l, _)| l.order != egui::Order::Background).flat_map(|(_, w)| w.iter().filter(|w| w.sense.senses_click()).map(|w| w.rect)).filter(|r| (r.height() - 26.0).abs() < 1.0 && r.width() > 150.0).collect());
+    buttons.sort_by(|a, b| a.top().total_cmp(&b.top()));
+    assert_eq!(buttons.len(), 2, "{buttons:?}");
+    let at = buttons[1].center();
+    frame(&mut h, vec![egui::Event::PointerMoved(at)]);
+    frame(&mut h, vec![egui::Event::PointerMoved(at)]);
+    assert_eq!(h.ed.nest_hover, Some(two));
+    let press = |down: bool| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: down, modifiers: Default::default() };
+    frame(&mut h, vec![press(true), press(false)]);
+    assert!(!h.ed.nest_pick && h.ed.nest_hover.is_none());
+    for id in &squares {
+        let b = h.scene.shape(*id).unwrap().bounds().unwrap();
+        assert!(b.min.x >= 200.0 - 1e-6 && b.max.x <= 260.0 + 1e-6 && b.min.y >= -1e-6 && b.max.y <= 60.0 + 1e-6, "{id}: {b:?} in area 2");
+    }
+    // An area selected together with the shapes is filled without asking; Cancel closes the window and moves nothing.
+    let more = h.scene.add(1, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(500.0, 500.0));
+    h.ed.sel = vec![one, more];
+    StdAct::NestIntoArea.run(&mut h);
+    assert!(!h.ed.nest_pick);
+    assert!(h.scene.shape(more).unwrap().bounds().unwrap().max.x <= 60.0 + 1e-6);
+    let last = h.scene.add(1, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(500.0, 500.0));
+    h.ed.sel = vec![last];
+    StdAct::NestIntoArea.run(&mut h);
+    assert!(h.ed.nest_pick);
+    h.ed.nest_pick = false;
+    frame(&mut h, vec![]);
+    assert_eq!(h.scene.shape(last).unwrap().xf, Xf::translate(500.0, 500.0));
+}

@@ -1683,3 +1683,6 @@
 1682|Yerleştirme alanına hiçbir şey sığmıyor.
 1683|Alana yerleştirilen şekil: {}
 1684|Alana yerleştirilen şekil: {}, sığmayan (seçili kalır): {}
+1685|Yerleştirme alanı {}
+1686|Hangi yerleştirme alanı?
+1687|Birden çok yerleştirme alanı var: seçili şekillerle doldurulacak olanı seçin.

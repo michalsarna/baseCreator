@@ -1690,6 +1690,9 @@ pub const TABLE: &[[&str; TABLE_LANGS]] = &[
     ["Nothing fits in the nesting area.", "Nic nie mieści się w obszarze grupowania.", "Nichts passt in den Verschachtelungsbereich.", "Niente entra nell'area di nesting.", "Mikään ei mahdu sijoittelualueelle.", "排版区域中放不下任何形状。", "नेस्टिंग क्षेत्र में कुछ भी नहीं समाता।"],
     ["{} shapes nested in the area", "Kształty upakowane w obszarze: {}", "{} Formen in den Bereich verschachtelt", "{} forme disposte nell'area", "{} muotoa sijoiteltu alueelle", "已将 {} 个形状排入区域", "{} आकार क्षेत्र में सजाए गए"],
     ["{} shapes nested in the area, {} did not fit and stay selected", "Kształty upakowane w obszarze: {}, niezmieszczone (zostają zaznaczone): {}", "{} Formen in den Bereich verschachtelt, {} passten nicht und bleiben ausgewählt", "{} forme disposte nell'area, {} non sono entrate e restano selezionate", "{} muotoa sijoiteltu alueelle, {} ei mahtunut ja ne jäävät valituiksi", "已将 {} 个形状排入区域，{} 个放不下并保持选中", "{} आकार क्षेत्र में सजाए गए, {} नहीं समाए और चुने रहते हैं"],
+    ["Nesting area {}", "Obszar grupowania {}", "Verschachtelungsbereich {}", "Area di nesting {}", "Sijoittelualue {}", "排版区域 {}", "नेस्टिंग क्षेत्र {}"],
+    ["Which nesting area?", "Który obszar grupowania?", "Welcher Verschachtelungsbereich?", "Quale area di nesting?", "Mikä sijoittelualue?", "哪个排版区域？", "कौन-सा नेस्टिंग क्षेत्र?"],
+    ["There are several nesting areas: choose the one to fill with the selected shapes.", "Jest kilka obszarów grupowania: wybierz ten, który wypełnić zaznaczonymi kształtami.", "Es gibt mehrere Verschachtelungsbereiche: Den mit den ausgewählten Formen zu füllenden wählen.", "Ci sono diverse aree di nesting: scegli quella da riempire con le forme selezionate.", "Sijoittelualueita on useita: valitse se, joka täytetään valituilla muodoilla.", "有多个排版区域：请选择要用所选形状填满的那个。", "कई नेस्टिंग क्षेत्र हैं: चुनी गई आकृतियों से भरने वाला क्षेत्र चुनें।"],
 ];
 
 pub const KEYS: &str = include_str!("texts/keys.txt");

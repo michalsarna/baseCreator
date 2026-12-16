@@ -1683,3 +1683,6 @@
 1682|Intet er plads i nesting-området.
 1683|{} former placeret i området
 1684|{} former placeret i området, {} var der ikke plads til, og de forbliver valgt
+1685|Nesting-område {}
+1686|Hvilket nesting-område?
+1687|Der er flere nesting-områder: vælg det, der skal fyldes med de valgte figurer.

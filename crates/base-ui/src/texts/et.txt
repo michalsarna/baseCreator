@@ -1683,3 +1683,6 @@
 1682|Paigutusalasse ei mahu midagi.
 1683|Alasse paigutatud kujundeid: {}
 1684|Alasse paigutatud kujundeid: {}, ei mahtunud (jäävad valituks): {}
+1685|Paigutusala {}
+1686|Milline paigutusala?
+1687|Paigutusalasid on mitu: vali see, mis täita valitud kujunditega.

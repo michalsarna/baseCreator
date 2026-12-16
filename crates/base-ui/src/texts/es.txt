@@ -1683,3 +1683,6 @@
 1682|No cabe nada en el área de anidado.
 1683|{} formas anidadas en el área
 1684|{} formas anidadas en el área, {} no cupieron y quedan seleccionadas
+1685|Área de anidado {}
+1686|¿Qué área de anidado?
+1687|Hay varias áreas de anidado: elige la que se llenará con las formas seleccionadas.

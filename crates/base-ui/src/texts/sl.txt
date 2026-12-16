@@ -1683,3 +1683,6 @@
 1682|V območje za razporejanje ne gre nič.
 1683|Oblik razporejenih v območje: {}
 1684|Oblik razporejenih v območje: {}, ni šlo (ostanejo izbrane): {}
+1685|Območje za razporejanje {}
+1686|Katero območje za razporejanje?
+1687|Območij za razporejanje je več: izberite tisto, ki ga zapolnite z izbranimi oblikami.

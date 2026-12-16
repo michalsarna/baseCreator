@@ -1683,3 +1683,6 @@
 1682|Ništa ne stane u područje za raspoređivanje.
 1683|Raspoređeno oblika u područje: {}
 1684|Raspoređeno oblika u područje: {}, nije stalo (ostaju odabrani): {}
+1685|Područje za raspoređivanje {}
+1686|Koje područje za raspoređivanje?
+1687|Postoji nekoliko područja za raspoređivanje: izaberite ono koje treba popuniti odabranim oblicima.

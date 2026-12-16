@@ -1683,3 +1683,6 @@
 1682|Ní luíonn aon rud sa limistéar neadaithe.
 1683|Cruthanna neadaithe sa limistéar: {}
 1684|Cruthanna neadaithe sa limistéar: {}, níor luigh (fanann roghnaithe): {}
+1685|Limistéar neadaithe {}
+1686|Cén limistéar neadaithe?
+1687|Tá roinnt limistéar neadaithe ann: roghnaigh an ceann le líonadh leis na cruthanna roghnaithe.

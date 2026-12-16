@@ -1683,3 +1683,6 @@
 1682|Nada cabe na área de encaixe.
 1683|{} formas encaixadas na área
 1684|{} formas encaixadas na área, {} não couberam e ficam selecionadas
+1685|Área de encaixe {}
+1686|Qual área de encaixe?
+1687|Há várias áreas de encaixe: escolha a que será preenchida com as formas selecionadas.

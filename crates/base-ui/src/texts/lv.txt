@@ -1683,3 +1683,6 @@
 1682|Izkārtojuma apgabalā nekas neietilpst.
 1683|Apgabalā izkārtotas formas: {}
 1684|Apgabalā izkārtotas formas: {}, neietilpa (paliek atlasītas): {}
+1685|Izkārtojuma apgabals {}
+1686|Kurš izkārtojuma apgabals?
+1687|Ir vairāki izkārtojuma apgabali: izvēlieties to, kuru aizpildīt ar atlasītajām figūrām.

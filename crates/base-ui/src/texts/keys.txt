@@ -1683,3 +1683,6 @@
 1682	Nothing fits in the nesting area.
 1683	{} shapes nested in the area
 1684	{} shapes nested in the area, {} did not fit and stay selected
+1685	Nesting area {}
+1686	Which nesting area?
+1687	There are several nesting areas: choose the one to fill with the selected shapes.
