@@ -32,6 +32,7 @@ All of these are in the **Arrange** menu:
 * **Trim by shape…**: select the lines, then a closed shape **last**. **Remove duplicates** deletes shapes with the same outline on the same layer. **Break apart** makes one shape of every outline. **Simplify…** takes away the points within a tolerance of the line.
 * **Serial text…**: a text is copied with its `{n}` counted up or, with a CSV file, once for every row. **Barcode / QR code…** puts a code on the layer in use as outlines.
 * **Nest shapes…** packs the selected shapes in rows by their boxes, not their outlines. **Measure…** shows the size, position, area and length of the selection and, for two shapes, the distances between them.
+* **Nesting areas**: a right click on a rectangle → **Make nesting area** turns it into a place to nest shapes in. It is drawn dashed in green with its number (*Nesting area 1*, *2*… in the order they were made) and is never burned, milled or plotted, framed, exported or printed. Select shapes and press **Nest into the area** at the bottom of the right bar (also in *Arrange* and the right-click menu): as many as fit go into the area by their real outlines, around what already lies there, at the *Distance* and turns of **Nest shapes…**; what does not fit stays where it was, selected. With several areas a window asks which one to fill (the area under the mouse stands out), unless the area is selected together with the shapes. **Back to a rectangle** in the same right-click menu makes it a plain rectangle again.
 
 ## Pictures
 
