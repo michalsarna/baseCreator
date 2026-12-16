@@ -3,15 +3,19 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
-## v3.7.7 (not released yet)
+## v3.7.8
+
+- The buttons of the window that asks which nesting area to fill are drawn in the green of the areas (no red frame under the mouse).
+
+## v3.7.7
 
 - **Numbered nesting areas**: each nesting area shows its number (in the order the areas were made). With several areas, *Nest into the area* opens a window with a button for each one; the area under the mouse stands out on the work area. An area selected together with the shapes is filled without asking.
 
-## v3.7.6 (not released yet)
+## v3.7.6
 
 - **Nesting areas**: a right click on a rectangle offers *Make nesting area*. The rectangle becomes a place to nest shapes in: it is drawn dashed in green with a pale fill and its name, and it is never burned, milled or plotted, nor written to SVG, DXF, HPGL or a LightBurn project, nor printed. *Nest into the area* at the bottom of the right bar (also in *Arrange* and in the right-click menu under *Arrays and nesting*) puts as many of the selected shapes into it as fit, by their real outlines (lines that are not closed by the band round them), around what already lies in the area, at the gap and in the turns of *Nest shapes…*; it tries the biggest parts first and the smallest first and keeps the way that fits more. A group is one part, the area may be turned, and what does not fit stays where it was, selected. The same right click turns the area back into a rectangle. An older LightCreator, MillCreator or PenCreator does not know areas and makes such a rectangle as a plain one.
 
-## v3.7.5 (not released yet)
+## v3.7.5
 
 - The dependencies are up to date (serde 1.0.230).
 

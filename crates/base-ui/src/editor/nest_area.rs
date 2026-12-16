@@ -124,6 +124,15 @@ pub fn window<H: EditorHost + ?Sized>(h: &mut H, ctx: &egui::Context) {
     crate::window::popup(ctx, "w_nest_pick", &tr("Which nesting area?"), [320.0, 120.0], &mut open, |ui| {
         ui.label(tr("There are several nesting areas: choose the one to fill with the selected shapes."));
         ui.add_space(4.0);
+        // The buttons in the colour of the areas (not the red of the theme when the mouse is over one or it has the focus).
+        let v = &mut ui.visuals_mut().widgets;
+        v.inactive.bg_stroke = egui::Stroke::new(1.0, AREA_INK.gamma_multiply(0.35));
+        for w in [&mut v.hovered, &mut v.active] {
+            w.bg_stroke = egui::Stroke::new(1.5, AREA_INK);
+            w.weak_bg_fill = AREA_INK.gamma_multiply(0.18);
+            w.bg_fill = AREA_INK.gamma_multiply(0.18);
+        }
+        ui.visuals_mut().selection.stroke = egui::Stroke::new(1.5, AREA_INK);
         for (i, id) in all.iter().enumerate() {
             let b = ui.add_sized([ui.available_width(), 26.0], egui::Button::new(egui::RichText::new(trf("Nesting area {}", &[&(i + 1)])).color(AREA_INK).strong()));
             if b.hovered() {
@@ -134,6 +143,7 @@ pub fn window<H: EditorHost + ?Sized>(h: &mut H, ctx: &egui::Context) {
             }
         }
         ui.add_space(4.0);
+        ui.reset_style();
         cancel = ui.button(tr("Cancel")).clicked();
     });
     h.ed_mut().nest_hover = hover;
