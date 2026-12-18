@@ -160,7 +160,7 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
       - name: Build in FreeBSD
-        uses: vmactions/freebsd-vm@v1.6.0
+        uses: vmactions/freebsd-vm@v1.6.1
         with:
           release: "15.0"
           usesh: true
@@ -197,7 +197,7 @@ jobs:
         run: sha256sum basecreator-* > SHA256SUMS.txt
       - name: Release notes from VERSIONS.md
         run: awk -v t="## $TAG" 'index($0, t) == 1 { on = 1; next } /^## / { on = 0 } on' VERSIONS.md > notes.md
-      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           name: BaseCreator ${{ inputs.tag }}
           tag_name: ${{ inputs.tag }}

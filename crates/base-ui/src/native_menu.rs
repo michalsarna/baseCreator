@@ -62,7 +62,7 @@ fn rasterize(name: &str) -> Option<muda::Icon> {
     static DARK: OnceLock<bool> = OnceLock::new();
     let ink = if *DARK.get_or_init(menu_is_dark) { "#f0f0f0" } else { "#303030" };
     let text = crate::icons::svg_text(name)?.replace("currentColor", ink);
-    let tree = resvg::usvg::Tree::from_str(&text, &resvg::usvg::Options::default()).ok()?;
+    let tree = resvg::usvg::Tree::from_str(&text, &resvg::usvg::Options::default(), &resvg::usvg::Resolvers::default()).ok()?;
     let px = 36u32;
     let mut pm = resvg::tiny_skia::Pixmap::new(px, px)?;
     let k = px as f32 / tree.size().width();

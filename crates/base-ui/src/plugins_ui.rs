@@ -773,7 +773,7 @@ fn figure_texture(ctx: &egui::Context, plugin: &base_core::plugins::Plugin, file
         }
     }
     let text = plugin.read_text(file).ok()?.replace("currentColor", &ink).replace("accentColor", &accent);
-    let tree = resvg::usvg::Tree::from_str(&text, &resvg::usvg::Options::default()).ok()?;
+    let tree = resvg::usvg::Tree::from_str(&text, &resvg::usvg::Options::default(), &resvg::usvg::Resolvers::default()).ok()?;
     let (w, h) = (tree.size().width(), tree.size().height());
     if !(w > 0.0 && h > 0.0) {
         return None;

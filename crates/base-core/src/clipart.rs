@@ -55,7 +55,7 @@ pub fn normalize_svg(raw: &str) -> Result<String, String> {
     if !text.contains("<svg") {
         return Err("this is not an SVG picture".into());
     }
-    usvg::Tree::from_data(text.as_bytes(), &usvg::Options::default()).map_err(|e| e.to_string())?;
+    usvg::Tree::from_data(text.as_bytes(), &usvg::Options::default(), &usvg::Resolvers::default()).map_err(|e| e.to_string())?;
     Ok(text)
 }
 
