@@ -79,7 +79,7 @@ pub fn pictures(data: &[u8]) -> Vec<(crate::image::ImageData, Xf)> {
 
 /// Read an SVG into outlines, in document order.
 pub fn parse(data: &[u8]) -> Result<Vec<Outline>, String> {
-    let tree = usvg::Tree::from_data(data, &usvg::Options::default()).map_err(|e| e.to_string())?;
+    let tree = usvg::Tree::from_data(data, &usvg::Options::default(), &usvg::Resolvers::default()).map_err(|e| e.to_string())?;
     let mut out = vec![];
     walk(tree.root(), &mut out);
     Ok(out)
@@ -88,7 +88,7 @@ pub fn parse(data: &[u8]) -> Result<Vec<Outline>, String> {
 /// The pictures of an SVG (`<image>` with a PNG, JPEG, GIF or WebP in it, as LightBurn writes them), each with where it lies: the
 /// transform from the picture (0..w, 0..h millimetres) to the drawing, in the millimetres of `parse`.
 pub fn images(data: &[u8]) -> Vec<(crate::image::ImageData, Xf)> {
-    let Ok(tree) = usvg::Tree::from_data(data, &usvg::Options::default()) else { return vec![] };
+    let Ok(tree) = usvg::Tree::from_data(data, &usvg::Options::default(), &usvg::Resolvers::default()) else { return vec![] };
     let mut out = vec![];
     walk_images(tree.root(), &mut out);
     out

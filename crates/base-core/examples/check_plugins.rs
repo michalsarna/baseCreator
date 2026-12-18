@@ -33,7 +33,7 @@ fn main() {
                 match p.read_text(&f.file) {
                     Ok(t) => {
                         let t = t.replace("currentColor", "#000000").replace("accentColor", "#cc0000");
-                        if let Err(e) = usvg::Tree::from_str(&t, &usvg::Options::default()) {
+                        if let Err(e) = usvg::Tree::from_str(&t, &usvg::Options::default(), &usvg::Resolvers::default()) {
                             fail(format!("figure {} of generator {} is not a valid SVG: {e}", f.file, g.id));
                         }
                     }

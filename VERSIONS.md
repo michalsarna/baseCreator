@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.7.9
+
+- The dependencies are up to date (usvg and resvg 0.51, i_overlay 9.3, getrandom, roxmltree).
+
 ## v3.7.8
 
 - The buttons of the window that asks which nesting area to fill are drawn in the green of the areas (no red frame under the mouse).
