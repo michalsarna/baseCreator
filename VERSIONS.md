@@ -7,6 +7,7 @@ a tag can be made only for LightCreator, MillCreator and PenCreator. Here is wha
 
 - **Nesting turns the shapes by any angle** when more of them fit so: in a nesting area and in *Nest shapes…*, where *Turning* has the new choice *Any angle* (on by default). Quarter turns are kept when everything fits with them.
 - **Zoom up to 100,000 %** (it was 10,000 %): a millimetre is 2,000 pixels wide. Curves are drawn finer the closer you look, so a circle stays round.
+- For LightCreator, MillCreator and PenCreator: Resume is dimmed while a job runs: it is live only when the job is paused or held (and with a controller that does not tell its state).
 
 ## v3.8.2 (not released yet)
 
