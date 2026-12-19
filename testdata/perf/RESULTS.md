@@ -233,3 +233,12 @@ same machine and of the same test project (its SHA-256).
 | 2026-12-19 | PenCreator v1.3.5 | open | 33 | 944 shapes on face A | Apple M4 Pro | ff181ee7443a |
 | 2026-12-19 | PenCreator v1.3.5 | gcode | 20 | 1 faces, 196 kB | Apple M4 Pro | ff181ee7443a |
 | 2026-12-19 | PenCreator v1.3.5 | preview | 7 | 1 faces | Apple M4 Pro | ff181ee7443a |
+| 2026-12-19 | LightCreator v1.4.6 | open | 69 | 944 shapes on face A | Apple M4 Pro | ff181ee7443a |
+| 2026-12-19 | LightCreator v1.4.6 | gcode | 493 | 6 faces, 4597 kB | Apple M4 Pro | ff181ee7443a |
+| 2026-12-19 | LightCreator v1.4.6 | preview | 334 | 6 faces | Apple M4 Pro | ff181ee7443a |
+| 2026-12-19 | MillCreator v1.3.6 | open | 69 | 944 shapes on face A | Apple M4 Pro | ff181ee7443a |
+| 2026-12-19 | MillCreator v1.3.6 | gcode | 670 | 6 faces, 7825 kB | Apple M4 Pro | ff181ee7443a |
+| 2026-12-19 | MillCreator v1.3.6 | preview | 426 | 6 faces | Apple M4 Pro | ff181ee7443a |
+| 2026-12-19 | PenCreator v1.3.6 | open | 38 | 944 shapes on face A | Apple M4 Pro | ff181ee7443a |
+| 2026-12-19 | PenCreator v1.3.6 | gcode | 50 | 1 faces, 196 kB | Apple M4 Pro | ff181ee7443a |
+| 2026-12-19 | PenCreator v1.3.6 | preview | 8 | 1 faces | Apple M4 Pro | ff181ee7443a |
