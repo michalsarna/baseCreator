@@ -1700,3 +1700,6 @@
 1699|Les formes sélectionnées sont courbées ensemble d'un seul tenant et deviennent des courbes.
 1700|Le projet a changé depuis la création de cet aperçu.
 1701|N'importe quel angle
+1702|Glissez vers le haut ou le bas pour courber la sélection en arc (Maj : par pas de 15°). Double-clic : droit.
+1703|Droit
+1704|L'arc peut être modifié plus tard ; 0° les redresse.

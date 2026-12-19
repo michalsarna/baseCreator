@@ -1700,3 +1700,6 @@
 1699|De markerede former bøjes sammen som ét stykke og bliver til kurver.
 1700|Projektet er ændret, siden denne forhåndsvisning blev lavet.
 1701|Vilkårlig vinkel
+1702|Træk op eller ned for at bøje markeringen til en bue (Skift: i trin på 15°). Dobbeltklik: lige.
+1703|Lige
+1704|Buen kan ændres senere; 0° gør dem lige igen.

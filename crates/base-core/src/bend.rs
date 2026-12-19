@@ -1,7 +1,10 @@
 //! Bending outlines into an arc: the line across the middle of the drawing becomes a part of a circle and keeps its length, what is
 //! above and below it fans out and in. A text bent like that reads along the arc, with joined letters still joined.
 use crate::bezier::{Contour, Node};
-use crate::geom::{Pt, Rect};
+use crate::geom::{Pt, Rect, Xf};
+use crate::image::ImageData;
+use crate::scene::{Kind, Shape};
+use serde::{Deserialize, Serialize};
 
 /// A piece of a curve is at most this much of the arc (radians), so that the bent curve keeps close to the true one.
 const PIECE: f64 = std::f64::consts::PI / 18.0;
@@ -44,6 +47,13 @@ impl Bend {
         let (s, c) = ((p.x - self.mid.x) / self.radius).sin_cos();
         let r = self.radius + self.mid.y - p.y;
         Pt::new(self.mid.x + r * s, self.mid.y + self.radius - r * c)
+    }
+
+    /// The point that [`Bend::apply`] puts at `q`; on the far side of the circle the one nearer to the middle.
+    pub fn invert(&self, q: Pt) -> Pt {
+        let (x, y) = (q.x - self.mid.x, self.mid.y + self.radius - q.y);
+        let side = self.radius.signum();
+        Pt::new(self.mid.x + self.radius * (x * side).atan2(y * side), self.mid.y + self.radius - x.hypot(y) * side)
     }
 
     /// Where the step `v` from the point `p` goes, as long as it is small.
@@ -107,9 +117,343 @@ pub fn box_of(cs: &[Contour]) -> Option<Rect> {
     cs.iter().filter_map(|c| c.flatten(0.02).bounds()).reduce(Rect::union)
 }
 
+/// What a bent shape was before, kept with it: its arc can be changed or taken away later, as often as one likes, and nothing is bent
+/// twice. The shape itself is the bent one, so everything that reads a drawing needs to know nothing of this.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Bent {
+    pub angle: f64,
+    /// The box of all that was bent together, before it was bent.
+    pub frame: Rect,
+    /// The shape before it was bent, as it lay then.
+    pub kind: Kind,
+    pub xf: Xf,
+    /// What was done to the outlines of the shape since they were bent (its `xf` comes after that).
+    pub after: Xf,
+    /// A sum over the bent outlines: another one now means that they were changed by hand, and this is of no use any more.
+    mark: f64,
+}
+
+/// See [`Bent::mark`]. A float can come back from a file with another last digit, so two marks are never compared exactly.
+fn mark(k: &Kind) -> f64 {
+    match k {
+        Kind::Bezier(cs) => {
+            let mut sum = 0.0;
+            for (i, n) in cs.iter().flat_map(|c| &c.nodes).enumerate() {
+                let one = n.p.x + 1.7 * n.p.y + 0.31 * n.hin.x + 0.53 * n.hin.y + 0.71 * n.hout.x + 0.97 * n.hout.y;
+                sum += one * (1.0 + (i % 13) as f64 * 0.1) + 1.0;
+            }
+            sum + cs.len() as f64
+        }
+        Kind::Image(m) => {
+            // Every pixel counts, and this is asked in every frame: eight at a time, the parts side by side.
+            use rayon::prelude::*;
+            let part = |p: &[u8]| {
+                let words = p.chunks_exact(8);
+                let rest = words.remainder().iter().fold(7u64, |h, g| h.wrapping_mul(31).wrapping_add(*g as u64));
+                words.filter_map(|w| w.try_into().ok()).fold(rest, |h, w| (h ^ u64::from_le_bytes(w)).wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(23))
+            };
+            let parts: Vec<u64> = m.gray.par_chunks(1 << 18).map(part).collect();
+            let px = (parts.iter().fold(0u64, |h, p| (h ^ p).wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(23)) >> 32) as u32;
+            px as f64 + m.w * 1.3 + m.h * 1.7 + m.px_w as f64 + m.invert as u8 as f64 * 0.5
+        }
+        _ => f64::NAN,
+    }
+}
+
+fn near(a: f64, b: f64) -> bool {
+    (a - b).abs() <= 1e-9 * (1.0 + a.abs().max(b.abs()))
+}
+
+impl Shape {
+    /// What the shape was before it was bent; `None` when it is not bent, or was changed by hand since.
+    pub fn bent_from(&self) -> Option<&Bent> {
+        self.bent.as_deref().filter(|b| {
+            let now = mark(&self.kind);
+            (b.mark - now).abs() <= 1e-12 * (1.0 + now.abs())
+        })
+    }
+
+    /// Put the transform into the outlines, as [`Shape::to_bezier`] does, and keep the arc.
+    pub(crate) fn bent_moved(&self, kind: &Kind) -> Option<Box<Bent>> {
+        self.bent_from().map(|b| Box::new(Bent { after: b.after.then(self.xf), mark: mark(kind), ..b.clone() }))
+    }
+}
+
+/// What the arc of some shapes is measured on.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Frame {
+    /// The box before it is bent, and the height of the line in it that keeps its length.
+    pub b: Rect,
+    pub line: f64,
+    /// Where the bent box goes in the drawing.
+    pub xf: Xf,
+    /// The arc now (degrees): above 0 an arch, below 0 a smile.
+    pub angle: f64,
+}
+
+impl Frame {
+    /// That of shapes without an arc, which have the box `b`.
+    pub fn straight(b: Rect) -> Frame {
+        Frame { b, line: (b.min.y + b.max.y) / 2.0, xf: Xf::IDENTITY, angle: 0.0 }
+    }
+
+    /// How long the line is that becomes the arc, in the drawing.
+    pub fn length(&self) -> f64 {
+        self.b.width() * self.xf.a.hypot(self.xf.b)
+    }
+
+    /// The largest angle each way: with the ends down, and with the ends up.
+    pub fn limits(&self) -> (f64, f64) {
+        (max_angle(self.b.width(), self.b.max.y - self.line), max_angle(self.b.width(), self.line - self.b.min.y))
+    }
+
+    /// The line that keeps its length, bent by `angle`, as it lies in the drawing.
+    pub fn arc(&self, angle: f64) -> Vec<Pt> {
+        let bend = Bend::new(&self.b, self.line, angle);
+        (0..=48)
+            .map(|i| Pt::new(self.b.min.x + self.b.width() * i as f64 / 48.0, self.line))
+            .map(|p| self.xf.apply(bend.map_or(p, |b| b.apply(p))))
+            .collect()
+    }
+
+    /// The way up of what is bent, in the drawing: an arch goes there with its middle.
+    pub fn up(&self) -> Pt {
+        let (x, y) = (-self.xf.c, -self.xf.d);
+        let l = x.hypot(y).max(1e-12);
+        Pt::new(x / l, y / l)
+    }
+}
+
+/// A text by itself stays a text: the arc is one of its own settings.
+fn lone_text<'a>(parts: &[&'a Shape]) -> Option<&'a Shape> {
+    match parts {
+        [s] if matches!(s.kind, Kind::Text(_)) => Some(s),
+        _ => None,
+    }
+}
+
+/// The arc all of `parts` were bent into together; `None` when they were not.
+fn common<'a>(parts: &[&'a Shape]) -> Option<&'a Bent> {
+    let first = parts.first()?.bent_from()?;
+    let same = |b: &Bent| near(b.angle, first.angle) && [(b.frame.min, first.frame.min), (b.frame.max, first.frame.max)].iter().all(|(p, q)| near(p.x, q.x) && near(p.y, q.y));
+    parts[1..].iter().all(|s| s.bent_from().is_some_and(same)).then_some(first)
+}
+
+/// The outlines of a shape as they lie in the drawing.
+fn outlines(kind: &Kind, xf: &Xf) -> Vec<Contour> {
+    crate::scene::contours_of(kind).iter().map(|c| c.transformed(xf)).collect()
+}
+
+/// What the arc of `parts` is measured on when they have one already (or are one text); quick, unlike [`frame_of`].
+pub fn known_frame(parts: &[&Shape]) -> Option<Frame> {
+    let f = if let Some(s) = lone_text(parts) {
+        let Kind::Text(t) = &s.kind else { return None };
+        let (b, line) = crate::text::straight_box(t)?;
+        Frame { b, line, xf: s.xf, angle: t.bend }
+    } else {
+        let b = common(parts)?;
+        Frame { b: b.frame, line: (b.frame.min.y + b.frame.max.y) / 2.0, xf: b.after.then(parts[0].xf), angle: b.angle }
+    };
+    (f.b.width() > 1e-6).then_some(f)
+}
+
+/// What the arc of `parts` is measured on; `None` when there is nothing to bend.
+pub fn frame_of(parts: &[&Shape]) -> Option<Frame> {
+    if lone_text(parts).is_some() || common(parts).is_some() {
+        return known_frame(parts);
+    }
+    let b = parts.iter().filter_map(|s| box_of(&outlines(&s.kind, &s.xf))).reduce(Rect::union)?;
+    (b.width() > 1e-6).then(|| Frame::straight(b))
+}
+
+/// The most pixels of a bent picture.
+const MAX_PX: f64 = 16.0e6;
+
+/// A picture bent, and where its corner goes. What lies beside the bent picture is nothing: white, or black in a negative.
+fn picture(m: &ImageData, xf: &Xf, bend: &Bend) -> Option<(ImageData, Pt)> {
+    let back = xf.inverse()?;
+    let b = box_of(&outlines(&Kind::Rect { w: m.w, h: m.h }, xf).iter().map(|c| bend.contour(c)).collect::<Vec<_>>())?;
+    let (w, h) = (b.width().max(1e-6), b.height().max(1e-6));
+    // As many pixels to the millimetre as the picture has where it lies.
+    let dense = (m.px_w as f64 * m.px_h as f64 / (m.w * m.h * xf.det().abs()).max(1e-12)).sqrt();
+    let dense = dense.min((MAX_PX / (w * h)).sqrt());
+    let (px_w, px_h) = ((w * dense).ceil().max(1.0) as u32, (h * dense).ceil().max(1.0) as u32);
+    let nothing: f32 = if m.invert { 0.0 } else { 255.0 };
+    let mut gray = vec![0u8; px_w as usize * px_h as usize];
+    use rayon::prelude::*;
+    gray.par_chunks_mut(px_w as usize).enumerate().for_each(|(j, row)| {
+        let y = b.min.y + (j as f64 + 0.5) / px_h as f64 * h;
+        for (i, g) in row.iter_mut().enumerate() {
+            let q = back.apply(bend.invert(Pt::new(b.min.x + (i as f64 + 0.5) / px_w as f64 * w, y)));
+            *g = m.gray_at(q.x, q.y).unwrap_or(nothing).round() as u8;
+        }
+    });
+    Some((ImageData { name: m.name.clone(), px_w, px_h, gray, w, h, invert: m.invert }, b.min))
+}
+
+/// `parts` bent by `angle` as one piece (0 makes them straight again), with their ids, layers and groups. Shapes that were bent together
+/// before are bent anew from what they were. `draft`: only to be shown while the angle is being chosen, so of a picture there is just its
+/// outline (its pixels are drawn on [`picture_grid`]).
+pub fn bend_shapes(parts: &[&Shape], angle: f64, draft: bool) -> Vec<Shape> {
+    if let Some(s) = lone_text(parts) {
+        let mut s = s.clone();
+        if let Kind::Text(t) = &mut s.kind {
+            t.bend = angle;
+        }
+        return vec![s];
+    }
+    let Some(f) = frame_of(parts) else { return parts.iter().map(|s| (*s).clone()).collect() };
+    let again = common(parts).is_some();
+    let bend = Bend::new(&f.b, f.line, angle);
+    let one = |s: &Shape| -> Shape {
+        // What it was, and what was done to it since.
+        let (kind, xf, since) = match s.bent_from().filter(|_| again) {
+            Some(b) => (&b.kind, b.xf, b.after.then(s.xf)),
+            None => (&s.kind, s.xf, Xf::IDENTITY),
+        };
+        let Some(bend) = &bend else { return Shape { kind: kind.clone(), xf: xf.then(since), bent: None, ..s.clone() } };
+        let (made, corner) = match kind {
+            Kind::Image(m) if !draft => match picture(m, &xf, bend) {
+                Some((m, p)) => (Kind::Image(m), p),
+                None => return s.clone(),
+            },
+            _ => (Kind::Bezier(outlines(kind, &xf).iter().map(|c| bend.contour(c)).collect()), Pt::new(0.0, 0.0)),
+        };
+        let bent = Bent { angle, frame: f.b, kind: kind.clone(), xf, after: Xf::translate(-corner.x, -corner.y), mark: mark(&made) };
+        Shape { kind: made, xf: Xf::translate(corner.x, corner.y).then(since), bent: Some(Box::new(bent)), ..s.clone() }
+    };
+    parts.iter().map(|s| one(s)).collect()
+}
+
+/// The columns and the rows of the fields of [`picture_grid`].
+pub const GRID: (usize, usize) = (64, 12);
+
+/// Where the points of a grid over a picture (row by row, one more than the fields each way) go when the picture is bent by `angle`
+/// with the others of `parts`: the place in the drawing, and the place in the picture as it is now (0 to 1 each way).
+pub fn picture_grid(parts: &[&Shape], s: &Shape, angle: f64) -> Option<Vec<(Pt, Pt)>> {
+    let Kind::Image(now) = &s.kind else { return None };
+    let f = frame_of(parts)?;
+    let was = s.bent_from().filter(|_| common(parts).is_some());
+    let (kind, xf, since) = was.map_or((&s.kind, s.xf, Xf::IDENTITY), |b| (&b.kind, b.xf, b.after.then(s.xf)));
+    let Kind::Image(m) = kind else { return None };
+    let (old, new) = (was.and_then(|b| Bend::new(&f.b, f.line, b.angle)), Bend::new(&f.b, f.line, angle));
+    let back = s.xf.inverse()?;
+    let mut out = Vec::with_capacity((GRID.0 + 1) * (GRID.1 + 1));
+    for j in 0..=GRID.1 {
+        for i in 0..=GRID.0 {
+            let p = xf.apply(Pt::new(m.w * i as f64 / GRID.0 as f64, m.h * j as f64 / GRID.1 as f64));
+            let q = back.apply(since.apply(old.map_or(p, |b| b.apply(p))));
+            out.push((since.apply(new.map_or(p, |b| b.apply(p))), Pt::new(q.x / now.w, q.y / now.h)));
+        }
+    }
+    Some(out)
+}
+
+/// Make a bent picture a negative, or not any more; its arc stays. False when the shape is no bent picture.
+pub fn set_negative(s: &mut Shape, negative: bool) -> bool {
+    let Some(mut was) = s.bent_from().cloned() else { return false };
+    let Kind::Image(m) = &mut was.kind else { return false };
+    m.invert = negative;
+    let Some((now, _)) = Bend::of_box(&was.frame, was.angle).and_then(|b| picture(m, &was.xf, &b)) else { return false };
+    s.kind = Kind::Image(now);
+    was.mark = mark(&s.kind);
+    s.bent = Some(Box::new(was));
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn shape(id: u64, kind: Kind, xf: Xf) -> Shape {
+        let mut s = crate::scene::Scene::default();
+        s.add(0, kind, xf);
+        Shape { id, ..s.shapes.remove(0) }
+    }
+
+    fn close(a: &Shape, b: &Shape) -> bool {
+        let (p, q) = (outlines(&a.kind, &a.xf), outlines(&b.kind, &b.xf));
+        p.len() == q.len() && p.iter().zip(&q).all(|(c, d)| c.nodes.len() == d.nodes.len() && c.nodes.iter().zip(&d.nodes).all(|(m, n)| (m.p.x - n.p.x).hypot(m.p.y - n.p.y) < 1e-6))
+    }
+
+    #[test]
+    fn a_bent_point_goes_back_where_it_was() {
+        for angle in [70.0, -70.0, 300.0, -300.0] {
+            let bend = Bend::of_box(&rect(0.0, 0.0, 100.0, 20.0), angle).unwrap();
+            for p in [Pt::new(0.0, 0.0), Pt::new(100.0, 20.0), Pt::new(50.0, 3.0), Pt::new(80.0, 19.0)] {
+                let q = bend.invert(bend.apply(p));
+                assert!((p.x - q.x).hypot(p.y - q.y) < 1e-9, "{angle}: {p:?} {q:?}");
+            }
+        }
+    }
+
+    /// The arc can be changed and taken away as often as one likes, also after the shapes were moved, turned and saved: nothing is bent
+    /// twice, and a rectangle is a rectangle again.
+    #[test]
+    fn shapes_are_bent_anew_from_what_they_were() {
+        let parts = [shape(1, Kind::Rect { w: 40.0, h: 10.0 }, Xf::translate(5.0, 5.0)), shape(2, Kind::Ellipse { w: 20.0, h: 10.0 }, Xf::translate(60.0, 5.0)), shape(3, Kind::Text(Default::default()), Xf::translate(90.0, 12.0))];
+        let refs = |v: &[Shape]| -> Vec<Shape> { v.to_vec() };
+        let at = |v: &[Shape], a: f64| bend_shapes(&v.iter().collect::<Vec<_>>(), a, false);
+        let first = at(&parts, 80.0);
+        assert!(first.iter().all(|s| matches!(s.kind, Kind::Bezier(_)) && s.bent_from().is_some_and(|b| b.angle == 80.0)));
+        assert_eq!(frame_of(&first.iter().collect::<Vec<_>>()).unwrap().angle, 80.0);
+        let moved = Xf::rotate(0.4).then(Xf::translate(7.0, -3.0));
+        let mut now = refs(&first);
+        now.iter_mut().for_each(|s| s.xf = s.xf.then(moved));
+        // As a file keeps them.
+        let mut now: Vec<Shape> = serde_json::from_str(&serde_json::to_string(&now).unwrap()).unwrap();
+        // The node tool puts the transform into the outlines.
+        now[1].to_bezier();
+        assert_eq!(now[1].xf, Xf::IDENTITY);
+        for angle in [-30.0, 120.0] {
+            now = at(&now, angle);
+            for (s, p) in now.iter().zip(at(&parts, angle)) {
+                assert!(close(s, &Shape { xf: p.xf.then(moved), ..p }), "{angle}");
+            }
+        }
+        for (s, p) in at(&now, 0.0).iter().zip(&parts) {
+            assert!(s.kind == p.kind && s.bent.is_none() && close(s, &Shape { xf: p.xf.then(moved), ..p.clone() }));
+        }
+        // Changed by hand: it is bent from what it is now.
+        if let Kind::Bezier(cs) = &mut now[0].kind {
+            cs[0].nodes[0].p.x += 0.001;
+        }
+        assert!(now[0].bent_from().is_none());
+        let f = frame_of(&now.iter().collect::<Vec<_>>()).unwrap();
+        assert!(f.angle == 0.0 && f.xf == Xf::IDENTITY);
+        // A text by itself stays one.
+        let t = at(&parts[2..], 50.0);
+        assert!(matches!(&t[0].kind, Kind::Text(t) if t.bend == 50.0) && t[0].bent.is_none());
+    }
+
+    #[test]
+    fn a_picture_is_bent_and_made_straight_again() {
+        for invert in [false, true] {
+            let (ink, none) = if invert { (255u8, 0u8) } else { (0, 255) };
+            let m = ImageData { name: "a".into(), px_w: 100, px_h: 20, gray: vec![ink; 2000], w: 100.0, h: 20.0, invert };
+            let s = shape(1, Kind::Image(m.clone()), Xf::translate(10.0, 10.0));
+            let bent = &bend_shapes(&[&s], 90.0, false)[0];
+            let Kind::Image(b) = &bent.kind else { panic!("still a picture") };
+            assert!(b.h > 30.0 && b.gray[0] != ink && b.gray.contains(&none));
+            let dark = |p: Pt| {
+                let q = bent.xf.inverse().unwrap().apply(p);
+                b.darkness_at(q.x, q.y)
+            };
+            assert!(dark(Pt::new(60.0, 20.0)) > 0.99, "the middle stays");
+            let bend = Bend::of_box(&rect(10.0, 10.0, 110.0, 30.0), 90.0).unwrap();
+            assert!(dark(bend.apply(Pt::new(13.0, 20.0))) > 0.99 && dark(bend.apply(Pt::new(13.0, 45.0))) < 0.01);
+            assert!(matches!(&bend_shapes(&[&s], 90.0, true)[0].kind, Kind::Bezier(c) if c.len() == 1), "its outline");
+            // The grid of the bent picture, bent on: the same corner of the picture comes to the new place.
+            let grid = picture_grid(&[bent], bent, 40.0).unwrap();
+            let other = Bend::of_box(&rect(10.0, 10.0, 110.0, 30.0), 40.0).unwrap().apply(Pt::new(10.0, 10.0));
+            assert!((grid[0].0.x - other.x).hypot(grid[0].0.y - other.y) < 1e-6 && grid.iter().all(|(_, t)| (-1e-3..=1.001).contains(&t.x) && (-1e-3..=1.001).contains(&t.y)));
+            let mut turned = bent.clone();
+            assert!(set_negative(&mut turned, !invert) && turned.bent_from().is_some());
+            assert!(matches!(&turned.kind, Kind::Image(t) if t.invert != invert && t.darkness_at(0.0, t.h - 0.1) < 0.01), "nothing beside it, as before");
+            let back = &bend_shapes(&[bent], 0.0, false)[0];
+            assert!(back.kind == s.kind && back.bent.is_none());
+        }
+    }
 
     fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Rect {
         Rect { min: Pt::new(x0, y0), max: Pt::new(x1, y1) }

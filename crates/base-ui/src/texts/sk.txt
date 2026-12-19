@@ -1700,3 +1700,6 @@
 1699|Vybrané tvary sa ohnú spolu ako jeden kus a stanú sa krivkami.
 1700|Projekt sa od vytvorenia tohto náhľadu zmenil.
 1701|Ľubovoľný uhol
+1702|Ťahaním nahor alebo nadol ohnete výber do oblúka (Shift: po 15°). Dvojklik: rovno.
+1703|Rovno
+1704|Oblúk sa dá neskôr zmeniť; 0° ich opäť narovná.

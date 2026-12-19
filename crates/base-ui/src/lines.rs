@@ -10,6 +10,10 @@ pub struct Lines {
     pts: Vec<Pos2>,
     /// The end of the last move, when it was not kept (too close to the last point kept).
     pending: Option<Pos2>,
+    /// The way of the last piece kept, and how far to its sides (sideways over along) the next point may lie so that every point left
+    /// out on it stays within [`Lines::OFF`].
+    way: egui::Vec2,
+    sides: (f32, f32),
     stroke: Stroke,
     dashed: bool,
     clip: Rect,
@@ -18,12 +22,14 @@ pub struct Lines {
 impl Lines {
     /// The smallest distance (in points) between two points kept.
     const MIN_STEP: f32 = 0.5;
+    /// How far (in points) a point that is left out may lie from the line drawn.
+    const OFF: f32 = 0.2;
 
     /// More rapid moves than this are drawn plain: hundreds of dashes for each of thousands of moves would hold the picture up.
     pub const MAX_DASHED: usize = 2_000;
 
     pub fn new(clip: Rect) -> Lines {
-        Lines { shapes: vec![], pts: vec![], pending: None, stroke: Stroke::NONE, dashed: false, clip: clip.expand(4.0) }
+        Lines { shapes: vec![], pts: vec![], pending: None, way: egui::Vec2::ZERO, sides: (0.0, 0.0), stroke: Stroke::NONE, dashed: false, clip: clip.expand(4.0) }
     }
 
     /// The end of the polyline that is being made.
@@ -51,16 +57,21 @@ impl Lines {
             return;
         }
         self.pending = None;
-        // A point on the straight line between the one before it and the new one (within a fifth of a pixel, going on the same
-        // way) is not needed: a straight run of many moves is one piece.
+        // Points on a straight line (within a fifth of a pixel, going on the same way) are one piece: a straight run of many moves.
+        // Every point left out counts, not only the last one, or a gentle curve of many short pieces became a polygon.
         let n = self.pts.len();
         if n >= 2 {
             let (p0, p1) = (self.pts[n - 2], self.pts[n - 1]);
-            let (d, e) = (b - p0, p1 - p0);
-            let len = d.length();
-            if len > 0.0 && e.dot(d) > 0.0 && e.length() <= len && (d.x * e.y - d.y * e.x).abs() / len < 0.2 {
-                self.pts[n - 1] = b;
-                return;
+            let d = b - p0;
+            let along = d.dot(self.way);
+            if along >= (p1 - p0).dot(self.way) && along > 0.0 {
+                let side = (d.y * self.way.x - d.x * self.way.y) / along;
+                if side >= self.sides.0 && side <= self.sides.1 {
+                    let off = Self::OFF / along;
+                    self.sides = (self.sides.0.max(side - off), self.sides.1.min(side + off));
+                    self.pts[n - 1] = b;
+                    return;
+                }
             }
             // A turn back sharper than 120°: a new line from the corner. The joint of a line drawn by egui is a mitre without a
             // limit, so a sharp turn back (the end of a raster row, a spike of a traced outline) made a long spike far off the line.
@@ -70,6 +81,11 @@ impl Lines {
                 self.flush();
                 self.pts.push(p1);
             }
+        }
+        if let Some(a) = self.pts.last() {
+            let d = b - *a;
+            self.way = d.normalized();
+            self.sides = (-Self::OFF / d.length(), Self::OFF / d.length());
         }
         self.pts.push(b);
     }
@@ -193,6 +209,26 @@ mod tests {
         assert_eq!(p.points.len(), 3, "the row, the corner and the end: {:?}", p.points);
         assert_eq!(p.points[0], Pos2::new(10.0, 100.0));
         assert!((p.points[1].x - x).abs() < 1e-3 && (p.points[2].y - 110.0).abs() < 1e-3);
+    }
+
+    /// A gentle curve of many short pieces stays a curve: no point of it is further from the line drawn than a fraction of a pixel.
+    #[test]
+    fn a_curve_of_short_pieces_is_not_a_polygon() {
+        let clip = egui::Rect::from_min_size(Pos2::ZERO, egui::vec2(800.0, 600.0));
+        for (r, step) in [(100.0f32, 0.01f32), (250.0, 0.004), (30.0, 0.03)] {
+            let pts: Vec<Pos2> = (0..=(3.0 / step) as usize).map(|k| k as f32 * step).map(|a| Pos2::new(400.0 + r * a.cos(), 300.0 + r * a.sin())).collect();
+            let mut l = Lines::new(clip);
+            l.add_path(&pts, Stroke::new(1.0, Color32::RED), false);
+            let shapes = l.shapes();
+            let [Shape::Path(p)] = &shapes[..] else { panic!("a polyline") };
+            let off = pts.iter().map(|q| p.points.windows(2).map(|w| {
+                let d = w[1] - w[0];
+                let t = ((*q - w[0]).dot(d) / d.length_sq()).clamp(0.0, 1.0);
+                (w[0] + d * t).distance(*q)
+            }).fold(f32::MAX, f32::min)).fold(0.0, f32::max);
+            assert!(off < 0.3, "{r}: {off} px off with {} points", p.points.len());
+            assert!(p.points.len() < pts.len() / 2, "{r}: still fewer points: {} of {}", p.points.len(), pts.len());
+        }
     }
 
     /// A sharp turn back ends the line and starts a new one at the corner: no joint of a sharp angle, whose mitre made a long spike.

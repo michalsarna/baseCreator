@@ -313,17 +313,17 @@ fn xf_inverse_roundtrip() {
 #[test]
 fn crossing_selection_touches_partially_overlapped_shapes() {
     let area = Rect { min: Pt::new(0.0, 0.0), max: Pt::new(10.0, 10.0) };
-    let rect_at = |x: f64, y: f64, s: f64| Shape { id: 1, layer: 0, kind: Kind::Rect { w: s, h: s }, xf: Xf::translate(x, y), group: None, groups_in: Default::default(), locked: false, nest_area: false };
+    let rect_at = |x: f64, y: f64, s: f64| Shape { id: 1, layer: 0, kind: Kind::Rect { w: s, h: s }, xf: Xf::translate(x, y), group: None, groups_in: Default::default(), locked: false, nest_area: false, bent: None };
     assert!(rect_at(5.0, 5.0, 20.0).intersects_rect(&area), "partial overlap");
     assert!(rect_at(2.0, 2.0, 3.0).intersects_rect(&area), "fully inside");
     assert!(rect_at(-50.0, -50.0, 200.0).intersects_rect(&area), "area fully inside a big shape");
     assert!(!rect_at(11.0, 11.0, 5.0).intersects_rect(&area), "outside");
     // A diagonal line whose bounding box overlaps the area but which misses it.
-    let line = Shape { id: 2, layer: 0, kind: Kind::Path(vec![Polyline::new(vec![Pt::new(-1.0, 8.0), Pt::new(8.0, 20.0)], false)]), xf: Xf::IDENTITY, group: None, groups_in: Default::default(), locked: false, nest_area: false };
+    let line = Shape { id: 2, layer: 0, kind: Kind::Path(vec![Polyline::new(vec![Pt::new(-1.0, 8.0), Pt::new(8.0, 20.0)], false)]), xf: Xf::IDENTITY, group: None, groups_in: Default::default(), locked: false, nest_area: false, bent: None };
     assert!(!line.intersects_rect(&Rect { min: Pt::new(0.0, 0.0), max: Pt::new(3.0, 3.0) }));
     assert!(line.intersects_rect(&area));
     // A line crossing straight through the area with no vertex inside it.
-    let through = Shape { id: 3, layer: 0, kind: Kind::Path(vec![Polyline::new(vec![Pt::new(-5.0, 5.0), Pt::new(15.0, 5.0)], false)]), xf: Xf::IDENTITY, group: None, groups_in: Default::default(), locked: false, nest_area: false };
+    let through = Shape { id: 3, layer: 0, kind: Kind::Path(vec![Polyline::new(vec![Pt::new(-5.0, 5.0), Pt::new(15.0, 5.0)], false)]), xf: Xf::IDENTITY, group: None, groups_in: Default::default(), locked: false, nest_area: false, bent: None };
     assert!(through.intersects_rect(&area));
 }
 
@@ -410,7 +410,7 @@ fn text_produces_outlines() {
     let t = TextData { text: "Hi".into(), size: 10.0, ..TextData::default() };
     let c = text::contours(&t);
     assert!(c.len() >= 3, "{}", c.len());
-    let s = Shape { id: 1, layer: 0, kind: Kind::Text(t), xf: Xf::IDENTITY, group: None, groups_in: Default::default(), locked: false, nest_area: false };
+    let s = Shape { id: 1, layer: 0, kind: Kind::Text(t), xf: Xf::IDENTITY, group: None, groups_in: Default::default(), locked: false, nest_area: false, bent: None };
     let b = s.bounds().unwrap();
     assert!(b.width() > 5.0 && b.height() > 4.0 && b.height() < 12.0, "{:?}", b);
 }

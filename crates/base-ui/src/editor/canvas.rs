@@ -56,6 +56,7 @@ pub trait EditorCanvas: EditorHost {
         let rect = resp.rect;
         let o = rect.min;
         let (bw, bh) = self.work_size();
+        super::bend_ui::settle(self, ui.ctx());
 
         self.ed_mut().canvas_avail = (rect.width(), rect.height());
         self.ed_mut().canvas_origin = rect.min;
@@ -168,6 +169,10 @@ pub trait EditorCanvas: EditorHost {
                 let corners = [Pt::new(0.0, 0.0), Pt::new(im.w, 0.0), Pt::new(im.w, im.h), Pt::new(0.0, im.h)];
                 let uv = [egui::pos2(0.0, 0.0), egui::pos2(1.0, 0.0), egui::pos2(1.0, 1.0), egui::pos2(0.0, 1.0)];
                 let tint = Color32::from_white_alpha(if dim_pictures { 70 } else { 255 });
+                if let Some(mesh) = super::bend_ui::picture_mesh(self, o, s, tex.id(), tint) {
+                    painter.add(egui::Shape::mesh(mesh));
+                    continue;
+                }
                 let mut mesh = egui::Mesh::with_texture(tex.id());
                 for (c, t) in corners.iter().zip(uv) {
                     mesh.vertices.push(egui::epaint::Vertex { pos: self.w2s(o, s.xf.apply(*c)), uv: t, color: tint });
@@ -179,7 +184,7 @@ pub trait EditorCanvas: EditorHost {
         // The shapes through `Lines`: few shapes for many outlines (a traced picture has thousands), what is out of sight left out,
         // and a sharp turn back is not a joint whose mitre made a long spike.
         let mut lines = crate::lines::Lines::new(rect);
-        // While the window of the arc is open, the selection is drawn as it will be bent.
+        // While an arc is being chosen, the selection is drawn as it will be bent.
         let bent = super::bend_ui::preview(self);
         for s in self.scene().shapes.iter().map(|s| bent.get(&s.id).unwrap_or(s)) {
             let Some(c) = self.shape_color(s.layer) else { continue };
@@ -254,6 +259,9 @@ pub trait EditorCanvas: EditorHost {
                 }
             }
         }
+
+        let on_arc = resp.hover_pos().is_some_and(|m| super::bend_ui::hit(self, o, m));
+        super::bend_ui::paint(self, &painter, o, on_arc);
 
         // The ghosts that are selected: their outline drawn strong and a dashed frame round them, in the colour of a reference.
         if !self.ed().ghost_sel.is_empty() {
@@ -382,8 +390,11 @@ pub trait EditorCanvas: EditorHost {
         if !overlay_busy {
         match self.ed().tool {
             Tool::Select => {
-                // Double-clicking a shape opens it in the node tool (text and pictures excluded).
-                if resp.double_clicked() {
+                // Double-clicking a shape opens it in the node tool (text and pictures excluded); the handle of the arc makes it straight.
+                let arc = press.is_some_and(|m| super::bend_ui::hit(self, o, m));
+                if resp.double_clicked() && arc {
+                    super::bend_ui::straight(self);
+                } else if resp.double_clicked() {
                     if let Some(m) = hpos {
                         if let Some(id) = self.hit_shape(self.s2w(o, m)) {
                             let editable = self.scene().shape(id).is_some_and(|s| !s.locked && !matches!(s.kind, Kind::Text(_) | Kind::Image(_)));
@@ -399,7 +410,10 @@ pub trait EditorCanvas: EditorHost {
                     }
                 }
                 if let Some(m) = mouse {
-                    if let Some(h) = self.hit_handle(o, m) {
+                    if super::bend_ui::hit(self, o, m) && self.ed().drag.is_none() {
+                        ui.ctx().set_cursor_icon(CursorIcon::ResizeVertical);
+                        resp.clone().on_hover_text(super::bend_ui::handle_hint());
+                    } else if let Some(h) = self.hit_handle(o, m) {
                         ui.ctx().set_cursor_icon(match (self.ed().rotate_mode, h) {
                             (true, 0 | 2 | 4 | 6) => CursorIcon::Alias,
                             (true, 1 | 5) => CursorIcon::ResizeHorizontal,
@@ -416,7 +430,9 @@ pub trait EditorCanvas: EditorHost {
                 if resp.drag_started_by(PointerButton::Primary) {
                     if let Some(m) = press {
                         let w = self.s2w(o, m);
-                        if let Some(h) = self.hit_handle(o, m) {
+                        if arc {
+                            super::bend_ui::grab(self, o, m);
+                        } else if let Some(h) = self.hit_handle(o, m) {
                             let b = self.sel_bounds().unwrap();
                             let hp = handle_pts(&b);
                             self.checkpoint();
@@ -455,6 +471,8 @@ pub trait EditorCanvas: EditorHost {
                             self.ed_mut().drag = Some(Drag::Marquee { start: w });
                         }
                     }
+                } else if resp.clicked() && arc {
+                    // Only a drag bends; a click on the handle keeps the selection.
                 } else if resp.clicked() && hpos.is_some_and(|m| self.hit_handle(o, m).is_some()) {
                     // A click on a handle swaps between resizing and turning / slanting.
                     self.ed_mut().rotate_mode = !self.ed().rotate_mode;
@@ -785,6 +803,7 @@ pub trait EditorCanvas: EditorHost {
                         }
                         self.touch();
                     }
+                    Drag::Bend { .. } => super::bend_ui::drag(self, o, m, shift),
                     Drag::NodeMarquee { start } => {
                         let r = egui::Rect::from_two_pos(self.w2s(o, *start), m);
                         painter.rect_filled(r, 0.0, theme::accent().gamma_multiply(0.1));
@@ -853,6 +872,9 @@ pub trait EditorCanvas: EditorHost {
         if resp.drag_stopped_by(PointerButton::Primary) || let_go {
             self.ed_mut().snap_guides = (None, None);
             self.ed_mut().snap_targets = None;
+            if matches!(self.ed().drag, Some(Drag::Bend { .. })) {
+                super::bend_ui::release(self);
+            }
             if let (Some(d), Some(m)) = (self.ed_mut().drag.take(), hpos) {
                 let w = self.s2w(o, m);
                 match d {

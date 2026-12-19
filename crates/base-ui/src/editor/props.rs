@@ -154,6 +154,7 @@ pub fn properties_sections<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) -> bool 
         }
         negative_checkbox(h, ui);
     }
+    super::bend_ui::section(h, ui);
     super::text_ui::section(h, ui);
     true
 }
@@ -217,8 +218,13 @@ pub(super) fn set_negative<H: EditorHost>(h: &mut H, id: u64, negative: bool) {
         return;
     }
     h.checkpoint();
-    if let Some(base_core::scene::Kind::Image(m)) = h.scene_mut().unlocked_mut(id).map(|s| &mut s.kind) {
-        m.invert = negative;
+    if let Some(s) = h.scene_mut().unlocked_mut(id) {
+        // Beside a bent picture there is nothing, in a negative too.
+        if !base_core::bend::set_negative(s, negative) {
+            if let base_core::scene::Kind::Image(m) = &mut s.kind {
+                m.invert = negative;
+            }
+        }
     }
     h.touch();
 }

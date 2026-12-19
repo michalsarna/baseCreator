@@ -94,9 +94,12 @@ impl Project {
         let (next_id, next_group) = self.scene.counters();
         // A block of a later version, kept as it was read (in `extra`), is written instead of ours.
         let authorship = (!self.authorship.is_empty() && !self.extra.contains_key(AUTHORSHIP)).then_some(&self.authorship);
+        // What a shape was before it was bent is of no use once the bent one was changed by hand, and is not written.
+        let stale = |s: &Shape| s.bent.is_some() && s.bent_from().is_none();
+        let kept: Option<Vec<Shape>> = self.scene.shapes.iter().any(stale).then(|| self.scene.shapes.iter().map(|s| Shape { bent: s.bent.clone().filter(|_| !stale(s)), ..s.clone() }).collect());
         use base64::Engine;
         let thumbnail = crate::thumbnail::png(&self.scene).map(|png| base64::engine::general_purpose::STANDARD.encode(png));
-        let wire = WireRef { format: FORMAT, thumbnail, description: &self.description, authorship, scene: SceneRef { shapes: &self.scene.shapes, next_id, next_group }, sections: &self.sections, extra: &self.extra };
+        let wire = WireRef { format: FORMAT, thumbnail, description: &self.description, authorship, scene: SceneRef { shapes: kept.as_deref().unwrap_or(&self.scene.shapes), next_id, next_group }, sections: &self.sections, extra: &self.extra };
         serde_json::to_string_pretty(&wire).unwrap_or_default()
     }
 

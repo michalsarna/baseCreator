@@ -1700,3 +1700,6 @@
 1699|Izbrane oblike se upognejo skupaj kot en kos in postanejo krivulje.
 1700|Projekt se je spremenil, odkar je bil narejen ta predogled.
 1701|Poljuben kot
+1702|Povlecite navzgor ali navzdol, da izbor upognete v lok (Shift: po 15°). Dvoklik: ravno.
+1703|Ravno
+1704|Lok lahko pozneje spremenite; 0° jih znova zravna.

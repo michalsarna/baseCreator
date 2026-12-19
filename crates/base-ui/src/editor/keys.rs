@@ -47,7 +47,9 @@ pub fn plain_keys<H: EditorHost>(h: &mut H, ctx: &egui::Context, arrows: bool) {
         h.note_escape(ctx.input(|i| i.time));
         h.ed_mut().pen_pts.clear();
         h.ed_mut().measure = super::Measure::default();
-        if h.ed().tool == Tool::Node && !h.ed().node_sel.is_empty() {
+        if super::bend_ui::cancel(h) {
+            // The arc that was being dragged is given up; the selection stays.
+        } else if h.ed().tool == Tool::Node && !h.ed().node_sel.is_empty() {
             h.ed_mut().node_sel.clear();
         } else {
             h.ed_mut().sel.clear();

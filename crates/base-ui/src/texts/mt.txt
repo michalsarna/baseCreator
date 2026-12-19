@@ -1700,3 +1700,6 @@
 1699|Il-forom magħżula jitgħawġu flimkien bħala biċċa waħda u jsiru kurvi.
 1700|Il-proġett inbidel minn meta saret din id-dehra minn qabel.
 1701|Kwalunkwe angolu
+1702|Iġbed 'il fuq jew 'l isfel biex tgħawweġ l-għażla f'ark (Shift: passi ta' 15°). Ikklikkja darbtejn: dritt.
+1703|Dritt
+1704|L-ark jista' jinbidel aktar tard; 0° jerġa' jagħmilhom dritti.

@@ -1700,3 +1700,6 @@
 1699|De geselecteerde vormen worden samen als één stuk gebogen en worden krommen.
 1700|Het project is gewijzigd sinds dit voorbeeld is gemaakt.
 1701|Elke hoek
+1702|Sleep omhoog of omlaag om de selectie tot een boog te buigen (Shift: in stappen van 15°). Dubbelklik: recht.
+1703|Recht
+1704|De boog kan later worden gewijzigd; 0° maakt ze weer recht.

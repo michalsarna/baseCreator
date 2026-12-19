@@ -1700,3 +1700,6 @@
 1699|Pažymėtos figūros lenkiamos kartu kaip vienas gabalas ir tampa kreivėmis.
 1700|Projektas pasikeitė po šios peržiūros sukūrimo.
 1701|Bet koks kampas
+1702|Vilkite aukštyn arba žemyn, kad pažymėjimą sulenktumėte į lanką (Shift: 15° žingsniais). Dukart spustelėkite: tiesu.
+1703|Tiesu
+1704|Lanką galima pakeisti vėliau; 0° vėl jas ištiesina.

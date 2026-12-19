@@ -178,6 +178,8 @@ pub enum Drag {
     NodeMove { start: Pt, orig: Vec<(NodeRef, Node)> },
     HandleMove { node: NodeRef, out: bool },
     NodeMarquee { start: Pt },
+    /// The arc of the selection: `at` is where its handle was taken, `from` the arc then.
+    Bend { at: Pt, grab: Pt, frame: base_core::bend::Frame, from: f64 },
 }
 
 /// 8 resize handles: TL, T, TR, R, BR, B, BL, L.
@@ -447,6 +449,8 @@ pub struct EditorState {
     pub nest_hover: Option<u64>,
     /// The window that bends the selection into an arc, while it is open.
     pub bend: Option<bend_ui::BendDlg>,
+    /// An arc that is being chosen with the handle or in Properties: shown, but not made yet.
+    pub arc_live: Option<bend_ui::ArcLive>,
     /// What the panel of the groups remembers.
     pub groups: group_tree::GroupTree,
 }
@@ -566,6 +570,7 @@ impl EditorState {
             nest_pick: false,
             nest_hover: None,
             bend: None,
+            arc_live: None,
             groups: group_tree::GroupTree::default(),
         }
     }

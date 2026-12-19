@@ -1700,3 +1700,6 @@
 1699|De merkede formene bøyes sammen som ett stykke og blir til kurver.
 1700|Prosjektet er endret siden denne forhåndsvisningen ble laget.
 1701|Vilkårlig vinkel
+1702|Dra opp eller ned for å bøye utvalget til en bue (Shift: i trinn på 15°). Dobbeltklikk: rett.
+1703|Rett
+1704|Buen kan endres senere; 0° gjør dem rette igjen.
