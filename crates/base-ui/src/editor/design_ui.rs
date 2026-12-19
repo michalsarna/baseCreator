@@ -60,7 +60,8 @@ pub struct DesignState {
     pub gap: f64,
     pub allow_turn: bool,
     pub area: (f64, f64),
-    /// Nest by the real outlines (else by the boxes), and in how many steps of a full turn a part may be turned.
+    /// Nest by the real outlines (else by the boxes), and in how many steps of a full turn a part may be turned (`nest::ANY_ANGLE`: by
+    /// any angle, when more parts fit so).
     pub true_shape: bool,
     pub turns: u32,
     /// What does not fit goes on new sheets (when the program has them).
@@ -69,7 +70,7 @@ pub struct DesignState {
 
 impl Default for DesignState {
     fn default() -> DesignState {
-        DesignState { open: None, cols: 3, rows: 3, dx: 20.0, dy: 20.0, count: 6, total: 360.0, turn: true, spacing: 10.0, start: 0.0, keep_inside: true, tol: 0.05, tpl: String::new(), first: 1, step: 1, digits: 3, csv: vec![], code: CodeKind::Qr, data: "https://".into(), size: 30.0, height: 12.0, gap: 2.0, allow_turn: true, area: (300.0, 200.0), true_shape: true, turns: 4, more_sheets: true }
+        DesignState { open: None, cols: 3, rows: 3, dx: 20.0, dy: 20.0, count: 6, total: 360.0, turn: true, spacing: 10.0, start: 0.0, keep_inside: true, tol: 0.05, tpl: String::new(), first: 1, step: 1, digits: 3, csv: vec![], code: CodeKind::Qr, data: "https://".into(), size: 30.0, height: 12.0, gap: 2.0, allow_turn: true, area: (300.0, 200.0), true_shape: true, turns: base_core::nest::ANY_ANGLE, more_sheets: true }
     }
 }
 
@@ -646,10 +647,11 @@ pub trait EditorDesign: EditorHost {
                                 1 => tr("None"),
                                 2 => tr("Half turns"),
                                 4 => tr("Quarter turns"),
-                                _ => tr("Eighth turns"),
+                                8 => tr("Eighth turns"),
+                                _ => tr("Any angle"),
                             };
                             egui::ComboBox::from_id_salt("nest_turns").selected_text(label(st.turns)).show_ui(ui, |ui| {
-                                for n in [1, 2, 4, 8] {
+                                for n in [1, 2, 4, 8, base_core::nest::ANY_ANGLE] {
                                     ui.selectable_value(&mut st.turns, n, label(n));
                                 }
                             });

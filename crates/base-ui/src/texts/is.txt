@@ -1699,3 +1699,4 @@
 1698|Textinn er áfram texti: orðum hans, letri og boga má breyta í Eiginleikum.
 1699|Valin form eru beygð saman sem eitt stykki og verða að ferlum.
 1700|Verkefnið hefur breyst síðan þessi forskoðun var gerð.
+1701|Hvaða horn sem er

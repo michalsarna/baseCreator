@@ -1699,3 +1699,4 @@
 1698	The text stays a text: its words, its font and its arc can be changed in Properties.
 1699	The selected shapes are bent together as one piece and become curves.
 1700	The project has changed since this preview was made.
+1701	Any angle

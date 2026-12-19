@@ -270,10 +270,21 @@ pub enum Quick {
     Resume,
 }
 
+/// May the machine in the state `state` be waiting for *Resume*? Not while it says that it moves, nor between two moves of a job that
+/// is being sent (`job`: one that does not wait at a pause of its own). A controller that tells no state may always be.
+pub fn may_resume(state: &str, job: bool) -> bool {
+    match state.split(':').next().unwrap_or("") {
+        "Run" | "Jog" | "Home" | "Check" => false,
+        "Idle" => !job,
+        _ => true,
+    }
+}
+
 /// Home, Unlock, Pause and Resume in a block of 2 × 2, each with an icon of its own colour (Home blue, Unlock red, Pause
 /// orange, Resume green). The same in the Device tab and at the top of the Control tab of every program. `moves` says that
-/// Home and Unlock may be used now (connected, no job), `link` that Pause and Resume may (connected).
-pub fn quick_buttons(ui: &mut Ui, moves: bool, link: bool) -> Option<Quick> {
+/// Home and Unlock may be used now (connected, no job), `link` that Pause may (connected), and `held` that there may be something
+/// to resume ([`may_resume`]).
+pub fn quick_buttons(ui: &mut Ui, moves: bool, link: bool, held: bool) -> Option<Quick> {
     use crate::window::{NEW_BLUE, OPEN_ORANGE, SAVE_GREEN};
     let mut hit = None;
     let width = ((ui.available_width() - ui.spacing().item_spacing.x) / 2.0).max(90.0);
@@ -281,7 +292,7 @@ pub fn quick_buttons(ui: &mut Ui, moves: bool, link: bool) -> Option<Quick> {
         (Quick::Home, "house", NEW_BLUE, tr("Home"), moves, None),
         (Quick::Unlock, "lock-open", Color32::from_rgb(0xc0, 0x30, 0x30), tr("Unlock"), moves, Some(tr("Clear an alarm ($X)"))),
         (Quick::Pause, "pause", OPEN_ORANGE, tr("Pause"), link, Some(tr("Feed hold"))),
-        (Quick::Resume, "play", SAVE_GREEN, tr("Resume"), link, None),
+        (Quick::Resume, "play", SAVE_GREEN, tr("Resume"), link && held, None),
     ];
     egui::Grid::new("quick_buttons").num_columns(2).spacing([ui.spacing().item_spacing.x, 4.0]).show(ui, |ui| {
         for (i, (what, icon, ink, text, on, tooltip)) in items.into_iter().enumerate() {
@@ -950,6 +961,13 @@ fn drive_hold(ui: &mut Ui, m: &mut dyn ControlTarget, st: &mut ControlUi, want: 
 mod tests {
     use super::*;
     use crate::machine_ctl::Machine;
+
+    #[test]
+    fn resume_is_for_a_job_that_is_held() {
+        for (state, job, on) in [("Run", true, false), ("Idle", true, false), ("Check", true, false), ("Run", false, false), ("Hold:0", true, true), ("Hold", false, true), ("Door:1", true, true), ("Idle", false, true), ("", true, true)] {
+            assert_eq!(may_resume(state, job), on, "{state} {job}");
+        }
+    }
 
     #[test]
     fn the_section_of_photos_aside_and_long_lines_draws_with_and_without_a_spindle() {

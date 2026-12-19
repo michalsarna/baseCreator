@@ -1699,3 +1699,4 @@
 1698|Textul rămâne text: cuvintele, fontul și arcul lui se pot schimba în Proprietăți.
 1699|Formele selectate sunt îndoite împreună, ca o singură piesă, și devin curbe.
 1700|Proiectul s-a schimbat de când a fost făcută această previzualizare.
+1701|Orice unghi

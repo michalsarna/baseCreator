@@ -1699,3 +1699,4 @@
 1698|Text zostáva textom: jeho slová, písmo a oblúk možno zmeniť vo Vlastnostiach.
 1699|Vybrané tvary sa ohnú spolu ako jeden kus a stanú sa krivkami.
 1700|Projekt sa od vytvorenia tohto náhľadu zmenil.
+1701|Ľubovoľný uhol

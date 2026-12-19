@@ -180,6 +180,28 @@ impl Contour {
         a.has_out() || b.has_in()
     }
 
+    /// Flattened for a picture: the curves that come into `view` to within `tol`, the others as their chords (a curve lies within its
+    /// control points, so its chord does not come into the view either).
+    pub fn flatten_in_view(&self, tol: f64, view: &Rect) -> Polyline {
+        let mut pts: Vec<Pt> = self.nodes.first().map(|n| n.p).into_iter().collect();
+        for i in 0..self.seg_count() {
+            let [p0, c1, c2, p3] = self.seg(i);
+            let all = [p0, c1, c2, p3];
+            let out = all.iter().all(|p| p.x < view.min.x) || all.iter().all(|p| p.x > view.max.x) || all.iter().all(|p| p.y < view.min.y) || all.iter().all(|p| p.y > view.max.y);
+            if !out && self.seg_is_curve(i) {
+                // How many equal steps keep a cubic within the tolerance (Wang).
+                let bend = (p0.x - 2.0 * c1.x + c2.x).hypot(p0.y - 2.0 * c1.y + c2.y).max((c1.x - 2.0 * c2.x + p3.x).hypot(c1.y - 2.0 * c2.y + p3.y));
+                let n = (0.75 * bend / tol.max(1e-9)).sqrt().ceil().clamp(1.0, 4096.0) as usize;
+                pts.extend((1..n).map(|k| self.point_at(i, k as f64 / n as f64)));
+            }
+            pts.push(p3);
+        }
+        if self.closed && pts.len() > 2 && pts[0].dist(*pts.last().unwrap_or(&pts[0])) < 1e-9 {
+            pts.pop();
+        }
+        Polyline::new(pts, self.closed)
+    }
+
     pub fn flatten(&self, tol: f64) -> Polyline {
         let mut pts = Vec::new();
         if let Some(first) = self.nodes.first() {

@@ -1779,3 +1779,53 @@ fn a_group_is_aligned_and_copied_as_one_object() {
     let copy = &h.scene.shapes[5..];
     assert!(copy.len() == 2 && copy[0].group.is_some() && copy[0].group == copy[1].group && copy[0].group != h.scene.shape(v[0]).unwrap().group);
 }
+
+/// A bar longer than the sides of the nesting area goes in along its diagonal, unless the turns are limited in *Nest shapes…*.
+#[test]
+fn a_shape_is_turned_by_any_angle_to_fit_the_nesting_area() {
+    use super::nest_area;
+    let mut h = Host::default();
+    let area = h.scene.add(0, Kind::Rect { w: 100.0, h: 80.0 }, Xf::translate(50.0, 50.0));
+    h.scene.shape_mut(area).unwrap().nest_area = true;
+    let bar = h.scene.add(1, Kind::Rect { w: 110.0, h: 6.0 }, Xf::translate(400.0, 400.0));
+    h.ed.sel = vec![bar];
+    h.ed.design.turns = 4;
+    nest_area::nest_into_area(&mut h);
+    assert_eq!(h.said(), crate::i18n::tr("Nothing fits in the nesting area."));
+    h.ed.design.turns = super::design_ui::DesignState::default().turns;
+    nest_area::nest_into_area(&mut h);
+    let (a, b) = (h.scene.shape(area).unwrap().bounds().unwrap(), h.scene.shape(bar).unwrap().bounds().unwrap());
+    assert!(b.min.x >= a.min.x && b.max.x <= a.max.x && b.min.y >= a.min.y && b.max.y <= a.max.y, "{b:?} in {a:?}");
+}
+
+/// At the highest zoom a circle is drawn round, is picked on the line that is drawn, and the picture has few lines.
+#[test]
+fn the_highest_zoom_draws_a_round_circle_and_picks_it() {
+    let mut h = Host::default();
+    let r = 50.0;
+    let id = h.scene.add(0, Kind::Ellipse { w: 2.0 * r, h: 2.0 * r }, Xf::translate(100.0, 100.0));
+    let area = h.scene.add(0, Kind::Rect { w: 400.0, h: 400.0 }, Xf::translate(0.0, 0.0));
+    h.scene.shape_mut(area).unwrap().nest_area = true;
+    let ctx = egui::Context::default();
+    h.ed.view.need_fit = false;
+    h.ed.view.auto_fit = false;
+    for _ in 0..40 {
+        h.zoom_about_centre(2.0);
+    }
+    assert_eq!(super::zoom_percent(h.ed.view.zoom), 100_000.0);
+    // In the middle between two points of the 128 of the circle, where the rough line is furthest from the round one.
+    let turn = std::f64::consts::TAU * 16.5 / 128.0;
+    let p = Pt::new(150.0 + r * turn.cos(), 150.0 + r * turn.sin());
+    let rough = h.scene.shape(id).unwrap().polys()[0].dist_to(p);
+    let (w, high) = h.ed.canvas_avail;
+    let at = h.w2s(egui::Pos2::ZERO, p);
+    h.ed.view.pan += egui::vec2(w / 2.0, high / 2.0) - at.to_vec2();
+    assert!(rough * h.ed.view.zoom as f64 > 20.0, "the line of the job is {rough} mm off here");
+    assert!(h.drawn_polys(h.scene.shape(id).unwrap())[0].dist_to(p) * (h.ed.view.zoom as f64) < 0.5);
+    assert_eq!(h.hit_shape(p), Some(id));
+    let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w, high))), ..Default::default() }, |ui| {
+        egui::CentralPanel::no_frame().show(ui, |ui| h.canvas(ui));
+    });
+    out.textures_delta.clear();
+    assert!(out.shapes.len() < 5_000, "{} shapes", out.shapes.len());
+}

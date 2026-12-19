@@ -1699,3 +1699,4 @@
 1698|El text continua sent text: les paraules, el tipus de lletra i l'arc es poden canviar a Propietats.
 1699|Les formes seleccionades es corben juntes com una sola peça i es converteixen en corbes.
 1700|El projecte ha canviat des que es va fer aquesta previsualització.
+1701|Qualsevol angle

@@ -1699,3 +1699,4 @@
 1698|De tekst blijft een tekst: de woorden, het lettertype en de boog zijn te wijzigen in Eigenschappen.
 1699|De geselecteerde vormen worden samen als één stuk gebogen en worden krommen.
 1700|Het project is gewijzigd sinds dit voorbeeld is gemaakt.
+1701|Elke hoek

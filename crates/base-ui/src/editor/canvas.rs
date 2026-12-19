@@ -88,7 +88,7 @@ pub trait EditorCanvas: EditorHost {
             if (f - 1.0).abs() > 1e-4 {
                 if let Some(m) = resp.hover_pos() {
                     let before = self.s2w(o, m);
-                    self.ed_mut().view.zoom = (self.ed().view.zoom * f).clamp(0.05, 200.0);
+                    self.ed_mut().view.zoom = (self.ed().view.zoom * f).clamp(super::MIN_ZOOM, super::MAX_ZOOM);
                     let after = self.w2s(o, before);
                     self.ed_mut().view.pan += m - after;
                     self.ed_mut().view.auto_fit = false;
@@ -112,6 +112,8 @@ pub trait EditorCanvas: EditorHost {
         {
             let gp = &self.ed().grid_prefs;
             let z = self.ed().view.zoom as f64;
+            // What of the work area is in sight: zoomed in far it is a million pixels wide.
+            let seen = bed.intersect(rect.expand(4.0));
             // The grid goes through the zero of the machine.
             let zero = self.work_axes().zero();
             let lines = |step: f64, color: [u8; 4], width: f32| {
@@ -123,13 +125,17 @@ pub trait EditorCanvas: EditorHost {
                 let mut x = super::WorkAxes::first_line(zero.x, step);
                 while x <= bw {
                     let sx = self.w2s(o, Pt::new(x, 0.0)).x;
-                    painter.line_segment([Pos2::new(sx, bed.min.y), Pos2::new(sx, bed.max.y)], st);
+                    if seen.x_range().contains(sx) {
+                        painter.line_segment([Pos2::new(sx, seen.min.y), Pos2::new(sx, seen.max.y)], st);
+                    }
                     x += step;
                 }
                 let mut y = super::WorkAxes::first_line(zero.y, step);
                 while y <= bh {
                     let sy = self.w2s(o, Pt::new(0.0, y)).y;
-                    painter.line_segment([Pos2::new(bed.min.x, sy), Pos2::new(bed.max.x, sy)], st);
+                    if seen.y_range().contains(sy) {
+                        painter.line_segment([Pos2::new(seen.min.x, sy), Pos2::new(seen.max.x, sy)], st);
+                    }
                     y += step;
                 }
             };
@@ -181,7 +187,7 @@ pub trait EditorCanvas: EditorHost {
             let c = if s.nest_area { super::nest_area::AREA_INK } else { c };
             let st = Stroke::new(self.ed().grid_prefs.line_width, c);
             let dashed = s.nest_area || self.shape_dashed(s);
-            for p in s.polys() {
+            for p in self.drawn_polys(s) {
                 let pts: Vec<Pos2> = p.pts.iter().map(|q| self.w2s(o, *q)).collect();
                 if pts.len() < 2 {
                     continue;
@@ -224,7 +230,7 @@ pub trait EditorCanvas: EditorHost {
                 for b in self.ed().sel.iter().filter_map(|id| self.scene().shape(*id)).filter_map(|s| s.bounds()) {
                     let r = egui::Rect::from_min_max(self.w2s(o, b.min), self.w2s(o, b.max)).expand(2.0);
                     let c = [r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom(), r.left_top()];
-                    painter.extend(egui::Shape::dashed_line(&c, thin, 4.0, 3.0));
+                    painter.extend(crate::lines::dashed(rect, &c, thin, 4.0, 3.0));
                 }
             }
             let all_locked = self.ed().sel.iter().filter_map(|id| self.scene().shape(*id)).all(|s| s.locked);
@@ -254,7 +260,7 @@ pub trait EditorCanvas: EditorHost {
             let ink = theme::accent();
             let sel = self.ed().ghost_sel.clone();
             for g in self.ghost_shapes().iter().filter(|g| sel.contains(&g.id)) {
-                for p in g.polys() {
+                for p in self.drawn_polys(g) {
                     let pts: Vec<Pos2> = p.pts.iter().map(|q| self.w2s(o, *q)).collect();
                     if pts.len() >= 2 {
                         painter.add(if p.closed { egui::Shape::closed_line(pts, Stroke::new(2.0, ink)) } else { egui::Shape::line(pts, Stroke::new(2.0, ink)) });
@@ -263,7 +269,7 @@ pub trait EditorCanvas: EditorHost {
                 if let Some(b) = g.bounds() {
                     let r = egui::Rect::from_min_max(self.w2s(o, b.min), self.w2s(o, b.max)).expand(3.0);
                     let c = [r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom(), r.left_top()];
-                    painter.extend(egui::Shape::dashed_line(&c, Stroke::new(1.0, ink), 6.0, 3.0));
+                    painter.extend(crate::lines::dashed(rect, &c, Stroke::new(1.0, ink), 6.0, 3.0));
                 }
             }
         }
@@ -612,7 +618,7 @@ pub trait EditorCanvas: EditorHost {
                     if let Some(m) = hpos {
                         let f = if out { 0.5 } else { 2.0 };
                         let before = self.s2w(o, m);
-                        self.ed_mut().view.zoom = (self.ed().view.zoom * f).clamp(0.05, 200.0);
+                        self.ed_mut().view.zoom = (self.ed().view.zoom * f).clamp(super::MIN_ZOOM, super::MAX_ZOOM);
                         let after = self.w2s(o, before);
                         self.ed_mut().view.pan += m - after;
                         self.ed_mut().view.auto_fit = false;
@@ -946,7 +952,7 @@ pub trait EditorCanvas: EditorHost {
         // A radius: dashed from the centre (a small cross) to the point, with its length.
         let radius = |c: Pt, to: Pt, name: &str| {
             let (pc, pt) = (self.w2s(o, c), self.w2s(o, to));
-            painter.extend(egui::Shape::dashed_line(&[pc, pt], Stroke::new(1.6, ink), 6.0, 3.0));
+            painter.extend(crate::lines::dashed(rect, &[pc, pt], Stroke::new(1.6, ink), 6.0, 3.0));
             for d in [egui::vec2(5.0, 0.0), egui::vec2(0.0, 5.0)] {
                 painter.line_segment([pc - d, pc + d], Stroke::new(1.4, ink));
             }

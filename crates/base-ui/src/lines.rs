@@ -88,7 +88,7 @@ impl Lines {
         if self.pts.len() >= 2 {
             let pts = std::mem::take(&mut self.pts);
             if self.dashed {
-                self.shapes.extend(Shape::dashed_line(&pts, self.stroke, 5.0, 4.0));
+                self.shapes.extend(dashed(self.clip, &pts, self.stroke, 5.0, 4.0));
             } else {
                 self.shapes.push(Shape::line(pts, self.stroke));
             }
@@ -108,9 +108,63 @@ impl Lines {
     }
 }
 
+/// A dashed line with the dashes in `clip` only: zoomed in far, a side of a frame is a million pixels long and a hundred thousand
+/// dashes. The dashes stay where they are when the picture is moved.
+pub fn dashed(clip: Rect, pts: &[Pos2], stroke: Stroke, dash: f32, gap: f32) -> Vec<Shape> {
+    let clip = clip.expand(stroke.width + 2.0);
+    if pts.iter().all(|p| clip.contains(*p)) {
+        return Shape::dashed_line(pts, stroke, dash, gap);
+    }
+    let mut out = vec![];
+    for w in pts.windows(2) {
+        let (a, d) = (w[0], w[1] - w[0]);
+        let len = d.length();
+        // The part of the piece that is in the rectangle, from 0 to 1 (Liang and Barsky).
+        let (mut from, mut to) = (0.0f32, 1.0f32);
+        for (p, q) in [(-d.x, a.x - clip.min.x), (d.x, clip.max.x - a.x), (-d.y, a.y - clip.min.y), (d.y, clip.max.y - a.y)] {
+            if p == 0.0 {
+                if q < 0.0 {
+                    to = -1.0;
+                }
+            } else if p < 0.0 {
+                from = from.max(q / p);
+            } else {
+                to = to.min(q / p);
+            }
+        }
+        if from >= to || len <= 0.0 {
+            continue;
+        }
+        // From the beginning of a dash, counted from the beginning of the piece.
+        let step = dash + gap;
+        let start = ((from * len / step).floor() * step / len).clamp(0.0, 1.0);
+        out.extend(Shape::dashed_line(&[a + d * start, a + d * to], stroke, dash, gap));
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Only the dashes in sight are made, in the same places as without the cut.
+    #[test]
+    fn a_dashed_line_far_longer_than_the_window_has_the_dashes_in_sight_only() {
+        let clip = Rect::from_min_size(Pos2::ZERO, egui::vec2(800.0, 600.0));
+        let st = Stroke::new(1.0, egui::Color32::RED);
+        let ends = |v: &[Shape]| -> Vec<(f32, f32)> {
+            v.iter().filter_map(|s| if let Shape::LineSegment { points, .. } = s { Some((points[0].x, points[1].x)) } else { None }).collect()
+        };
+        let long = [Pos2::new(-900.0, 100.0), Pos2::new(1_000_000.0, 100.0)];
+        let cut = ends(&dashed(clip, &long, st, 5.0, 4.0));
+        assert!((88..95).contains(&cut.len()), "{}", cut.len());
+        let whole = ends(&Shape::dashed_line(&[long[0], Pos2::new(900.0, 100.0)], st, 5.0, 4.0));
+        for (a, b) in &cut[1..cut.len() - 1] {
+            assert!(whole.iter().any(|w| (w.0 - a).abs() < 0.2 && (w.1 - b).abs() < 0.2), "{a} {b}");
+        }
+        assert!(dashed(clip, &[Pos2::new(-900.0, -100.0), Pos2::new(900.0, -100.0)], st, 5.0, 4.0).is_empty());
+        assert!(!dashed(clip, &[Pos2::new(-100.0, 300.0), Pos2::new(400.0, 900.0)], st, 5.0, 4.0).is_empty(), "a slanted one that crosses the corner");
+    }
     use egui::Color32;
 
     /// Moves that follow each other are one polyline; a straight run is one piece, the corners stay, points that are too close are

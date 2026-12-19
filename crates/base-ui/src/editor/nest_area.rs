@@ -186,7 +186,7 @@ pub fn nest_into<H: EditorHost + ?Sized>(h: &mut H, area_id: u64) {
         .map(|s| s.polys().into_iter().filter(|p| p.pts.len() >= 2).collect())
         .collect();
     let st = &h.ed().design;
-    let (gap, turns) = (st.gap.max(0.0), st.turns.max(1));
+    let (gap, turns) = (st.gap.max(0.0), st.turns);
     let places = match base_core::nest::nest_in_area(&outlines, &walls, corners, gap, turns) {
         Ok(p) => p,
         Err(_) => {
