@@ -1698,3 +1698,4 @@
 1697|Di atas 0 bagian tengah naik (lengkungan), di bawah 0 turun (senyuman); 0 berarti lurus.
 1698|Teks tetap berupa teks: kata, font, dan busurnya dapat diubah di Properti.
 1699|Bentuk yang dipilih dilengkungkan bersama sebagai satu bagian dan menjadi kurva.
+1700|Proyek telah berubah sejak pratinjau ini dibuat.

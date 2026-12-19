@@ -1698,3 +1698,4 @@
 1697|Virs 0 vidus iet uz augšu (arka), zem 0 uz leju (smaids); 0 ir taisni.
 1698|Teksts paliek teksts: tā vārdus, fontu un loku var mainīt Rekvizītos.
 1699|Atlasītās formas tiek liektas kopā kā viens gabals un kļūst par līknēm.
+1700|Projekts ir mainījies kopš šī priekšskatījuma izveides.

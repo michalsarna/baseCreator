@@ -1705,6 +1705,7 @@ pub const TABLE: &[[&str; TABLE_LANGS]] = &[
     ["Above 0 the middle goes up (an arch), below 0 it goes down (a smile); 0 is straight.", "Powyżej 0 środek idzie w górę (łuk), poniżej 0 w dół (uśmiech); 0 to prosto.", "Über 0 geht die Mitte nach oben (Bogen), unter 0 nach unten (Lächeln); 0 ist gerade.", "Sopra 0 il centro va in alto (arco), sotto 0 va in basso (sorriso); 0 è dritto.", "Yli 0 keskikohta nousee (kaari), alle 0 se laskee (hymy); 0 on suora.", "大于 0 时中间向上（拱形），小于 0 时中间向下（微笑形）；0 为直线。", "0 से ऊपर बीच का भाग ऊपर जाता है (मेहराब), 0 से नीचे वह नीचे जाता है (मुस्कान); 0 सीधा है।"],
     ["The text stays a text: its words, its font and its arc can be changed in Properties.", "Tekst pozostaje tekstem: jego treść, czcionkę i łuk można zmienić we Właściwościach.", "Der Text bleibt ein Text: Wortlaut, Schrift und Bogen lassen sich in den Eigenschaften ändern.", "Il testo resta un testo: parole, carattere e arco si possono cambiare nelle Proprietà.", "Teksti pysyy tekstinä: sanoja, fonttia ja kaarta voi muuttaa Ominaisuuksissa.", "文本仍是文本：其内容、字体和弧度可在属性中修改。", "टेक्स्ट टेक्स्ट ही रहता है: उसके शब्द, फ़ॉन्ट और चाप गुणों में बदले जा सकते हैं।"],
     ["The selected shapes are bent together as one piece and become curves.", "Zaznaczone kształty są wyginane razem jako całość i stają się krzywymi.", "Die ausgewählten Formen werden gemeinsam als ein Stück gebogen und werden zu Kurven.", "Le forme selezionate vengono piegate insieme come un pezzo unico e diventano curve.", "Valitut muodot taivutetaan yhdessä yhtenä kappaleena, ja niistä tulee käyriä.", "所选形状作为一个整体一起弯曲，并变为曲线。", "चुनी गई आकृतियाँ एक टुकड़े की तरह साथ मोड़ी जाती हैं और वक्र बन जाती हैं।"],
+    ["The project has changed since this preview was made.", "Projekt zmienił się od czasu utworzenia tego podglądu.", "Das Projekt wurde geändert, seit diese Vorschau erstellt wurde.", "Il progetto è cambiato da quando è stata creata questa anteprima.", "Projekti on muuttunut tämän esikatselun tekemisen jälkeen.", "此预览生成后，项目已更改。", "यह पूर्वावलोकन बनने के बाद प्रोजेक्ट बदल गया है।"],
 ];
 
 pub const KEYS: &str = include_str!("texts/keys.txt");
@@ -1750,7 +1751,7 @@ mod tests {
     use crate::i18n::Lang;
 
     /// The sources that call `tr` or `trf`.
-    const SOURCES: [&str; 52] = [
+    const SOURCES: [&str; 53] = [
         include_str!("protect_ui.rs"),
         include_str!("print_ui.rs"),
         include_str!("ser2net_ui.rs"),
@@ -1759,6 +1760,7 @@ mod tests {
         include_str!("editor/host.rs"),
         include_str!("editor/commands.rs"),
         include_str!("editor/group_tree.rs"),
+        include_str!("preview_hold.rs"),
         include_str!("editor/bend_ui.rs"),
         include_str!("editor/canvas.rs"),
         include_str!("editor/bars.rs"),

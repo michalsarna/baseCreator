@@ -1698,3 +1698,4 @@
 1697|Virš 0 vidurys kyla (arka), žemiau 0 leidžiasi (šypsena); 0 – tiesu.
 1698|Tekstas lieka tekstu: jo žodžius, šriftą ir lanką galima keisti Savybėse.
 1699|Pažymėtos figūros lenkiamos kartu kaip vienas gabalas ir tampa kreivėmis.
+1700|Projektas pasikeitė po šios peržiūros sukūrimo.

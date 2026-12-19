@@ -1698,3 +1698,4 @@
 1697|Over 0 går midten opp (en bue), under 0 går den ned (et smil); 0 er rett.
 1698|Teksten forblir en tekst: ordene, skriften og buen kan endres i Egenskaper.
 1699|De merkede formene bøyes sammen som ett stykke og blir til kurver.
+1700|Prosjektet er endret siden denne forhåndsvisningen ble laget.

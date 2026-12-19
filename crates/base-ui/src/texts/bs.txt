@@ -1698,3 +1698,4 @@
 1697|Iznad 0 sredina ide gore (luk), ispod 0 dolje (osmijeh); 0 je ravno.
 1698|Tekst ostaje tekst: njegove riječi, font i luk mogu se mijenjati u Svojstvima.
 1699|Odabrani oblici savijaju se zajedno kao jedan komad i postaju krive.
+1700|Projekat se promijenio otkad je napravljen ovaj pregled.

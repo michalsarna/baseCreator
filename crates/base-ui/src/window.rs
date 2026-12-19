@@ -93,6 +93,7 @@ pub fn title_bar(ui: &mut egui::Ui, title: &str, logo: Option<&egui::TextureHand
 
 /// Resizing by the window edges, which the missing system frame no longer offers.
 pub fn window_edges(ctx: &egui::Context) {
+    note_used(ctx);
     release_stuck_drag(ctx);
     if ctx.input(|i| i.viewport().maximized.unwrap_or(false) || i.viewport().fullscreen.unwrap_or(false)) {
         return;
@@ -178,6 +179,54 @@ pub fn own_window(ui: &mut egui::Ui, title: &str, logo: Option<&egui::TextureHan
 /// The builder of such a window: without the frame of the system.
 pub fn own_window_builder(title: &str) -> egui::ViewportBuilder {
     egui::ViewportBuilder::default().with_title(title).with_decorations(false)
+}
+
+/// Which window of its own (a tab taken out, the camera view) the person used last: now, and before the press that is being handled
+/// (a press in the main window ends it, and a button there must still know what was in front when it was pressed).
+#[derive(Clone, Copy, Default)]
+struct LastUsed {
+    now: Option<egui::ViewportId>,
+    before: Option<egui::ViewportId>,
+}
+
+fn last_used<R>(ctx: &egui::Context, f: impl FnOnce(&mut LastUsed) -> R) -> R {
+    ctx.data_mut(|d| f(d.get_temp_mut_or_default(Id::unique("own_window_used_last"))))
+}
+
+/// Called for every window, every frame (through [`window_edges`]).
+fn note_used(ctx: &egui::Context) {
+    let id = ctx.viewport_id();
+    let (pressed, focused) = ctx.input(|i| (i.pointer.any_pressed(), i.events.iter().any(|e| matches!(e, egui::Event::WindowFocused(true)))));
+    if id == egui::ViewportId::ROOT {
+        if pressed {
+            last_used(ctx, |l| *l = LastUsed { now: None, before: l.now });
+        }
+    } else if pressed || focused {
+        last_used(ctx, |l| l.now = Some(id));
+    }
+}
+
+/// Is the window `id` the one the person used last? Also asked by a button of the main window: what counts is what was in front when
+/// the button was pressed.
+pub fn was_used_last(ctx: &egui::Context, id: egui::ViewportId) -> bool {
+    let by_button = ctx.input(|i| i.pointer.any_released());
+    last_used(ctx, |l| if by_button { l.before } else { l.now }) == Some(id)
+}
+
+/// The button of a window of its own that is open: the window comes to the front, or `true` when it is the one used last: close it.
+pub fn close_or_raise(ctx: &egui::Context, id: egui::ViewportId) -> bool {
+    let close = was_used_last(ctx, id);
+    if !close {
+        raise(ctx, id);
+    }
+    close
+}
+
+/// Bring a window of its own to the front.
+pub fn raise(ctx: &egui::Context, id: egui::ViewportId) {
+    ctx.send_viewport_cmd_to(id, ViewportCommand::Minimized(false));
+    ctx.send_viewport_cmd_to(id, ViewportCommand::Focus);
+    last_used(ctx, |l| l.now = Some(id));
 }
 
 /// Move the window of `layer` by what its title line ([`mini_title`]) was dragged by in this frame. A window that is movable by its

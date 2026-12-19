@@ -1698,3 +1698,4 @@
 1697|Trên 0 phần giữa đi lên (vòm), dưới 0 đi xuống (nụ cười); 0 là thẳng.
 1698|Văn bản vẫn là văn bản: có thể thay đổi nội dung, phông chữ và cung trong Thuộc tính.
 1699|Các hình đã chọn được uốn cùng nhau như một khối và trở thành đường cong.
+1700|Dự án đã thay đổi kể từ khi bản xem trước này được tạo.
