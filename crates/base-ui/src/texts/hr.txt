@@ -1699,3 +1699,4 @@
 1698|Tekst ostaje tekst: njegove riječi, font i luk mogu se mijenjati u Svojstvima.
 1699|Odabrani oblici savijaju se zajedno kao jedan komad i postaju krivulje.
 1700|Projekt se promijenio otkad je napravljen ovaj pregled.
+1701|Bilo koji kut

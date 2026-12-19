@@ -195,7 +195,7 @@ pub fn fit_view(avail: (f32, f32), bed: (f64, f64), margin: f32) -> (f32, egui::
 
 /// Zoom and pan that centre the region `min` / `size` (mm) in an area of `avail` pixels with `margin` around it.
 pub fn fit_region(avail: (f32, f32), min: (f64, f64), size: (f64, f64), margin: f32) -> (f32, egui::Vec2) {
-    let z = ((avail.0 - 2.0 * margin) / size.0 as f32).min((avail.1 - 2.0 * margin) / size.1 as f32).clamp(0.05, 200.0);
+    let z = ((avail.0 - 2.0 * margin) / size.0 as f32).min((avail.1 - 2.0 * margin) / size.1 as f32).clamp(MIN_ZOOM, MAX_ZOOM);
     let (cx, cy) = (min.0 as f32 + size.0 as f32 / 2.0, min.1 as f32 + size.1 as f32 / 2.0);
     (z, egui::vec2(avail.0 / 2.0 - cx * z, avail.1 / 2.0 - cy * z))
 }
@@ -588,6 +588,14 @@ impl Default for EditorState {
 
 #[cfg(test)]
 mod tests;
+
+/// The zoom of a drawing (pixels per millimetre) at least and at most: 2.5 % to 100 000 %. Positions on the screen are `f32`: at the
+/// highest zoom they are still exact to a tenth of a pixel half a metre from the zero.
+pub const MIN_ZOOM: f32 = 0.05;
+pub const MAX_ZOOM: f32 = 2000.0;
+
+/// Above this zoom the curves in sight are drawn finer than they are made ([`EditorHost::drawn_polys`]).
+pub(crate) const FINE_ZOOM: f32 = 40.0;
 
 /// The zoom of the drawing as the status bar shows it, in percent.
 pub fn zoom_percent(zoom: f32) -> f32 {

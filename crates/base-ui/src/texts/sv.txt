@@ -1699,3 +1699,4 @@
 1698|Texten förblir en text: orden, typsnittet och bågen kan ändras i Egenskaper.
 1699|De markerade formerna böjs tillsammans som ett stycke och blir kurvor.
 1700|Projektet har ändrats sedan den här förhandsvisningen gjordes.
+1701|Valfri vinkel

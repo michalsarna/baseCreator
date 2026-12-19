@@ -1699,3 +1699,4 @@
 1698|Le texte reste un texte : ses mots, sa police et son arc se modifient dans les Propriétés.
 1699|Les formes sélectionnées sont courbées ensemble d'un seul tenant et deviennent des courbes.
 1700|Le projet a changé depuis la création de cet aperçu.
+1701|N'importe quel angle

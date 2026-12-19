@@ -1699,3 +1699,4 @@
 1698|Besedilo ostane besedilo: njegove besede, pisavo in lok je mogoče spremeniti v Lastnostih.
 1699|Izbrane oblike se upognejo skupaj kot en kos in postanejo krivulje.
 1700|Projekt se je spremenil, odkar je bil narejen ta predogled.
+1701|Poljuben kot

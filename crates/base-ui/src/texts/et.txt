@@ -1699,3 +1699,4 @@
 1698|Tekst jääb tekstiks: selle sõnu, fonti ja kaart saab muuta Omadustes.
 1699|Valitud kujundid painutatakse koos ühe tükina ja neist saavad kõverad.
 1700|Projekt on pärast selle eelvaate tegemist muutunud.
+1701|Mis tahes nurk

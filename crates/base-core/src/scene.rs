@@ -76,6 +76,24 @@ impl Shape {
     pub fn polys(&self) -> Vec<Polyline> {
         self.polys_tol(DEFAULT_FLATTEN_TOL)
     }
+    /// The outlines for a picture zoomed in far: the curves that come into `view` to within `tol` millimetres (a circle too, which
+    /// [`Shape::polys`] has in 128 pieces), those out of it as a straight line each.
+    pub fn polys_in_view(&self, tol: f64, view: &Rect) -> Vec<Polyline> {
+        let fine = |c: &Contour| c.transformed(&self.xf).flatten_in_view(tol, view);
+        match &self.kind {
+            Kind::Bezier(cs) => cs.iter().map(fine).collect(),
+            Kind::Text(t) => crate::text::contours(t).iter().map(fine).collect(),
+            Kind::Ellipse { w, h } => {
+                let grown = |x: f64, y: f64| x.hypot(y);
+                let r = (w.abs() / 2.0 * grown(self.xf.a, self.xf.b)).max(h.abs() / 2.0 * grown(self.xf.c, self.xf.d));
+                // The height of the arc over a piece is r (1 - cos(π / n)).
+                let n = (std::f64::consts::PI * (r / (2.0 * tol.max(1e-9))).sqrt()).ceil().clamp(128.0, 8192.0) as usize;
+                let at = |i: usize| (i as f64 / n as f64 * std::f64::consts::TAU).sin_cos();
+                vec![Polyline::new((0..n).map(at).map(|(s, c)| self.xf.apply(Pt::new(w / 2.0 + w / 2.0 * c, h / 2.0 + h / 2.0 * s))).collect(), true)]
+            }
+            _ => self.polys(),
+        }
+    }
     pub fn polys_tol(&self, tol: f64) -> Vec<Polyline> {
         self.local_polys_tol(tol).iter().map(|p| p.transformed(&self.xf)).collect()
     }

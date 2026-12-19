@@ -32,7 +32,7 @@ pub fn show_other_doc(ui: &mut egui::Ui, scene: &Scene, bed: (f64, f64), look: &
         if (f - 1.0).abs() > 1e-4 {
             if let Some(m) = resp.hover_pos() {
                 let at = (m - o - v.pan) / v.zoom;
-                v.zoom = (v.zoom * f).clamp(0.05, 200.0);
+                v.zoom = (v.zoom * f).clamp(super::MIN_ZOOM, super::MAX_ZOOM);
                 v.pan = m - o - at * v.zoom;
                 v.auto_fit = false;
             }

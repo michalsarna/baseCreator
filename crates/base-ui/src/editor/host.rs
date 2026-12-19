@@ -258,13 +258,24 @@ pub trait EditorHost: Sized {
         let d: Vec2 = s - o - v.pan;
         Pt::new((d.x / v.zoom) as f64, (d.y / v.zoom) as f64)
     }
+    /// The outlines of a shape as they are drawn and clicked: zoomed in far, the curves that are in sight to a quarter of a pixel, so
+    /// that a circle stays round (the job has them to [`base_core::DEFAULT_FLATTEN_TOL`]).
+    fn drawn_polys(&self, s: &base_core::scene::Shape) -> Vec<base_core::geom::Polyline> {
+        let v = &self.ed().view;
+        if v.zoom <= super::FINE_ZOOM {
+            return s.polys();
+        }
+        let (w, h) = self.ed().canvas_avail;
+        let at = |x: f32, y: f32| self.s2w(Pos2::ZERO, egui::pos2(x, y));
+        s.polys_in_view(0.25 / v.zoom as f64, &Rect { min: at(-50.0, -50.0), max: at(w + 50.0, h + 50.0) })
+    }
     /// Zoom by `f` around the middle of the canvas.
     fn zoom_about_centre(&mut self, f: f32) {
         let (w, h) = self.ed().canvas_avail;
         let mid = egui::vec2(w / 2.0, h / 2.0);
         let v = &mut self.ed_mut().view;
         let before = (mid - v.pan) / v.zoom;
-        v.zoom = (v.zoom * f).clamp(0.05, 200.0);
+        v.zoom = (v.zoom * f).clamp(super::MIN_ZOOM, super::MAX_ZOOM);
         v.pan = mid - before * v.zoom;
         v.auto_fit = false;
     }
@@ -312,13 +323,13 @@ pub trait EditorHost: Sized {
     fn hit_ghost(&self, p: Pt) -> Option<u64> {
         let tol = 5.0 / self.ed().view.zoom as f64;
         let ghosts = self.ghost_shapes();
-        if let Some(s) = ghosts.iter().rev().find(|s| s.polys().iter().any(|q| q.dist_to(p) <= tol)) {
+        if let Some(s) = ghosts.iter().rev().find(|s| self.drawn_polys(s).iter().any(|q| q.dist_to(p) <= tol)) {
             return Some(s.id);
         }
         ghosts
             .iter()
             .filter_map(|s| {
-                let polys = s.polys();
+                let polys = self.drawn_polys(s);
                 let inside = polys.iter().filter(|q| q.closed).fold(false, |a, q| a ^ q.contains(p));
                 inside.then(|| (s.id, polys.iter().map(|q| q.area().abs()).sum::<f64>()))
             })
@@ -338,7 +349,7 @@ pub trait EditorHost: Sized {
     fn hit_shape(&self, p: Pt) -> Option<u64> {
         let tol = 5.0 / self.ed().view.zoom as f64;
         let visible = || self.scene().shapes.iter().rev().filter(|s| self.layer_visible(s.layer));
-        if let Some(s) = visible().find(|s| s.polys().iter().any(|q| q.dist_to(p) <= tol)) {
+        if let Some(s) = visible().find(|s| self.drawn_polys(s).iter().any(|q| q.dist_to(p) <= tol)) {
             return Some(s.id);
         }
         // Inside a closed shape: pick the smallest one that contains the point. A nesting area is picked by its outline only, so a
@@ -346,7 +357,7 @@ pub trait EditorHost: Sized {
         visible()
             .filter(|s| !s.nest_area)
             .filter_map(|s| {
-                let polys = s.polys();
+                let polys = self.drawn_polys(s);
                 let inside = polys.iter().filter(|q| q.closed).fold(false, |a, q| a ^ q.contains(p));
                 inside.then(|| (s.id, polys.iter().map(|q| q.area().abs()).sum::<f64>()))
             })

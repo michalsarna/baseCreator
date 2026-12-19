@@ -1699,3 +1699,4 @@
 1698|Metin metin olarak kalır: sözcükleri, yazı tipi ve yayı Özellikler'de değiştirilebilir.
 1699|Seçili şekiller tek parça olarak birlikte bükülür ve eğrilere dönüşür.
 1700|Bu önizleme oluşturulduktan sonra proje değişti.
+1701|Herhangi bir açı

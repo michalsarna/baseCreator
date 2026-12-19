@@ -1699,3 +1699,4 @@
 1698|El texto sigue siendo texto: sus palabras, su fuente y su arco se pueden cambiar en Propiedades.
 1699|Las formas seleccionadas se curvan juntas como una sola pieza y se convierten en curvas.
 1700|El proyecto ha cambiado desde que se hizo esta vista previa.
+1701|Cualquier ángulo

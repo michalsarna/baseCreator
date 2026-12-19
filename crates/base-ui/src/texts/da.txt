@@ -1699,3 +1699,4 @@
 1698|Teksten forbliver en tekst: ordene, skrifttypen og buen kan ændres i Egenskaber.
 1699|De markerede former bøjes sammen som ét stykke og bliver til kurver.
 1700|Projektet er ændret, siden denne forhåndsvisning blev lavet.
+1701|Vilkårlig vinkel
