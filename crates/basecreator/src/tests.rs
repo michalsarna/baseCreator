@@ -718,8 +718,12 @@ fn the_groups_tab_selects_moves_and_names_parts_of_a_group() {
     click(&mut h, line, 2);
     h.event(egui::Event::Key { key: egui::Key::A, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::COMMAND });
     h.run_steps(1);
-    h.event(egui::Event::Text("Lid".into()));
+    h.event(egui::Event::Text("Lidx".into()));
     h.run_steps(2);
+    // The keys belong to the field: nothing is deleted on the work area.
+    h.event(egui::Event::Key { key: egui::Key::Backspace, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE });
+    h.run_steps(2);
+    assert_eq!(h.state().as_ref().unwrap().scene.shapes.len(), 4);
     h.event(egui::Event::Key { key: egui::Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE });
     h.run_steps(3);
     assert_eq!(h.state().as_ref().unwrap().scene.shape(v[3]).unwrap().group_path()[0].name, "Lid");
