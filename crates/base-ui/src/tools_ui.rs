@@ -457,7 +457,7 @@ pub fn diagnostics_file_name(title: &str) -> String {
     format!("{}-diagnostics-{}.zip", title.to_lowercase(), base_core::backup::ymd(now))
 }
 
-/// Ask where to put the zip of diagnostics of a program that uses `Machine`, and write it. What to say in the status line comes back.
+/// Ask where to put the zip of diagnostics of a program that uses `Machine`, and write it, without the logins in addresses (a camera). What to say in the status line comes back.
 pub fn export_diagnostics(m: &Machine, c: &Control, info: &DiagInfo) -> Option<String> {
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     let dest = rfd::FileDialog::new().add_filter("Zip", &["zip"]).set_file_name(diagnostics_file_name(info.title)).save_file()?;
@@ -481,11 +481,12 @@ pub fn export_diagnostics(m: &Machine, c: &Control, info: &DiagInfo) -> Option<S
     let settings = if m.fw.values.is_empty() { String::new() } else { base_core::grbl_settings::backup_text(&m.fw.values, &m.fw.info.raw, &base_core::backup::ymd(now)) };
     let report = report_text(info.title, info.version, m, c);
     let gcode = info.gcode.unwrap_or_default().to_string();
+    let (report, console, device) = (diag::hide_passwords(&report), diag::hide_passwords(&console), diag::hide_passwords(&info.device));
     let parts = [
         diag::Part { name: "report.txt", text: &report },
         diag::Part { name: "grbl-settings.txt", text: &settings },
         diag::Part { name: "console.txt", text: &console },
-        diag::Part { name: "device.json", text: &info.device },
+        diag::Part { name: "device.json", text: &device },
         diag::Part { name: "program.gcode", text: &gcode },
     ];
     Some(match diag::write(&dest, &parts) {

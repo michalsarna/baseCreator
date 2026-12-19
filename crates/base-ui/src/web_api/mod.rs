@@ -239,7 +239,13 @@ impl WebApi {
 }
 
 /// The cameras of a device as the page wants them: each with its address (when it has one), the snapshot of the program, and its turn.
+/// An address with a login in it is never handed out (who has the access phrase is not told the password of the camera): such a
+/// camera has only the snapshot, like a camera of this computer.
 pub fn cameras_json(cameras: &[CameraSource], active: usize) -> Value {
+    let own = |c: &CameraSource| match &c.kind {
+        CameraKind::Url(u) if c.enabled && c.is_valid() && base_core::diag::hide_passwords(u) == *u => Some(u.trim().to_string()),
+        _ => None,
+    };
     json!({
         "active": active,
         "cameras": cameras.iter().enumerate().map(|(i, c)| json!({
@@ -248,12 +254,12 @@ pub fn cameras_json(cameras: &[CameraSource], active: usize) -> Value {
             "enabled": c.enabled,
             "active": i == active,
             // The address of a camera that has one; a camera of this computer only has the snapshot.
-            "url": match &c.kind { CameraKind::Url(u) if c.enabled && c.is_valid() => json!(u.trim()), _ => json!(null) },
+            "url": own(c),
             "snapshot": "/api/camera.jpg",
             // The turn set for this camera in the program, in degrees clockwise ...
             "rotation": (c.rotation % 4) as u32 * 90,
             // ... and how much of it is already in the snapshot (the program turns its picture; a camera's own address is raw).
-            "rotated": match &c.kind { CameraKind::Url(u) if c.enabled && c.is_valid() && !u.trim().is_empty() => 0, _ => (c.rotation % 4) as u32 * 90 },
+            "rotated": if own(c).is_some_and(|u| !u.is_empty()) { 0 } else { (c.rotation % 4) as u32 * 90 },
         })).collect::<Vec<_>>(),
     })
 }
@@ -395,6 +401,17 @@ mod tests {
         assert_eq!((c["cameras"][0]["rotation"].as_u64(), c["cameras"][0]["rotated"].as_u64()), (Some(90), Some(0)), "the camera's own address is raw");
         assert_eq!((c["cameras"][1]["rotation"].as_u64(), c["cameras"][1]["rotated"].as_u64()), (Some(270), Some(270)), "the program turns its own picture");
         assert_eq!(c["cameras"][0]["url"], "http://a/x");
+    }
+
+    #[test]
+    fn the_address_of_a_camera_with_a_login_is_not_handed_out() {
+        for address in ["http://admin:hunter2@a/x", "http://a/x?user=admin&pwd=hunter2"] {
+            let mut cam = CameraSource::url("Own", address, 1);
+            cam.enabled = true;
+            let c = cameras_json(&[cam], 0);
+            assert!(c["cameras"][0]["url"].is_null() && !c.to_string().contains("hunter2"), "{c}");
+            assert_eq!(c["cameras"][0]["rotated"], 90, "the page shows the picture of the program, turned already");
+        }
     }
 
     #[test]
