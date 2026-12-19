@@ -1686,3 +1686,11 @@
 1685|Zonă de aranjare {}
 1686|Care zonă de aranjare?
 1687|Există mai multe zone de aranjare: alegeți-o pe cea de umplut cu formele selectate.
+1688|Grupuri
+1689|Grupul {}
+1690|Faceți clic pe un grup sau un obiect pentru a-l selecta pe zona de lucru; Ctrl sau Shift adaugă la selecție. Faceți dublu clic pe un grup pentru a-i da un nume.
+1691|Denumește grupul
+1692|Elipsă
+1693|Traseu
+1694|Obiectele selectate sunt deja un grup.
+1695|Cel mult {} grupuri pot fi unul în altul.

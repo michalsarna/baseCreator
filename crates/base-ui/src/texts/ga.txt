@@ -1686,3 +1686,11 @@
 1685|Limistéar neadaithe {}
 1686|Cén limistéar neadaithe?
 1687|Tá roinnt limistéar neadaithe ann: roghnaigh an ceann le líonadh leis na cruthanna roghnaithe.
+1688|Grúpaí
+1689|Grúpa {}
+1690|Cliceáil grúpa nó réad chun é a roghnú ar an limistéar oibre; cuireann Ctrl nó Shift leis an roghnú. Déchliceáil grúpa chun ainm a thabhairt air.
+1691|Tabhair ainm ar an ngrúpa
+1692|Éilips
+1693|Conair
+1694|Is grúpa amháin iad na réada roghnaithe cheana féin.
+1695|Is féidir {} grúpa ar a mhéad a bheith ceann laistigh den cheann eile.

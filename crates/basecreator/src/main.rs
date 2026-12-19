@@ -132,6 +132,8 @@ enum SideTab {
     Description,
     /// The styles of a picture, while one is selected.
     PictureStyles,
+    /// The tree of the groups, while a grouped shape is selected.
+    Groups,
 }
 
 impl SideTab {
@@ -144,11 +146,12 @@ impl SideTab {
             SideTab::Clipart => "clipart",
             SideTab::Description => "description",
             SideTab::PictureStyles => base_ui::editor::style_gallery::TAB_ID,
+            SideTab::Groups => base_ui::editor::group_tree::TAB_ID,
         }
     }
 
     fn from_id(id: &str) -> Option<SideTab> {
-        [SideTab::Properties, SideTab::Layers, SideTab::Clipart, SideTab::Description, SideTab::PictureStyles].into_iter().find(|t| t.id() == id)
+        [SideTab::Properties, SideTab::Layers, SideTab::Clipart, SideTab::Description, SideTab::PictureStyles, SideTab::Groups].into_iter().find(|t| t.id() == id)
     }
 
     fn label(self) -> String {
@@ -158,6 +161,7 @@ impl SideTab {
             SideTab::Clipart => clipart_ui::tab_label().to_string(),
             SideTab::Description => base_ui::description_ui::tab_label().to_string(),
             SideTab::PictureStyles => base_ui::editor::style_gallery::tab_label().to_string(),
+            SideTab::Groups => base_ui::editor::group_tree::tab_label().to_string(),
         }
     }
 }
@@ -834,9 +838,10 @@ impl App {
         });
     }
 
-    /// The tabs that are there only sometimes: the styles of a picture while one is selected.
+    /// The tabs that are there only sometimes: the groups while a grouped shape is selected, the styles of a picture while one is.
     fn extra_tabs(&self) -> Vec<&'static str> {
-        base_ui::editor::style_gallery::picture_selected(self).then_some(base_ui::editor::style_gallery::TAB_ID).into_iter().collect()
+        let groups = base_ui::editor::group_tree::group_selected(self).then_some(base_ui::editor::group_tree::TAB_ID);
+        groups.into_iter().chain(base_ui::editor::style_gallery::picture_selected(self).then_some(base_ui::editor::style_gallery::TAB_ID)).collect()
     }
 
     /// The label of a tab.
@@ -865,11 +870,18 @@ impl App {
     fn side_panel(&mut self, ui: &mut egui::Ui) {
         let extra = self.extra_tabs();
         // The tab of the styles goes when the picture is no longer selected; a picture that becomes selected shows it.
-        let picture = !extra.is_empty();
+        let picture = base_ui::editor::style_gallery::picture_selected(self);
         if self.side_tab == SideTab::PictureStyles && !picture {
             self.side_tab = SideTab::Properties;
         }
-        if picture && !self.picture_was_selected {
+        // The tab of the groups goes with the last grouped shape and comes back with the next one, when it was shown.
+        match base_ui::editor::group_tree::follow(self, self.side_tab == SideTab::Groups, self.side_tab == SideTab::Properties) {
+            Some(base_ui::editor::group_tree::Go::Properties) => self.side_tab = SideTab::Properties,
+            Some(base_ui::editor::group_tree::Go::Groups) => self.side_tab = SideTab::Groups,
+            None => {}
+        }
+        // Not from the tree of the groups: a picture picked there leaves the tree open.
+        if picture && !self.picture_was_selected && self.side_tab != SideTab::Groups {
             self.side_tab = SideTab::PictureStyles;
         }
         self.picture_was_selected = picture;
@@ -893,6 +905,7 @@ impl App {
             SideTab::Layers => self.layers_panel(ui),
             SideTab::Clipart => self.clipart_panel(ui),
             SideTab::PictureStyles => base_ui::editor::style_gallery::panel(self, ui),
+            SideTab::Groups => base_ui::editor::group_tree::panel(self, ui),
             SideTab::Description => {
                 if base_ui::description_ui::panel(ui, &mut self.description) {
                     self.touch_rev();

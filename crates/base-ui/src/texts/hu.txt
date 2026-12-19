@@ -1686,3 +1686,11 @@
 1685|Elrendezési terület {}
 1686|Melyik elrendezési terület?
 1687|Több elrendezési terület van: válassza ki azt, amelyiket a kijelölt alakzatokkal kell kitölteni.
+1688|Csoportok
+1689|{}. csoport
+1690|Kattintson egy csoportra vagy objektumra, hogy kijelölje a munkaterületen; a Ctrl vagy a Shift hozzáadja a kijelöléshez. Kattintson duplán egy csoportra az elnevezéséhez.
+1691|Csoport elnevezése
+1692|Ellipszis
+1693|Útvonal
+1694|A kijelölt objektumok már egy csoportot alkotnak.
+1695|Legfeljebb {} csoport lehet egymásban.

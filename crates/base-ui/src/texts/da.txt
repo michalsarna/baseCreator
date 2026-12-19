@@ -1686,3 +1686,11 @@
 1685|Nesting-område {}
 1686|Hvilket nesting-område?
 1687|Der er flere nesting-områder: vælg det, der skal fyldes med de valgte figurer.
+1688|Grupper
+1689|Gruppe {}
+1690|Klik på en gruppe eller et objekt for at markere det på arbejdsområdet; Ctrl eller Skift føjer til markeringen. Dobbeltklik på en gruppe for at navngive den.
+1691|Navngiv gruppen
+1692|Ellipse
+1693|Sti
+1694|De markerede objekter er allerede én gruppe.
+1695|Højst {} grupper kan ligge i hinanden.

@@ -1686,3 +1686,11 @@
 1685|Yerleştirme alanı {}
 1686|Hangi yerleştirme alanı?
 1687|Birden çok yerleştirme alanı var: seçili şekillerle doldurulacak olanı seçin.
+1688|Gruplar
+1689|Grup {}
+1690|Çalışma alanında seçmek için bir gruba veya nesneye tıklayın; Ctrl veya Shift seçime ekler. Ad vermek için bir gruba çift tıklayın.
+1691|Gruba ad ver
+1692|Elips
+1693|Yol
+1694|Seçili nesneler zaten tek bir grup.
+1695|En fazla {} grup iç içe olabilir.

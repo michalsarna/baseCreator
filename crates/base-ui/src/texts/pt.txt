@@ -1686,3 +1686,11 @@
 1685|Área de encaixe {}
 1686|Qual área de encaixe?
 1687|Há várias áreas de encaixe: escolha a que será preenchida com as formas selecionadas.
+1688|Grupos
+1689|Grupo {}
+1690|Clique num grupo ou num objeto para o selecionar na área de trabalho; Ctrl ou Shift adiciona à seleção. Faça duplo clique num grupo para lhe dar um nome.
+1691|Dar nome ao grupo
+1692|Elipse
+1693|Caminho
+1694|Os objetos selecionados já são um grupo.
+1695|No máximo {} grupos podem estar uns dentro dos outros.

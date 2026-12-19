@@ -1686,3 +1686,11 @@
 1685	Nesting area {}
 1686	Which nesting area?
 1687	There are several nesting areas: choose the one to fill with the selected shapes.
+1688	Groups
+1689	Group {}
+1690	Click a group or an object to select it on the work area; Ctrl or Shift adds to the selection. Double-click a group to name it.
+1691	Name the group
+1692	Ellipse
+1693	Path
+1694	The selected objects are one group already.
+1695	At most {} groups can lie one in another.

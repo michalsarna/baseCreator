@@ -379,7 +379,10 @@ pub trait EditorCanvas: EditorHost {
                         if let Some(id) = self.hit_shape(self.s2w(o, m)) {
                             let editable = self.scene().shape(id).is_some_and(|s| !s.locked && !matches!(s.kind, Kind::Text(_) | Kind::Image(_)));
                             if editable {
-                                self.ed_mut().sel = self.scene().group_of(id);
+                                // A shape picked inside its group (in the tree of the groups) is opened alone.
+                                if !self.ed().sel.contains(&id) {
+                                    self.ed_mut().sel = self.scene().group_of(id);
+                                }
                                 self.ed_mut().node_sel.clear();
                                 self.ed_mut().tool = Tool::Node;
                             }
@@ -455,7 +458,12 @@ pub trait EditorCanvas: EditorHost {
                                 if self.ed().sel.contains(&id) {
                                     self.ed_mut().sel.retain(|x| !members.contains(x));
                                 } else {
-                                    self.ed_mut().sel.extend(members);
+                                    // A part of the group may be selected already.
+                                    for m in members {
+                                        if !self.ed().sel.contains(&m) {
+                                            self.ed_mut().sel.push(m);
+                                        }
+                                    }
                                 }
                             }
                             Some(id) => {
@@ -463,7 +471,9 @@ pub trait EditorCanvas: EditorHost {
                                 let mut sel = self.ed().sel.clone();
                                 group.sort_unstable();
                                 sel.sort_unstable();
-                                if group == sel {
+                                // One group or one shape picked inside the group (in the tree of the groups) stays picked.
+                                let part = sel.binary_search(&id).is_ok() && super::commands::selection_units(self).len() == 1;
+                                if group == sel || part {
                                     // A click on the selected object itself (its line) swaps the handles, as a click on a handle does.
                                     self.ed_mut().rotate_mode = !self.ed().rotate_mode;
                                 } else {

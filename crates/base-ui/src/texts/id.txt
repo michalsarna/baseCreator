@@ -1686,3 +1686,11 @@
 1685|Area susun {}
 1686|Area susun yang mana?
 1687|Ada beberapa area susun: pilih area yang akan diisi dengan bentuk yang dipilih.
+1688|Grup
+1689|Grup {}
+1690|Klik grup atau objek untuk memilihnya di area kerja; Ctrl atau Shift menambah ke pilihan. Klik dua kali grup untuk memberinya nama.
+1691|Beri nama grup
+1692|Elips
+1693|Jalur
+1694|Objek yang dipilih sudah menjadi satu grup.
+1695|Paling banyak {} grup dapat berada satu di dalam yang lain.

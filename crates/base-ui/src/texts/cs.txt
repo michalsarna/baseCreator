@@ -1686,3 +1686,11 @@
 1685|Oblast pro nesting {}
 1686|Která oblast pro nesting?
 1687|Oblastí pro nesting je několik: vyberte tu, kterou vyplnit vybranými tvary.
+1688|Skupiny
+1689|Skupina {}
+1690|Kliknutím na skupinu nebo objekt ho vyberete na pracovní ploše; Ctrl nebo Shift přidá k výběru. Dvojklikem skupinu pojmenujete.
+1691|Pojmenovat skupinu
+1692|Elipsa
+1693|Cesta
+1694|Vybrané objekty už jsou jedna skupina.
+1695|V sobě může být nejvýše {} skupin.

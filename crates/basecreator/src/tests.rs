@@ -635,3 +635,108 @@ fn a_project_of_another_program_asks_first_and_opens_here_when_chosen() {
     assert_eq!(d.path.as_deref(), Some(laser.as_path()));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// The tree of the groups through the real window: a click on a line selects that group or shape alone, it can be moved on the work
+/// area, and a double click names a group.
+#[test]
+fn the_groups_tab_selects_moves_and_names_parts_of_a_group() {
+    use egui_kittest::kittest::Queryable;
+    let mut h = egui_kittest::Harness::builder().with_accessibility_check(false).with_size([1280.0, 800.0]).with_step_dt(1.0 / 60.0).build_ui_state(
+        |ui, state: &mut Option<App>| {
+            let a = state.get_or_insert_with(|| App::build(ui.ctx(), None, false));
+            a.draw(ui);
+        },
+        None,
+    );
+    h.run_steps(2);
+    let v = {
+        let a = h.state_mut().as_mut().unwrap();
+        a.new_tab();
+        let v: Vec<u64> = (0..2).flat_map(|r| (0..2).map(move |c| (r, c))).map(|(r, c)| a.scene.add(r, Kind::Rect { w: 30.0, h: 30.0 }, Xf::translate(40.0 + 50.0 * c as f64, 60.0 + 60.0 * r as f64))).collect();
+        v.chunks(2).for_each(|p| {
+            a.ed.sel = p.to_vec();
+            a.group_selection();
+        });
+        a.ed.sel = v.clone();
+        a.group_selection();
+        // Names of their own: another test may change the language meanwhile.
+        let ids: Vec<u64> = v.iter().flat_map(|id| a.scene.shape(*id).unwrap().group_ids().collect::<Vec<_>>()).collect();
+        for (g, name) in [(ids[0], "Outer"), (ids[1], "Inner A"), (ids[5], "Inner B")] {
+            a.scene.rename_group(g, name);
+        }
+        v
+    };
+    h.run_steps(4);
+    assert_eq!(h.state().as_ref().unwrap().side_tab, crate::SideTab::Properties, "the tab is there but does not push itself forward");
+    h.state_mut().as_mut().unwrap().pick_side_tab("groups");
+    h.run_steps(3);
+    let click = |h: &mut egui_kittest::Harness<'static, Option<App>>, at: egui::Pos2, times: usize| {
+        h.event(egui::Event::PointerMoved(at));
+        h.run_steps(1);
+        for _ in 0..times {
+            for pressed in [true, false] {
+                h.event(egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE });
+                h.run_steps(1);
+            }
+        }
+        h.run_steps(3);
+    };
+    // An inner group.
+    let line = h.get_by_label("Inner A").rect().center();
+    click(&mut h, line, 1);
+    assert_eq!(h.state().as_ref().unwrap().ed.sel, v[0..2]);
+    assert_eq!(h.state().as_ref().unwrap().side_tab, crate::SideTab::Groups, "the tree stays");
+    // It moves on the work area without the rest of the outer group, also when it is clicked there first.
+    let on_screen = |h: &egui_kittest::Harness<'static, Option<App>>, x: f64, y: f64| {
+        use base_ui::editor::EditorHost;
+        let a = h.state().as_ref().unwrap();
+        a.w2s(a.ed.canvas_origin, base_core::geom::Pt::new(x, y))
+    };
+    let from = on_screen(&h, 55.0, 75.0);
+    click(&mut h, from, 1);
+    assert_eq!(h.state().as_ref().unwrap().ed.sel, v[0..2], "a click on the part keeps it");
+    h.state_mut().as_mut().unwrap().ed.snap_objects = false;
+    h.state_mut().as_mut().unwrap().ed.snap = false;
+    let to = from + egui::vec2(0.0, -40.0);
+    h.event(egui::Event::PointerButton { pos: from, button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE });
+    h.run_steps(1);
+    for t in [0.5, 1.0] {
+        h.event(egui::Event::PointerMoved(from.lerp(to, t)));
+        h.run_steps(1);
+    }
+    h.event(egui::Event::PointerButton { pos: to, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE });
+    h.run_steps(3);
+    let y = |h: &egui_kittest::Harness<'static, Option<App>>, id: u64| h.state().as_ref().unwrap().scene.shape(id).unwrap().bounds().unwrap().min.y;
+    assert!(y(&h, v[0]) < 59.0 && (y(&h, v[0]) - y(&h, v[1])).abs() < 1e-9, "the inner group moved as one");
+    assert_eq!((y(&h, v[2]), y(&h, v[3])), (120.0, 120.0), "the other stayed");
+    // A single shape.
+    let line = h.get_by_label("Inner B").rect().center() + egui::vec2(0.0, 48.0);
+    click(&mut h, line, 1);
+    assert_eq!(h.state().as_ref().unwrap().ed.sel, v[3..4]);
+    // A name, typed after a double click.
+    let line = h.get_by_label("Outer").rect().center();
+    click(&mut h, line, 2);
+    h.event(egui::Event::Key { key: egui::Key::A, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::COMMAND });
+    h.run_steps(1);
+    h.event(egui::Event::Text("Lid".into()));
+    h.run_steps(2);
+    h.event(egui::Event::Key { key: egui::Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE });
+    h.run_steps(3);
+    assert_eq!(h.state().as_ref().unwrap().scene.shape(v[3]).unwrap().group_path()[0].name, "Lid");
+    assert_eq!(h.state().as_ref().unwrap().ed.sel, v, "the first click selected the outer group");
+    assert!(h.query_by_label("Lid").is_some());
+    if let Ok(dir) = std::env::var("BC_SHOT_DIR") {
+        h.render().unwrap().save(format!("{dir}/groups.png")).unwrap();
+    }
+    // Ungroup: the two inner groups are left, and the name comes back with undo.
+    h.state_mut().as_mut().unwrap().ungroup_selection();
+    h.run_steps(3);
+    assert_eq!(h.state().as_ref().unwrap().scene.group_of(v[0]), v[0..2]);
+    h.state_mut().as_mut().unwrap().undo();
+    assert_eq!(h.state().as_ref().unwrap().scene.shape(v[0]).unwrap().group_path()[0].name, "Lid");
+    // Nothing selected: the tab is gone.
+    h.state_mut().as_mut().unwrap().ed.sel.clear();
+    h.run_steps(3);
+    assert_eq!(h.state().as_ref().unwrap().side_tab, crate::SideTab::Properties);
+    assert!(h.state().as_ref().unwrap().extra_tabs().is_empty());
+}

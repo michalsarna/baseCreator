@@ -1693,6 +1693,14 @@ pub const TABLE: &[[&str; TABLE_LANGS]] = &[
     ["Nesting area {}", "Obszar grupowania {}", "Verschachtelungsbereich {}", "Area di nesting {}", "Sijoittelualue {}", "排版区域 {}", "नेस्टिंग क्षेत्र {}"],
     ["Which nesting area?", "Który obszar grupowania?", "Welcher Verschachtelungsbereich?", "Quale area di nesting?", "Mikä sijoittelualue?", "哪个排版区域？", "कौन-सा नेस्टिंग क्षेत्र?"],
     ["There are several nesting areas: choose the one to fill with the selected shapes.", "Jest kilka obszarów grupowania: wybierz ten, który wypełnić zaznaczonymi kształtami.", "Es gibt mehrere Verschachtelungsbereiche: Den mit den ausgewählten Formen zu füllenden wählen.", "Ci sono diverse aree di nesting: scegli quella da riempire con le forme selezionate.", "Sijoittelualueita on useita: valitse se, joka täytetään valituilla muodoilla.", "有多个排版区域：请选择要用所选形状填满的那个。", "कई नेस्टिंग क्षेत्र हैं: चुनी गई आकृतियों से भरने वाला क्षेत्र चुनें।"],
+    ["Groups", "Grupy", "Gruppen", "Gruppi", "Ryhmät", "编组列表", "समूह"],
+    ["Group {}", "Grupa {}", "Gruppe {}", "Gruppo {}", "Ryhmä {}", "编组 {}", "समूह {}"],
+    ["Click a group or an object to select it on the work area; Ctrl or Shift adds to the selection. Double-click a group to name it.", "Kliknij grupę lub obiekt, aby zaznaczyć je na obszarze roboczym; Ctrl lub Shift dodaje do zaznaczenia. Kliknij dwukrotnie grupę, aby ją nazwać.", "Eine Gruppe oder ein Objekt anklicken, um es auf der Arbeitsfläche auszuwählen; Strg oder Umschalt fügt zur Auswahl hinzu. Eine Gruppe doppelklicken, um sie zu benennen.", "Fai clic su un gruppo o un oggetto per selezionarlo nell'area di lavoro; Ctrl o Maiusc aggiunge alla selezione. Doppio clic su un gruppo per dargli un nome.", "Valitse ryhmä tai kohde työalueelta napsauttamalla sitä; Ctrl tai Vaihto lisää valintaan. Nimeä ryhmä kaksoisnapsauttamalla sitä.", "单击编组或对象即可在工作区中选中它；按住 Ctrl 或 Shift 可添加到选择。双击编组可为其命名。", "कार्य क्षेत्र में चुनने के लिए किसी समूह या ऑब्जेक्ट पर क्लिक करें; Ctrl या Shift चयन में जोड़ता है। नाम देने के लिए समूह पर डबल-क्लिक करें।"],
+    ["Name the group", "Nazwij grupę", "Gruppe benennen", "Dai un nome al gruppo", "Nimeä ryhmä", "为编组命名", "समूह को नाम दें"],
+    ["Ellipse", "Elipsa", "Ellipse", "Ellisse", "Ellipsi", "椭圆", "दीर्घवृत्त"],
+    ["Path", "Ścieżka", "Pfad", "Tracciato", "Polku", "路径", "पथ"],
+    ["The selected objects are one group already.", "Zaznaczone obiekty są już jedną grupą.", "Die ausgewählten Objekte sind bereits eine Gruppe.", "Gli oggetti selezionati sono già un gruppo.", "Valitut kohteet ovat jo yksi ryhmä.", "所选对象已经是一个编组。", "चुने गए ऑब्जेक्ट पहले से एक समूह हैं।"],
+    ["At most {} groups can lie one in another.", "Grupy można zagnieździć najwyżej {} razy.", "Höchstens {} Gruppen können ineinander liegen.", "Al massimo {} gruppi possono stare uno dentro l'altro.", "Enintään {} ryhmää voi olla sisäkkäin.", "最多可嵌套 {} 层编组。", "अधिकतम {} समूह एक के भीतर एक हो सकते हैं।"],
 ];
 
 pub const KEYS: &str = include_str!("texts/keys.txt");
@@ -1738,7 +1746,7 @@ mod tests {
     use crate::i18n::Lang;
 
     /// The sources that call `tr` or `trf`.
-    const SOURCES: [&str; 50] = [
+    const SOURCES: [&str; 51] = [
         include_str!("protect_ui.rs"),
         include_str!("print_ui.rs"),
         include_str!("ser2net_ui.rs"),
@@ -1746,6 +1754,7 @@ mod tests {
         include_str!("side_tabs.rs"),
         include_str!("editor/host.rs"),
         include_str!("editor/commands.rs"),
+        include_str!("editor/group_tree.rs"),
         include_str!("editor/canvas.rs"),
         include_str!("editor/bars.rs"),
         include_str!("menu.rs"),

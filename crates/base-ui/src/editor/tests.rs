@@ -1554,3 +1554,80 @@ fn with_several_nesting_areas_a_window_asks_which_one_by_its_number() {
     frame(&mut h, vec![]);
     assert_eq!(h.scene.shape(last).unwrap().xf, Xf::translate(500.0, 500.0));
 }
+
+/// Groups of groups are taken apart one step at a time, the last made first; a part picked in the tree is worked on alone.
+#[test]
+fn groups_lie_in_groups_and_come_apart_one_step_at_a_time() {
+    let mut h = Host::default();
+    let v: Vec<u64> = (0..5).map(|i| h.scene.add(0, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(20.0 * i as f64, 0.0))).collect();
+    h.ed.sel = v[0..2].to_vec();
+    h.group_selection();
+    h.ed.sel = v[2..4].to_vec();
+    h.group_selection();
+    let (g1, g2) = (h.scene.shape(v[0]).unwrap().group, h.scene.shape(v[2]).unwrap().group);
+    h.ed.sel = v[0..4].to_vec();
+    h.group_selection();
+    assert_eq!(h.scene.group_of(v[0]), v[0..4]);
+    // The same again changes nothing and leaves nothing to undo.
+    let undo = h.undo.len();
+    h.group_selection();
+    assert_eq!(h.undo.len(), undo);
+    h.duplicate();
+    assert_eq!(h.scene.shapes.len(), 9);
+    h.ungroup_selection();
+    let (c1, c2) = (h.scene.shape(h.ed.sel[0]).unwrap().group, h.scene.shape(h.ed.sel[2]).unwrap().group);
+    assert!(c1.is_some() && c2.is_some() && c1 != c2 && c1 != g1 && c2 != g2, "the copy has groups of its own inside");
+    h.delete_selection();
+    h.ed.sel = v[0..4].to_vec();
+    h.ungroup_selection();
+    assert_eq!((h.scene.shape(v[1]).unwrap().group, h.scene.shape(v[3]).unwrap().group), (g1, g2), "back to the two groups");
+    // Both groups on each other: each moves as one.
+    h.center_on_each_other();
+    let at = |h: &Host, id: u64| h.scene.shape(id).unwrap().bounds().unwrap().min.x;
+    assert!((at(&h, v[1]) - at(&h, v[0]) - 20.0).abs() < 1e-9);
+    assert!((at(&h, v[2]) - at(&h, v[0])).abs() < 1e-9);
+}
+
+#[test]
+fn no_more_than_thirty_groups_lie_one_in_another() {
+    let mut h = Host::default();
+    let v: Vec<u64> = (0..32).map(|i| h.scene.add(0, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(20.0 * i as f64, 0.0))).collect();
+    for k in 2..=31 {
+        h.ed.sel = v[..k].to_vec();
+        h.group_selection();
+    }
+    let (undo, before) = (h.undo.len(), h.scene.shapes.clone());
+    h.ed.sel = v.clone();
+    h.group_selection();
+    assert_eq!(h.scene.shapes, before);
+    assert_eq!(h.undo.len(), undo);
+    assert!(h.status.contains("30"), "{}", h.status);
+}
+
+/// The tab of the groups goes when nothing grouped is selected and comes back when it was shown, unless another was chosen.
+#[test]
+fn the_tab_of_the_groups_comes_back_with_the_next_group() {
+    use group_tree::{follow, group_selected, Go};
+    let (mut h, a, b) = host_with_two_rects();
+    h.ed.sel = vec![a];
+    assert!(!group_selected(&h));
+    h.ed.sel = vec![a, b];
+    h.group_selection();
+    h.ed.sel = vec![b];
+    assert!(group_selected(&h), "one shape of a group is enough");
+    assert_eq!(follow(&mut h, false, true), None, "the tab does not push itself forward");
+    assert_eq!(follow(&mut h, true, false), None);
+    h.ed.sel.clear();
+    assert_eq!(follow(&mut h, true, false), Some(Go::Properties));
+    assert_eq!(follow(&mut h, false, true), None);
+    h.ed.sel = vec![a, b];
+    assert_eq!(follow(&mut h, false, true), Some(Go::Groups));
+    assert_eq!(follow(&mut h, true, false), None);
+    h.ed.sel.clear();
+    assert_eq!(follow(&mut h, true, false), Some(Go::Properties));
+    assert_eq!(follow(&mut h, false, false), None, "another tab was chosen");
+    h.ed.sel = vec![a, b];
+    assert_eq!(follow(&mut h, false, true), None);
+    h.ed.locked = true;
+    assert!(!group_selected(&h));
+}

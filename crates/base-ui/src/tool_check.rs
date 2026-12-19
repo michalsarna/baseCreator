@@ -126,6 +126,17 @@ where
         assert_eq!(d.app().scene().shapes.len(), 1, "a drag with {tool:?} makes one shape");
         assert!(d.app().can_undo(), "{tool:?} can be undone");
     }
+    // The tab of the groups is in the side panel while a grouped shape is selected.
+    one_rect(d);
+    {
+        use crate::editor::EditorCommands;
+        let a = d.app();
+        let other = a.scene_mut().add(0, Kind::Rect { w: 5.0, h: 5.0 }, base_core::geom::Xf::IDENTITY);
+        a.ed_mut().sel.push(other);
+        a.group_selection();
+    }
+    d.frames();
+    assert!(shows(d, crate::editor::group_tree::TAB), "the tab of the groups");
     // The small window of the polygon and the spiral: opened by the key, and it changes the shape drawn last.
     for (k, tool, label) in [(Key::G, Tool::Polygon, "Number of sides"), (Key::I, Tool::Spiral, "Number of turns")] {
         clear(d);

@@ -426,17 +426,10 @@ pub trait EditorDesign: EditorHost {
     /// stays where it was.
     fn nest_true_shape(&mut self, area: (f64, f64), gap: f64, turns: u32, more_sheets: bool) {
         let more_sheets = more_sheets && self.can_add_sheets();
-        let ids: Vec<u64> = self.design_ids();
+        let ids: std::collections::HashSet<u64> = self.design_ids().into_iter().collect();
         // The parts: the shapes of one group together, every other shape alone.
-        let mut parts: Vec<(Option<u64>, Vec<u64>)> = vec![];
-        for id in ids {
-            let Some(s) = self.scene().shape(id) else { continue };
-            match s.group.and_then(|g| parts.iter().position(|(k, _)| *k == Some(g))) {
-                Some(i) => parts[i].1.push(id),
-                None => parts.push((s.group, vec![id])),
-            }
-        }
-        let outlines: Vec<Vec<base_core::geom::Polyline>> = parts.iter().map(|(_, ids)| ids.iter().filter_map(|id| self.scene().shape(*id)).flat_map(|s| s.polys()).collect()).collect();
+        let parts: Vec<Vec<u64>> = super::commands::selection_units(self).into_iter().map(|u| u.ids.into_iter().filter(|id| ids.contains(id)).collect::<Vec<u64>>()).filter(|p| !p.is_empty()).collect();
+        let outlines: Vec<Vec<base_core::geom::Polyline>> = parts.iter().map(|ids| ids.iter().filter_map(|id| self.scene().shape(*id)).flat_map(|s| s.polys()).collect()).collect();
         if outlines.iter().all(|o| o.iter().all(|p| !p.closed)) {
             self.say(tr("Select something first.").to_string());
             return;
@@ -449,7 +442,7 @@ pub trait EditorDesign: EditorHost {
             return;
         }
         self.checkpoint();
-        for ((_, ids), xf) in parts.iter().zip(&places) {
+        for (ids, xf) in parts.iter().zip(&places) {
             let Some(xf) = xf else { continue };
             for id in ids {
                 if let Some(s) = self.scene_mut().shape_mut(*id) {
@@ -470,7 +463,7 @@ pub trait EditorDesign: EditorHost {
                 let mut still = vec![];
                 for (k, &i) in left.iter().enumerate() {
                     match next[k] {
-                        Some(xf) => shapes.extend(parts[i].1.iter().filter_map(|id| self.scene().shape(*id).cloned()).map(|mut s| {
+                        Some(xf) => shapes.extend(parts[i].iter().filter_map(|id| self.scene().shape(*id).cloned()).map(|mut s| {
                             s.xf = s.xf.then(xf);
                             s
                         })),

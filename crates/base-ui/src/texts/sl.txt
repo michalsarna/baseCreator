@@ -1686,3 +1686,11 @@
 1685|Območje za razporejanje {}
 1686|Katero območje za razporejanje?
 1687|Območij za razporejanje je več: izberite tisto, ki ga zapolnite z izbranimi oblikami.
+1688|Skupine
+1689|Skupina {}
+1690|Kliknite skupino ali predmet, da ga izberete na delovni površini; Ctrl ali Shift doda k izboru. Dvokliknite skupino, da jo poimenujete.
+1691|Poimenuj skupino
+1692|Elipsa
+1693|Pot
+1694|Izbrani predmeti so že ena skupina.
+1695|Ena v drugi je lahko največ {} skupin.

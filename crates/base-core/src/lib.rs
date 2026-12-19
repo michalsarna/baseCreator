@@ -26,6 +26,7 @@ pub mod faces;
 pub mod firmware;
 pub mod gcode_view;
 pub mod geom;
+pub mod groups;
 pub mod hull;
 pub mod grbl_codes;
 pub mod grbl_settings;

@@ -1686,3 +1686,11 @@
 1685|Nestningsområde {}
 1686|Vilket nestningsområde?
 1687|Det finns flera nestningsområden: välj det som ska fyllas med de markerade formerna.
+1688|Grupper
+1689|Grupp {}
+1690|Klicka på en grupp eller ett objekt för att markera det på arbetsytan; Ctrl eller Skift lägger till i markeringen. Dubbelklicka på en grupp för att ge den ett namn.
+1691|Namnge gruppen
+1692|Ellips
+1693|Bana
+1694|De markerade objekten är redan en grupp.
+1695|Högst {} grupper kan ligga i varandra.

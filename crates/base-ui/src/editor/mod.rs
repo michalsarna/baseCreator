@@ -21,6 +21,7 @@ pub mod ruler;
 pub mod text_ui;
 pub mod work_axes;
 pub mod nest_area;
+pub mod group_tree;
 
 pub use bars::{arrange_bar, dims_button, palette_button_size, tool_button, tool_palette};
 pub(crate) use bars::disable_without_drawing;
@@ -443,6 +444,8 @@ pub struct EditorState {
     pub nest_pick: bool,
     /// The nesting area whose button in that window is under the mouse: drawn stronger.
     pub nest_hover: Option<u64>,
+    /// What the panel of the groups remembers.
+    pub groups: group_tree::GroupTree,
 }
 
 /// What of the editor belongs to one open drawing (a tab): the selection, the layer new shapes go to and the view.
@@ -559,6 +562,7 @@ impl EditorState {
             to_image_dlg: None,
             nest_pick: false,
             nest_hover: None,
+            groups: group_tree::GroupTree::default(),
         }
     }
 }

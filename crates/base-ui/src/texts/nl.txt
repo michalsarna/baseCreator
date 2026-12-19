@@ -1686,3 +1686,11 @@
 1685|Nestgebied {}
 1686|Welk nestgebied?
 1687|Er zijn meerdere nestgebieden: kies het gebied dat met de geselecteerde vormen wordt gevuld.
+1688|Groepen
+1689|Groep {}
+1690|Klik op een groep of een object om het op het werkgebied te selecteren; Ctrl of Shift voegt toe aan de selectie. Dubbelklik op een groep om die een naam te geven.
+1691|Groep een naam geven
+1692|Ellips
+1693|Pad
+1694|De geselecteerde objecten zijn al één groep.
+1695|Er kunnen hoogstens {} groepen in elkaar liggen.
