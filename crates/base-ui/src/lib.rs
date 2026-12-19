@@ -59,6 +59,7 @@ pub mod plotter_ui;
 pub mod knives_ui;
 pub mod plugins_ui;
 pub mod picture_out;
+pub mod preview_hold;
 pub mod print_ui;
 pub mod project_setup;
 pub mod protect_ui;

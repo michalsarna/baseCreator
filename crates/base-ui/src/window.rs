@@ -93,6 +93,7 @@ pub fn title_bar(ui: &mut egui::Ui, title: &str, logo: Option<&egui::TextureHand
 
 /// Resizing by the window edges, which the missing system frame no longer offers.
 pub fn window_edges(ctx: &egui::Context) {
+    note_used(ctx);
     release_stuck_drag(ctx);
     if ctx.input(|i| i.viewport().maximized.unwrap_or(false) || i.viewport().fullscreen.unwrap_or(false)) {
         return;
@@ -178,6 +179,80 @@ pub fn own_window(ui: &mut egui::Ui, title: &str, logo: Option<&egui::TextureHan
 /// The builder of such a window: without the frame of the system.
 pub fn own_window_builder(title: &str) -> egui::ViewportBuilder {
     egui::ViewportBuilder::default().with_title(title).with_decorations(false)
+}
+
+/// Which window of its own (a tab taken out, the camera view) the person used last: now, and before the press that is being handled
+/// (a press in the main window ends it, and a button there must still know what was in front when it was pressed). A window that is no
+/// longer drawn is forgotten.
+#[derive(Clone, Copy, Default)]
+struct LastUsed {
+    now: Option<egui::ViewportId>,
+    before: Option<egui::ViewportId>,
+    /// The window `now` was drawn since the last frame of the main window.
+    drawn: bool,
+}
+
+impl LastUsed {
+    /// The window `id` is drawn; a button was pressed in it, or it has just got the focus.
+    fn note(&mut self, id: egui::ViewportId, pressed: bool, focused: bool) {
+        if id == egui::ViewportId::ROOT {
+            if !std::mem::take(&mut self.drawn) {
+                self.now = None;
+            }
+            if pressed {
+                self.before = self.now.take();
+            }
+        } else {
+            if pressed || focused {
+                self.now = Some(id);
+            }
+            self.drawn |= self.now == Some(id);
+        }
+    }
+}
+
+fn last_used<R>(ctx: &egui::Context, f: impl FnOnce(&mut LastUsed) -> R) -> R {
+    ctx.data_mut(|d| f(d.get_temp_mut_or_default(Id::unique("own_window_used_last"))))
+}
+
+/// Called for every window, every frame (through [`window_edges`], which the main window calls before it draws its buttons).
+fn note_used(ctx: &egui::Context) {
+    let id = ctx.viewport_id();
+    let (pressed, focused) = ctx.input(|i| (i.pointer.any_pressed(), i.events.iter().any(|e| matches!(e, egui::Event::WindowFocused(true)))));
+    last_used(ctx, |l| l.note(id, pressed, focused));
+}
+
+/// The window of its own that the person used last, if it was not the main window. Also asked by a button of the main window: what
+/// counts is what was in front when the button was pressed.
+fn used_last(ctx: &egui::Context) -> Option<egui::ViewportId> {
+    let by_button = ctx.input(|i| i.pointer.any_released());
+    last_used(ctx, |l| if by_button { l.before } else { l.now })
+}
+
+/// Is the window `id` the one that is being used now?
+pub fn in_use(ctx: &egui::Context, id: egui::ViewportId) -> bool {
+    last_used(ctx, |l| l.now) == Some(id)
+}
+
+/// The button of a window of its own that is open: the window comes to the front, or `true` when it is the one used last: close it.
+pub fn close_or_raise(ctx: &egui::Context, id: egui::ViewportId) -> bool {
+    if used_last(ctx) == Some(id) {
+        return true;
+    }
+    ctx.send_viewport_cmd_to(id, ViewportCommand::Minimized(false));
+    ctx.send_viewport_cmd_to(id, ViewportCommand::Focus);
+    last_used(ctx, |l| (l.now, l.drawn) = (Some(id), true));
+    false
+}
+
+/// The main window comes to the front; `true` when it was there already (no window of its own was used last).
+pub fn main_window_in_front(ctx: &egui::Context) -> bool {
+    if used_last(ctx).is_none() {
+        return true;
+    }
+    ctx.send_viewport_cmd_to(egui::ViewportId::ROOT, ViewportCommand::Focus);
+    last_used(ctx, |l| (l.now, l.before) = (None, None));
+    false
 }
 
 /// Move the window of `layer` by what its title line ([`mini_title`]) was dragged by in this frame. A window that is movable by its
@@ -519,6 +594,25 @@ pub fn quantize_scale(k: f32) -> f32 {
 #[cfg(test)]
 mod scale_tests {
     use super::*;
+
+    #[test]
+    fn the_window_of_its_own_used_last_is_known_until_a_press_in_the_main_window() {
+        let (root, w) = (egui::ViewportId::ROOT, egui::ViewportId::from_hash_of("w"));
+        let mut l = LastUsed::default();
+        l.note(root, false, false);
+        l.note(w, false, true);
+        assert_eq!(l.now, Some(w), "it got the focus");
+        l.note(root, false, false);
+        l.note(w, false, false);
+        l.note(root, true, false);
+        assert_eq!((l.now, l.before), (None, Some(w)), "a button of the main window knows what was in front");
+        l.note(w, true, false);
+        assert_eq!(l.now, Some(w));
+        // Closed: it is drawn no more, so it is no longer in front of anything.
+        l.note(root, false, false);
+        l.note(root, true, false);
+        assert_eq!((l.now, l.before), (None, None));
+    }
 
     #[test]
     fn the_scale_is_rounded_down_to_two_decimals_and_a_picture_cut_out_of_a_window_keeps_it() {
