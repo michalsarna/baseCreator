@@ -610,6 +610,8 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
     let mut status_at = Instant::now();
     let mut plot_setup: Option<base_core::plotter::Setup> = None;
     let mut plot: Option<Plot> = None;
+    // Held while a job is sent: the computer does not go to sleep in the middle of it.
+    let mut awake: Option<crate::keep_awake::KeepAwake> = None;
     loop {
         loop {
             match rx.try_recv() {
@@ -933,6 +935,13 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
             emit(Evt::Connected(false));
             emit(Evt::Log(crate::i18n::tr("Connection lost").into()));
         }
+        let works = plot.as_ref().is_some_and(|pl| pl.busy()) || matches!(machine_state.split(':').next().unwrap_or(""), "Run" | "Hold");
+        let left = queue.iter().any(|(_, k)| *k == Kind::Job) || pending.iter().any(|(_, k)| *k == Kind::Job);
+        match (crate::keep_awake::needed(port.is_some(), left, awake.is_some(), works), &awake) {
+            (true, None) => awake = Some(crate::keep_awake::KeepAwake::start("A job is being sent to the machine")),
+            (false, Some(_)) => awake = None,
+            _ => {}
+        }
         std::thread::sleep(Duration::from_millis(if port.is_some() { 2 } else { 30 }));
     }
 }
@@ -1223,6 +1232,15 @@ mod tests {
         });
         assert_eq!(oks_after, 1, "the immediate line was sent");
         assert!(!progressed, "the job waits");
+        // The system lists what keeps it awake: this program, also while the job waits.
+        #[cfg(target_os = "macos")]
+        let awake = || {
+            let out = std::process::Command::new("pmset").args(["-g", "assertions"]).output().unwrap().stdout;
+            let me = format!("pid {}(", std::process::id());
+            String::from_utf8_lossy(&out).lines().any(|l| l.contains(&me) && l.contains("A job is being sent"))
+        };
+        #[cfg(target_os = "macos")]
+        assert!(awake(), "the computer stays awake");
         link.send(Cmd::Continue);
         let mut finished = false;
         assert!(wait_for(&link, 3.0, |e| {
@@ -1231,6 +1249,12 @@ mod tests {
             }
             finished
         }), "the job goes on after Continue");
+        // (Other tests send jobs too: wait until none does.)
+        #[cfg(target_os = "macos")]
+        assert!((0..100).any(|_| {
+            std::thread::sleep(Duration::from_millis(200));
+            !awake()
+        }), "and may sleep again");
     }
 
     #[test]

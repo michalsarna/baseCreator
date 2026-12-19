@@ -3,6 +3,7 @@
 use crate::{data_paths, App, Screen};
 use base_core::autosave::{self, Found};
 use base_ui::autosave_ui::Recovery;
+use base_ui::save_bg::{Kind, Saved};
 
 const APP: &str = "basecreator";
 
@@ -17,7 +18,7 @@ impl App {
         if force || (self.parked_need_autosave() && self.parked_saved_at.elapsed() >= every) {
             self.autosave_parked();
         }
-        if !self.autosave.changed(self.rev) {
+        if !self.autosave.changed(self.rev) || !force && self.saver.saving(self.slot) {
             return;
         }
         if !force && !self.autosave.due_every(self.rev, every) {
@@ -25,28 +26,59 @@ impl App {
             ctx.request_repaint_after(std::time::Duration::from_secs(5));
             return;
         }
-        if self.path.is_some() {
-            // Written to its own file: a save of the project (joined with the edit before it).
-            base_ui::authorship_ui::stamp(&mut self.kept.authorship, "BaseCreator", crate::VERSION, true);
-        }
-        let text = self.lock.seal(self.to_project().to_json());
-        let r = match &self.path {
-            Some(p) => {
-                // The project's own file is up to date: there is nothing left to ask about when closing.
-                let r = autosave::write_atomic(p, &text);
-                if r.is_ok() {
-                    self.saved_rev = self.rev;
-                    base_ui::start::set_file_icon(p);
-                }
-                r
-            }
-            None if self.scene.shapes.is_empty() => Ok(()),
-            None => autosave::save_slot(&data_paths().base, APP, self.slot, &text),
-        };
-        if let Err(e) = r {
-            self.status = format!("Automatic saving failed: {e}");
+        match self.path.clone() {
+            Some(p) => self.save_behind(&p, Kind::Auto),
+            None if self.scene.shapes.is_empty() => {}
+            None => self.save_behind(&autosave::slot_path(&data_paths().base, APP, self.slot), Kind::Recovery),
         }
         self.autosave.saved(self.rev);
+    }
+
+    /// Save the shown project to `path` in the background (`base_ui::save_bg`); `save_done` takes the result.
+    pub(crate) fn save_behind(&mut self, path: &std::path::Path, kind: Kind) {
+        if kind != Kind::Recovery {
+            // Who saves it, and when: kept with the project for the next save too (an automatic one is joined with the edit before it).
+            base_ui::authorship_ui::stamp(&mut self.kept.authorship, "BaseCreator", crate::VERSION, kind == Kind::Auto);
+        }
+        let (seal, project) = (self.lock.sealer(), self.to_project());
+        self.saver.start(self.slot, self.rev, path, kind, move || seal(project.to_json()));
+    }
+
+    /// A saving in the background is done. Nothing is said when it went well; a failure is shown by the saver, and the project
+    /// stays unsaved.
+    fn save_done(&mut self, s: Saved) {
+        let ok = s.result.is_ok();
+        if s.slot != self.slot {
+            let Some(w) = self.tabs_state.parked.iter_mut().flatten().find(|w| w.slot == s.slot) else { return };
+            w.autosaved_clean = ok;
+            w.clean |= ok && s.kind != Kind::Recovery;
+            return;
+        }
+        if !ok || s.kind == Kind::Recovery || self.path.as_ref() != Some(&s.path) {
+            return;
+        }
+        // What was changed while it was written is not in the file.
+        self.saved_rev = s.rev;
+        if s.kind == Kind::ByHand {
+            self.autosave.in_sync(s.rev);
+            autosave::clear_slot(&data_paths().base, APP, s.slot);
+            self.recovery.retain(|f| f.slot != s.slot);
+        }
+    }
+
+    /// Called every frame: the savings that are done by now, and the message about one that failed.
+    pub(crate) fn saves_tick(&mut self, ctx: &egui::Context) {
+        for s in self.saver.poll(ctx) {
+            self.save_done(s);
+        }
+        self.saver.window(ctx);
+    }
+
+    /// Wait for what is being saved, before anything that has to know whether the project is saved.
+    pub(crate) fn settle_saves(&mut self) {
+        for s in self.saver.finish() {
+            self.save_done(s);
+        }
     }
 
     /// The person saved the project under a name: the recovery file is not needed any more.

@@ -339,6 +339,14 @@ impl DocLock {
             None => json,
         }
     }
+    /// [`DocLock::seal`] for a thread of its own, which saves in the background.
+    pub fn sealer(&self) -> impl FnOnce(String) -> String + Send + 'static {
+        let protection = self.protection.clone();
+        move |json| match &protection {
+            Some(p) => p.seal(&json),
+            None => json,
+        }
+    }
     /// Put back a guarded drawing that was changed; true when it did.
     pub fn check(&self, scene: &mut Scene) -> bool {
         self.guard.check(scene)

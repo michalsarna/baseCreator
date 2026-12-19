@@ -3,6 +3,13 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.8.2 (not released yet)
+
+- **The selection frame no longer sticks to the pointer**: when the mouse button was let go outside the window, the program took it for still pressed, and the frame, an object or a slider followed the pointer with nothing pressed (Windows and macOS).
+- **Saving to the file of the project goes on in the background**, also the automatic saving: the window does not wait for it, and you are told only when it fails. The project counts as saved when the file is written; closing a tab or the program waits for that.
+- **The Groups tab comes forward by itself** when a group is selected or made; when it is deselected, the tab that was shown before comes back.
+- For LightCreator, MillCreator and PenCreator: the computer stays awake while a job is sent: it does not go to sleep by itself until the machine has done the job, also while the job waits at a pause. The screen may still go dark, and closing the lid of a laptop still puts it to sleep.
+
 ## v3.8.1
 
 - For LightCreator, MillCreator and PenCreator: the preview of a job is made only when its tab is opened, gone to or clicked, not while the project changes, and the buttons *Preview…* and *Camera view* bring an open view to the front before they close it. Nothing changes in BaseCreator.

@@ -233,6 +233,8 @@ struct App {
     web: base_ui::web_api::WebApi,
     /// The last tab was closed: asking whether to close the program or to go back to the start screen.
     ask_quit: bool,
+    /// Saves the projects in the background.
+    pub(crate) saver: base_ui::save_bg::Saver,
     allow_close: bool,
     /// When the tabs that are not shown were last written.
     parked_saved_at: std::time::Instant,
@@ -353,6 +355,7 @@ impl App {
             close_program: false,
             web: base_ui::web_api::WebApi::from_saved("BaseCreator", base_ui::web_api::PORT_BASECREATOR, &|k| saved(k)),
             ask_quit: false,
+            saver: Default::default(),
             allow_close: false,
             parked_saved_at: std::time::Instant::now(),
             recovery: base_core::autosave::find_all(&data_paths().base, "basecreator"),
@@ -593,12 +596,15 @@ impl App {
         p
     }
 
+    /// Save: to the file the project has in the background, told only when it fails; to a new one (asked for) at once.
     fn save(&mut self, as_new: bool) {
-        let path = match (&self.path, as_new) {
-            (Some(p), false) => Some(p.clone()),
-            _ => rfd::FileDialog::new().add_filter("Project", &[project::EXTENSION]).set_file_name("untitled.cre").save_file(),
-        };
-        let Some(path) = path else { return };
+        if let Some(p) = self.path.clone().filter(|_| !as_new) {
+            self.add_recent(&p);
+            self.save_behind(&p, base_ui::save_bg::Kind::ByHand);
+            return;
+        }
+        let Some(path) = rfd::FileDialog::new().add_filter("Project", &[project::EXTENSION]).set_file_name("untitled.cre").save_file() else { return };
+        self.settle_saves();
         let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
         // Who saves it, and when: kept with the project for the next save too.
         base_ui::authorship_ui::stamp(&mut self.kept.authorship, "BaseCreator", VERSION, false);
@@ -606,13 +612,12 @@ impl App {
             Ok(()) => {
                 self.status = format!("Saved {name}");
                 self.add_recent(&path);
-                // On a Mac the icon of the file in the Finder becomes the picture of the drawing.
                 base_ui::start::set_file_icon(&path);
                 self.path = Some(path);
                 // The project has a name now: what was kept for it while it had none is not needed.
                 self.autosave_saved_by_hand();
             }
-            Err(e) => self.status = format!("Could not save {name}: {e}"),
+            Err(e) => self.saver.failed(&path, &e.to_string()),
         }
     }
 
@@ -874,11 +879,9 @@ impl App {
         if self.side_tab == SideTab::PictureStyles && !picture {
             self.side_tab = SideTab::Properties;
         }
-        // The tab of the groups goes with the last grouped shape and comes back with the next one, when it was shown.
-        match base_ui::editor::group_tree::follow(self, self.side_tab == SideTab::Groups, self.side_tab == SideTab::Properties) {
-            Some(base_ui::editor::group_tree::Go::Properties) => self.side_tab = SideTab::Properties,
-            Some(base_ui::editor::group_tree::Go::Groups) => self.side_tab = SideTab::Groups,
-            None => {}
+        // The tab of the groups comes forward with a group that is selected or made, and goes with the last one.
+        if let Some(id) = base_ui::editor::group_tree::follow(self, self.side_tab.id()) {
+            self.pick_side_tab(id);
         }
         // Not from the tree of the groups: a picture picked there leaves the tree open.
         if picture && !self.picture_was_selected && self.side_tab != SideTab::Groups {
@@ -1039,6 +1042,7 @@ impl App {
 
     fn draw(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
+        self.saves_tick(&ctx);
         self.autosave_tick(&ctx, false);
         self.web_tick(&ctx);
         #[cfg(target_os = "macos")]
@@ -1285,6 +1289,11 @@ impl MenuHost for App {
 }
 
 impl eframe::App for App {
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        // What is being saved is written before the program goes.
+        self.settle_saves();
+    }
+
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         // Called every half minute and when the program closes: a last chance to keep the work.
         self.autosave_tick(&egui::Context::default(), true);
@@ -1355,6 +1364,7 @@ fn main() -> eframe::Result {
     let creator: eframe::AppCreator = Box::new(|cc| {
         #[cfg(target_os = "macos")]
         native_menu::set_dock_icon(app_icon().1);
+        base_ui::lost_release::install(&cc.egui_ctx);
         let mut app = App::new(cc);
         if let Some(p) = std::env::args().nth(1) {
             app.open(p.into());

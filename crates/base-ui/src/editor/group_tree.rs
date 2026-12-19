@@ -27,8 +27,10 @@ pub struct GroupTree {
     closed: HashSet<u64>,
     /// The group being named, what is typed, and whether the field has had the keyboard.
     naming: Option<(u64, String, bool)>,
-    /// The tab was shown when the last grouped shape was deselected: it comes back with the next one.
-    back: bool,
+    /// The groups that were selected in the last frame: when others are, the tab comes forward.
+    seen: Vec<u64>,
+    /// The tab that was shown before this one came forward by itself: it comes back when no group is selected any more.
+    before: Option<&'static str>,
 }
 
 /// Is a shape of a group selected (the tab is shown then)?
@@ -36,27 +38,25 @@ pub fn group_selected<H: EditorHost + ?Sized>(h: &H) -> bool {
     !h.ed().locked && h.ed().sel.iter().any(|id| h.scene().shape(*id).is_some_and(|s| s.group.is_some()))
 }
 
-/// Which tab the side panel goes to by itself.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Go {
-    /// The tab of the groups is gone: the Properties take its place.
-    Properties,
-    /// It is there again, and it was the one shown before: back to it.
-    Groups,
-}
-
-/// Called in every frame before the tabs are drawn, with whether the tab of the groups, or the Properties, is the one shown.
-pub fn follow<H: EditorHost + ?Sized>(h: &mut H, on_groups: bool, on_properties: bool) -> Option<Go> {
-    let there = group_selected(h);
+/// Called in every frame before the tabs are drawn, with the id of the tab that is shown. Returns the tab the side panel goes to
+/// by itself: this one when a group becomes selected, another is selected or one is made; the one that was shown before, when no
+/// group is selected any more. A tab chosen while the same group stays selected is left alone.
+pub fn follow<H: EditorHost + ?Sized>(h: &mut H, shown: &'static str) -> Option<&'static str> {
+    let mut now: Vec<u64> = if h.ed().locked { vec![] } else { h.ed().sel.iter().filter_map(|id| h.scene().shape(*id).and_then(|s| s.group)).collect() };
+    now.sort_unstable();
+    now.dedup();
     let st = &mut h.ed_mut().groups;
-    if on_groups {
-        st.back = !there;
-        return (!there).then_some(Go::Properties);
+    let other = now != st.seen;
+    let gone = now.is_empty();
+    st.seen = now;
+    if shown == TAB_ID {
+        return gone.then(|| st.before.take().unwrap_or("properties"));
     }
-    let back = st.back && there && on_properties;
-    // Another tab was chosen meanwhile: that one stays.
-    st.back &= on_properties && !there;
-    back.then_some(Go::Groups)
+    if other && !gone {
+        st.before = Some(shown);
+        return Some(TAB_ID);
+    }
+    None
 }
 
 const ROW_H: f32 = 24.0;

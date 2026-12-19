@@ -55,6 +55,7 @@ fn a_project_of_the_machine_programs_keeps_its_parts_after_a_save_here() {
     assert!(a.page.w >= 510.0, "the page holds the drawing: {:?}", a.page);
     a.layers[3].name = "Cut".into();
     a.save(false);
+    a.settle_saves();
 
     let back = Project::from_json(&std::fs::read_to_string(&file).unwrap()).unwrap();
     let mut names = back.section_names();
@@ -515,6 +516,7 @@ fn saving_a_project_of_someone_else_adds_a_contributor_once() {
     assert!(a.act_enabled(Act::ProjectInfo));
     a.save(false);
     a.save(false);
+    a.settle_saves();
     let back = Project::from_json(&std::fs::read_to_string(&file).unwrap()).unwrap().authorship;
     assert_eq!(back.creator.unwrap().name, "Anna");
     assert_eq!(back.contributors.len(), 1);
@@ -525,6 +527,7 @@ fn saving_a_project_of_someone_else_adds_a_contributor_once() {
     b.new_tab();
     b.path = Some(dir.join("new.cre"));
     b.save(false);
+    b.settle_saves();
     let made = Project::from_json(&std::fs::read_to_string(dir.join("new.cre")).unwrap()).unwrap().authorship;
     assert_eq!(made.creator.unwrap().name, "Jan");
     assert!(made.contributors.is_empty());
@@ -571,6 +574,7 @@ fn a_protected_project_opens_with_its_passwords_and_the_open_one_cannot_edit() {
     assert_eq!(a.scene.shapes[0].xf, base_core::geom::Xf::IDENTITY);
     // Saved, it stays protected with both passwords and readable by nobody else.
     a.save(false);
+    a.settle_saves();
     let text = std::fs::read_to_string(&file).unwrap();
     assert!(protect::is_sealed(&text));
     assert_eq!(protect::open(&text, &owner).unwrap().1.access, Access::Owner);
@@ -667,9 +671,7 @@ fn the_groups_tab_selects_moves_and_names_parts_of_a_group() {
         v
     };
     h.run_steps(4);
-    assert_eq!(h.state().as_ref().unwrap().side_tab, crate::SideTab::Properties, "the tab is there but does not push itself forward");
-    h.state_mut().as_mut().unwrap().pick_side_tab("groups");
-    h.run_steps(3);
+    assert_eq!(h.state().as_ref().unwrap().side_tab, crate::SideTab::Groups, "the tab comes forward with a group");
     let click = |h: &mut egui_kittest::Harness<'static, Option<App>>, at: egui::Pos2, times: usize| {
         h.event(egui::Event::PointerMoved(at));
         h.run_steps(1);
@@ -782,4 +784,43 @@ fn a_text_is_bent_into_an_arc_in_the_window() {
     assert!(h.state().as_ref().unwrap().ed.bend.is_none());
     h.state_mut().as_mut().unwrap().undo();
     assert_eq!(angle(&h), 0.0);
+}
+
+/// *Save* of a project that has a file goes on in the background: what is changed meanwhile stays unsaved, nothing is said when it
+/// went well, and a failure is shown and leaves the project unsaved.
+#[test]
+fn saving_to_the_file_of_the_project_goes_on_behind() {
+    let dir = std::env::temp_dir().join(format!("bc_save_behind_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let ctx = egui::Context::default();
+    let mut a = App::build(&ctx, None, false);
+    a.new_tab();
+    a.path = Some(dir.join("a.cre"));
+    a.scene.add(0, Kind::Rect { w: 10.0, h: 10.0 }, Xf::IDENTITY);
+    a.touch_rev();
+    a.status.clear();
+    a.save(false);
+    assert!(a.is_dirty(), "not before it is written");
+    a.scene.add(0, Kind::Rect { w: 20.0, h: 10.0 }, Xf::IDENTITY);
+    a.touch_rev();
+    a.settle_saves();
+    assert!(a.is_dirty(), "the second shape is not in the file");
+    assert_eq!(Project::from_json(&std::fs::read_to_string(dir.join("a.cre")).unwrap()).unwrap().scene.shapes.len(), 1);
+    a.save(false);
+    a.settle_saves();
+    assert!(!a.is_dirty() && a.status.is_empty() && a.saver.failure().is_none(), "{}", a.status);
+    // Another tab is shown at once: it waits for the file.
+    a.touch_rev();
+    a.save(false);
+    a.new_tab();
+    assert!(!a.any_dirty());
+    a.switch_to(0);
+    // A folder that is gone.
+    a.path = Some(dir.join("gone").join("a.cre"));
+    a.touch_rev();
+    a.save(false);
+    a.settle_saves();
+    assert!(a.is_dirty() && a.saver.failure() == Some("a.cre"));
+    let _ = std::fs::remove_dir_all(&dir);
 }

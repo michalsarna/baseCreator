@@ -405,6 +405,53 @@ pub fn popup<R>(ctx: &egui::Context, id: &str, title: &str, size: [f32; 2], open
     popup_with(ctx, id, title, size, open, |_| {}, add)
 }
 
+/// A short warning in the middle of the window: the bar at the top in the colour of the scheme, the lines, and one blue button
+/// across the whole bottom. True when it was closed, by the button or with Escape.
+pub fn warning(ctx: &egui::Context, id: &str, title: &str, lines: &[String], button: &str) -> bool {
+    const WIDTH: f32 = 460.0;
+    let style = ctx.global_style();
+    let round = style.visuals.window_corner_radius;
+    let mut close = false;
+    let mut moved = egui::Vec2::ZERO;
+    let shown = egui::Window::new(id)
+        .title_bar(false)
+        .frame(egui::Frame::window(&style).inner_margin(0))
+        .resizable(false)
+        .collapsible(false)
+        .movable(false)
+        .pivot(egui::Align2::CENTER_CENTER)
+        .default_pos(ctx.content_rect().center())
+        .show(ctx, |ui| {
+            ui.set_width(WIDTH);
+            ui.spacing_mut().item_spacing.y = 0.0;
+            // The bar is the handle of the window, as in every window.
+            let (bar, grab) = ui.allocate_exact_size(egui::vec2(WIDTH, 34.0), Sense::drag());
+            moved = grab.drag_delta();
+            ui.painter().rect_filled(bar, egui::CornerRadius { sw: 0, se: 0, ..round }, theme::accent());
+            let words = egui::RichText::new(format!("⚠  {title}")).size(15.0).color(Color32::WHITE);
+            ui.scope_builder(egui::UiBuilder::new().max_rect(bar.shrink2(egui::vec2(12.0, 0.0))).layout(egui::Layout::left_to_right(egui::Align::Center)), |ui| {
+                ui.add(egui::Label::new(words).truncate().selectable(false));
+            });
+            egui::Frame::new().inner_margin(12).show(ui, |ui| {
+                ui.spacing_mut().item_spacing.y = 8.0;
+                for l in lines {
+                    ui.add(egui::Label::new(l).wrap());
+                }
+                ui.add_space(4.0);
+                let b = egui::Button::new(egui::RichText::new(button).color(Color32::WHITE).strong()).fill(Color32::from_rgb(0x3f, 0xa9, 0xf5));
+                close = ui.add_sized([ui.available_width(), 34.0], b).clicked();
+            });
+        });
+    if let (Some(r), true) = (shown, moved != egui::Vec2::ZERO) {
+        let layer = r.response.layer_id;
+        if let Some(mut state) = egui::AreaState::load(ctx, layer.id) {
+            state.set_left_top_pos(state.left_top_pos() + moved);
+            ctx.memory_mut(|m| m.areas_mut().set_state(layer, state));
+        }
+    }
+    close || ctx.input(|i| i.key_pressed(egui::Key::Escape))
+}
+
 /// Is the pointer over a window, a menu or another layer above the panels (and no button held)? The edge of a resizable panel
 /// must not light up and take the drag then: the person is pointing at the window that covers it.
 /// A drag whose release was missed (the button let go outside the window or over another window, or the window lost the focus

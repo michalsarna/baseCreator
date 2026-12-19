@@ -134,6 +134,7 @@ impl App {
 
     /// A new, empty tab, shown now (from the start screen a blank tab is used as it is). False (with a message) when ten tabs are open.
     pub fn new_tab(&mut self) -> bool {
+        self.settle_saves();
         // From the start screen a blank tab is used as it is.
         let reuse = self.screen == Screen::Start && self.shown_tab_is_blank();
         if !reuse && !self.make_room() {
@@ -145,6 +146,7 @@ impl App {
 
     /// Park the shown tab and show a fresh one (not yet initialised: the caller fills it). False when there is no room.
     fn make_room(&mut self) -> bool {
+        self.settle_saves();
         self.ensure_tabs();
         if self.tabs_state.parked.len() >= MAX_TABS {
             self.status = doc_tabs::limit_message();
@@ -169,6 +171,7 @@ impl App {
     /// open in another tab already (that tab is shown) or there is no room. `project` is false for a picture-like drawing
     /// (SVG, PDF), which has no file of its own to compare.
     pub fn tab_for_file(&mut self, file: &std::path::Path, project: bool) -> bool {
+        self.settle_saves();
         self.ensure_tabs();
         if project {
             let same = |p: &PathBuf| std::fs::canonicalize(p).ok() == std::fs::canonicalize(file).ok();
@@ -188,6 +191,7 @@ impl App {
     }
 
     pub fn switch_to(&mut self, i: usize) {
+        self.settle_saves();
         self.ensure_tabs();
         if i == self.tabs_state.active || i >= self.tabs_state.parked.len() {
             return;
@@ -202,6 +206,7 @@ impl App {
     /// Close the shown tab (its work is saved or given up by now). The last tab turns into a new, empty drawing and the
     /// start screen is shown.
     pub fn close_shown_tab(&mut self) {
+        self.settle_saves();
         self.ensure_tabs();
         base_core::autosave::clear_slot(&crate::data_paths().base, APP, self.slot);
         let n = self.tabs_state.parked.len();
@@ -228,6 +233,7 @@ impl App {
 
     /// Close the shown tab, asking first when it has unsaved work (the cross of the tab, and Ctrl+W).
     pub fn close_tab_request(&mut self) {
+        self.settle_saves();
         if self.is_dirty() {
             self.tabs_state.closing = true;
         } else {
@@ -243,21 +249,18 @@ impl App {
             if !w.dirty() || w.autosaved_clean {
                 continue;
             }
+            let (path, kind) = match &w.path {
+                Some(p) => (p.clone(), base_ui::save_bg::Kind::Auto),
+                None => (base_core::autosave::slot_path(&base, APP, w.slot), base_ui::save_bg::Kind::Recovery),
+            };
             if w.path.is_some() {
                 // Written to its own file: a save of the project (joined with the edit before it).
                 base_ui::authorship_ui::stamp(&mut w.kept.authorship, "BaseCreator", crate::VERSION, true);
             }
-            let text = w.lock.seal(w.to_project().to_json());
-            let ok = match &w.path {
-                Some(p) => base_core::autosave::write_atomic(p, &text).is_ok(),
-                None => base_core::autosave::save_slot(&base, APP, w.slot, &text).is_ok(),
-            };
-            if ok {
-                w.autosaved_clean = true;
-                if w.path.is_some() {
-                    w.clean = true;
-                }
-            }
+            // Not again while it is on its way; `save_done` says whether it went well.
+            w.autosaved_clean = true;
+            let (seal, project) = (w.lock.sealer(), w.to_project());
+            self.saver.start(w.slot, 0, &path, kind, move || seal(project.to_json()));
         }
     }
 
@@ -303,6 +306,7 @@ impl App {
         match doc_tabs::ask_save(ctx, &doc_tabs::title_of(self.path.as_deref()), crate::SAVE_GREEN) {
             Some(doc_tabs::Answer::Save) => {
                 self.save(false);
+                self.settle_saves();
                 self.tabs_state.closing = false;
                 if !self.is_dirty() {
                     self.close_shown_tab();
@@ -319,6 +323,7 @@ impl App {
 
     /// Close the program, after asking about every tab with unsaved work.
     pub fn request_close(&mut self, ctx: &egui::Context) {
+        self.settle_saves();
         if self.any_dirty() && !self.allow_close {
             self.quitting = true;
         } else {
@@ -329,7 +334,11 @@ impl App {
 
     /// The window's own close button or the system asks to close.
     pub fn close_requested_tick(&mut self, ctx: &egui::Context) {
-        if ctx.input(|i| i.viewport().close_requested()) && self.any_dirty() && !self.allow_close {
+        let asked = ctx.input(|i| i.viewport().close_requested());
+        if asked {
+            self.settle_saves();
+        }
+        if asked && self.any_dirty() && !self.allow_close {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.quitting = true;
         }
@@ -362,6 +371,7 @@ impl TabHost for App {
     }
     fn save_active(&mut self) {
         self.save(false);
+        self.settle_saves();
     }
     fn discard_active(&mut self) {
         base_core::autosave::clear_slot(&crate::data_paths().base, APP, self.slot);
