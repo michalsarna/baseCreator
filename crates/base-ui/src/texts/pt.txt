@@ -1694,3 +1694,7 @@
 1693|Caminho
 1694|Os objetos selecionados já são um grupo.
 1695|No máximo {} grupos podem estar uns dentro dos outros.
+1696|Curvar em arco…
+1697|Acima de 0 o meio sobe (arco), abaixo de 0 desce (sorriso); 0 é reto.
+1698|O texto continua a ser texto: as palavras, o tipo de letra e o arco podem ser alterados nas Propriedades.
+1699|As formas selecionadas são curvadas juntas como uma só peça e tornam-se curvas.

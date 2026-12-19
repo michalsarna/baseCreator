@@ -1694,3 +1694,7 @@
 1693|Bana
 1694|De markerade objekten är redan en grupp.
 1695|Högst {} grupper kan ligga i varandra.
+1696|Böj till en båge…
+1697|Över 0 går mitten uppåt (en båge), under 0 nedåt (ett leende); 0 är rakt.
+1698|Texten förblir en text: orden, typsnittet och bågen kan ändras i Egenskaper.
+1699|De markerade formerna böjs tillsammans som ett stycke och blir kurvor.

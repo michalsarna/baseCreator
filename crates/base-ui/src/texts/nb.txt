@@ -1694,3 +1694,7 @@
 1693|Bane
 1694|De merkede objektene er allerede én gruppe.
 1695|Høyst {} grupper kan ligge i hverandre.
+1696|Bøy til en bue…
+1697|Over 0 går midten opp (en bue), under 0 går den ned (et smil); 0 er rett.
+1698|Teksten forblir en tekst: ordene, skriften og buen kan endres i Egenskaper.
+1699|De merkede formene bøyes sammen som ett stykke og blir til kurver.

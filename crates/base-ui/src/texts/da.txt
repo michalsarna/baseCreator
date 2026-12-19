@@ -1694,3 +1694,7 @@
 1693|Sti
 1694|De markerede objekter er allerede én gruppe.
 1695|Højst {} grupper kan ligge i hinanden.
+1696|Bøj til en bue…
+1697|Over 0 går midten op (en bue), under 0 går den ned (et smil); 0 er lige.
+1698|Teksten forbliver en tekst: ordene, skrifttypen og buen kan ændres i Egenskaber.
+1699|De markerede former bøjes sammen som ét stykke og bliver til kurver.

@@ -971,6 +971,36 @@ fn the_keys_of_the_node_tool_edit_the_nodes_and_keep_the_tool() {
     assert_eq!(h.ed.tool, Tool::Rect, "outside the node tool R is still the rectangle");
 }
 
+/// I puts the new node under the pointer when that is on the line, also with nothing selected; beside the line, or on a node, it goes
+/// in the middle of the segment after the selected node.
+#[test]
+fn the_key_i_inserts_a_node_under_the_pointer() {
+    let mut h = Host::default();
+    let id = open_path(&mut h, &[(0.0, 0.0), (100.0, 0.0), (200.0, 0.0)]);
+    h.ed.sel = vec![id];
+    h.ed.tool = Tool::Node;
+    h.ed.view.zoom = 1.0;
+    let ctx = egui::Context::default();
+    let press = |h: &mut Host, x: f64, y: f64| {
+        h.ed.cursor_mm = Some(base_core::geom::Pt::new(x, y));
+        let ev = vec![egui::Event::Key { key: egui::Key::I, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() }];
+        let mut out = ctx.run_ui(egui::RawInput { events: ev, ..Default::default() }, |ui| super::keys::plain_keys(h, ui.ctx(), true));
+        out.textures_delta.clear();
+        contours(h, id)[0].nodes.iter().map(|n| n.p.x.round() as i64).collect::<Vec<_>>()
+    };
+    assert_eq!(press(&mut h, 120.0, 50.0), [0, 100, 200], "beside the line with nothing selected: nothing");
+    assert_eq!(press(&mut h, 130.0, 2.0), [0, 100, 130, 200]);
+    assert_eq!(h.ed.node_sel, [(id, 0, 2)], "the new node is selected");
+    h.ed.node_sel = vec![(id, 0, 0)];
+    assert_eq!(press(&mut h, 30.0, 40.0), [0, 50, 100, 130, 200], "beside the line: the middle");
+    h.ed.node_sel = vec![(id, 0, 1)];
+    assert_eq!(press(&mut h, 101.0, 0.0), [0, 50, 75, 100, 130, 200], "on a node: the middle too");
+    // The pointer wins over the segment that was clicked before.
+    h.ed.node_sel.clear();
+    h.ed.active_seg = Some((id, 0, 0));
+    assert_eq!(press(&mut h, 180.0, 0.0), [0, 50, 75, 100, 130, 180, 200]);
+}
+
 /// A node dropped onto another one: the end of a path on its other end closes it, an end of another path joins the two.
 #[test]
 fn a_node_dropped_on_another_joins_them() {
@@ -1630,4 +1660,45 @@ fn the_tab_of_the_groups_comes_back_with_the_next_group() {
     assert_eq!(follow(&mut h, false, true), None);
     h.ed.locked = true;
     assert!(!group_selected(&h));
+}
+
+/// A text alone is bent as a text; several shapes are bent as one piece into curves and keep their groups and layers.
+#[test]
+fn the_selection_is_bent_into_an_arc() {
+    use bend_ui::{can_bend, open, window};
+    let (mut h, a, b) = host_with_two_rects();
+    assert!(!can_bend(&h), "nothing selected");
+    let t = h.scene.add(2, Kind::Text(base_core::text::TextData { text: "Wesołych Świąt".into(), ..Default::default() }), Xf::translate(0.0, 50.0));
+    let ctx = egui::Context::default();
+    let draw = |h: &mut Host, events: Vec<egui::Event>| {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 700.0))), events, ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| window(h, ui.ctx()));
+        out.textures_delta.clear();
+    };
+    h.ed.sel = vec![t];
+    open(&mut h);
+    assert_eq!(h.ed.bend.as_ref().unwrap().angle, 60.0);
+    draw(&mut h, vec![]);
+    h.ed.bend.as_mut().unwrap().angle = -45.0;
+    draw(&mut h, vec![]);
+    let seen = bend_ui::preview(&h);
+    assert!(matches!(&seen[&t].kind, Kind::Text(d) if d.bend == -45.0), "still a text");
+    assert!(matches!(&h.scene.shape(t).unwrap().kind, Kind::Text(d) if d.bend == 0.0), "only shown");
+    // Two grouped shapes: the window starts again for them.
+    h.ed.sel = vec![a, b];
+    h.group_selection();
+    draw(&mut h, vec![]);
+    assert_eq!(h.ed.bend.as_ref().unwrap().angle, 60.0);
+    let seen = bend_ui::preview(&h);
+    let (sa, sb) = (&seen[&a], &seen[&b]);
+    assert!(matches!(sa.kind, Kind::Bezier(_)) && sa.group.is_some() && sa.group == sb.group);
+    // The two lean away from each other, evenly.
+    let (ba, bb) = (sa.bounds().unwrap(), sb.bounds().unwrap());
+    assert!((ba.max.y - bb.max.y).abs() < 0.01 && ba.max.y > 10.5, "{ba:?} {bb:?}");
+    assert!(((ba.min.x + bb.max.x) / 2.0 - 15.0).abs() < 0.01);
+    h.scene.shape_mut(a).unwrap().locked = true;
+    h.scene.shape_mut(b).unwrap().locked = true;
+    assert!(!can_bend(&h));
+    draw(&mut h, vec![]);
+    assert!(h.ed.bend.is_none(), "closed when nothing can be bent");
 }

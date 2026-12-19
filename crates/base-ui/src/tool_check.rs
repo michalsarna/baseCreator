@@ -237,6 +237,7 @@ where
         (StdAct::CircleArray, "Circular array…"),
         (StdAct::CopyAlongPath, "Copy along path…"),
         (StdAct::TextOnPath, "Text on path…"),
+        (StdAct::BendArc, "Bend into an arc…"),
         (StdAct::TrimByShape, "Trim by shape…"),
         (StdAct::SimplifyShapes, "Simplify…"),
         (StdAct::SerialText, "Serial text…"),
@@ -252,6 +253,7 @@ where
         let ed = d.app().ed_mut();
         (ed.show_offset, ed.show_round, ed.show_join, ed.show_bones) = (false, false, false, false);
         ed.design.open = None;
+        ed.bend = None;
         d.frames();
     }
     // The picture under the drawing, or the camera overlay where the program has a camera.

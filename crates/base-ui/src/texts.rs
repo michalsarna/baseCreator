@@ -1701,6 +1701,10 @@ pub const TABLE: &[[&str; TABLE_LANGS]] = &[
     ["Path", "Ścieżka", "Pfad", "Tracciato", "Polku", "路径", "पथ"],
     ["The selected objects are one group already.", "Zaznaczone obiekty są już jedną grupą.", "Die ausgewählten Objekte sind bereits eine Gruppe.", "Gli oggetti selezionati sono già un gruppo.", "Valitut kohteet ovat jo yksi ryhmä.", "所选对象已经是一个编组。", "चुने गए ऑब्जेक्ट पहले से एक समूह हैं।"],
     ["At most {} groups can lie one in another.", "Grupy można zagnieździć najwyżej {} razy.", "Höchstens {} Gruppen können ineinander liegen.", "Al massimo {} gruppi possono stare uno dentro l'altro.", "Enintään {} ryhmää voi olla sisäkkäin.", "最多可嵌套 {} 层编组。", "अधिकतम {} समूह एक के भीतर एक हो सकते हैं।"],
+    ["Bend into an arc…", "Wygnij w łuk…", "Zu einem Bogen biegen…", "Piega ad arco…", "Taivuta kaareksi…", "弯曲成弧形…", "चाप में मोड़ें…"],
+    ["Above 0 the middle goes up (an arch), below 0 it goes down (a smile); 0 is straight.", "Powyżej 0 środek idzie w górę (łuk), poniżej 0 w dół (uśmiech); 0 to prosto.", "Über 0 geht die Mitte nach oben (Bogen), unter 0 nach unten (Lächeln); 0 ist gerade.", "Sopra 0 il centro va in alto (arco), sotto 0 va in basso (sorriso); 0 è dritto.", "Yli 0 keskikohta nousee (kaari), alle 0 se laskee (hymy); 0 on suora.", "大于 0 时中间向上（拱形），小于 0 时中间向下（微笑形）；0 为直线。", "0 से ऊपर बीच का भाग ऊपर जाता है (मेहराब), 0 से नीचे वह नीचे जाता है (मुस्कान); 0 सीधा है।"],
+    ["The text stays a text: its words, its font and its arc can be changed in Properties.", "Tekst pozostaje tekstem: jego treść, czcionkę i łuk można zmienić we Właściwościach.", "Der Text bleibt ein Text: Wortlaut, Schrift und Bogen lassen sich in den Eigenschaften ändern.", "Il testo resta un testo: parole, carattere e arco si possono cambiare nelle Proprietà.", "Teksti pysyy tekstinä: sanoja, fonttia ja kaarta voi muuttaa Ominaisuuksissa.", "文本仍是文本：其内容、字体和弧度可在属性中修改。", "टेक्स्ट टेक्स्ट ही रहता है: उसके शब्द, फ़ॉन्ट और चाप गुणों में बदले जा सकते हैं।"],
+    ["The selected shapes are bent together as one piece and become curves.", "Zaznaczone kształty są wyginane razem jako całość i stają się krzywymi.", "Die ausgewählten Formen werden gemeinsam als ein Stück gebogen und werden zu Kurven.", "Le forme selezionate vengono piegate insieme come un pezzo unico e diventano curve.", "Valitut muodot taivutetaan yhdessä yhtenä kappaleena, ja niistä tulee käyriä.", "所选形状作为一个整体一起弯曲，并变为曲线。", "चुनी गई आकृतियाँ एक टुकड़े की तरह साथ मोड़ी जाती हैं और वक्र बन जाती हैं।"],
 ];
 
 pub const KEYS: &str = include_str!("texts/keys.txt");
@@ -1746,7 +1750,7 @@ mod tests {
     use crate::i18n::Lang;
 
     /// The sources that call `tr` or `trf`.
-    const SOURCES: [&str; 51] = [
+    const SOURCES: [&str; 52] = [
         include_str!("protect_ui.rs"),
         include_str!("print_ui.rs"),
         include_str!("ser2net_ui.rs"),
@@ -1755,6 +1759,7 @@ mod tests {
         include_str!("editor/host.rs"),
         include_str!("editor/commands.rs"),
         include_str!("editor/group_tree.rs"),
+        include_str!("editor/bend_ui.rs"),
         include_str!("editor/canvas.rs"),
         include_str!("editor/bars.rs"),
         include_str!("menu.rs"),

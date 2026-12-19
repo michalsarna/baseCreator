@@ -173,7 +173,9 @@ pub trait EditorCanvas: EditorHost {
         // The shapes through `Lines`: few shapes for many outlines (a traced picture has thousands), what is out of sight left out,
         // and a sharp turn back is not a joint whose mitre made a long spike.
         let mut lines = crate::lines::Lines::new(rect);
-        for s in &self.scene().shapes {
+        // While the window of the arc is open, the selection is drawn as it will be bent.
+        let bent = super::bend_ui::preview(self);
+        for s in self.scene().shapes.iter().map(|s| bent.get(&s.id).unwrap_or(s)) {
             let Some(c) = self.shape_color(s.layer) else { continue };
             // A nesting area is never made: dashed, in a colour of its own, not that of its layer.
             let c = if s.nest_area { super::nest_area::AREA_INK } else { c };
@@ -210,13 +212,14 @@ pub trait EditorCanvas: EditorHost {
         if self.ed().sel.is_empty() || self.ed().tool != Tool::Select {
             self.ed_mut().rotate_mode = false;
         }
-        if let Some(b) = self.sel_bounds() {
+        let bent_box = bent.values().filter_map(|s| s.bounds()).reduce(Rect::union);
+        if let Some(b) = bent_box.or_else(|| self.sel_bounds()) {
             let sr = egui::Rect::from_min_max(self.w2s(o, b.min), self.w2s(o, b.max));
             // Red while the handles resize, blue while they turn and slant.
             let ink = if self.ed().rotate_mode { Color32::from_rgb(0x2f, 0x7f, 0xe8) } else { Color32::from_rgb(0xe0, 0x30, 0x30) };
             painter.rect_stroke(sr, 0.0, Stroke::new(1.0, ink), egui::StrokeKind::Outside);
             // With several objects selected, each one has a thin dashed frame of its own, so it is seen what is in the selection.
-            if self.ed().sel.len() > 1 {
+            if self.ed().sel.len() > 1 && bent_box.is_none() {
                 let thin = Stroke::new(1.0, ink.gamma_multiply(0.75));
                 for b in self.ed().sel.iter().filter_map(|id| self.scene().shape(*id)).filter_map(|s| s.bounds()) {
                     let r = egui::Rect::from_min_max(self.w2s(o, b.min), self.w2s(o, b.max)).expand(2.0);
@@ -225,7 +228,7 @@ pub trait EditorCanvas: EditorHost {
                 }
             }
             let all_locked = self.ed().sel.iter().filter_map(|id| self.scene().shape(*id)).all(|s| s.locked);
-            if self.ed().tool == Tool::Select && !all_locked {
+            if self.ed().tool == Tool::Select && !all_locked && bent_box.is_none() {
                 for (i, h) in handle_pts(&b).into_iter().enumerate() {
                     let p = self.w2s(o, h);
                     if !self.ed().rotate_mode {

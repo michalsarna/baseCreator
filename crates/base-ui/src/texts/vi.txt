@@ -1694,3 +1694,7 @@
 1693|Đường dẫn
 1694|Các đối tượng đã chọn đã là một nhóm.
 1695|Tối đa {} nhóm có thể lồng trong nhau.
+1696|Uốn thành cung…
+1697|Trên 0 phần giữa đi lên (vòm), dưới 0 đi xuống (nụ cười); 0 là thẳng.
+1698|Văn bản vẫn là văn bản: có thể thay đổi nội dung, phông chữ và cung trong Thuộc tính.
+1699|Các hình đã chọn được uốn cùng nhau như một khối và trở thành đường cong.

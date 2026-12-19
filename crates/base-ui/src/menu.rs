@@ -228,6 +228,7 @@ pub enum StdAct {
     /// As many selected shapes as fit go into the nesting area.
     NestIntoArea,
     MeasureShapes,
+    BendArc,
     BackgroundPicture,
     /// Choose a tool of the palette (the *Insert* menu lists the ones that insert objects).
     Tool(crate::editor::Tool),
@@ -335,6 +336,7 @@ impl StdAct {
             }
             StdAct::ToggleNestArea => crate::editor::nest_area::switch(h),
             StdAct::NestIntoArea => crate::editor::nest_area::nest_into_area(h),
+            StdAct::BendArc => crate::editor::bend_ui::open(h),
             StdAct::MeasureShapes => h.ed_mut().design.open = Some(crate::editor::DesignCmd::Measure),
             StdAct::BackgroundPicture => h.ed_mut().show_background = true,
             StdAct::Tool(t) => crate::editor::select_tool(h.ed_mut(), t),
@@ -391,6 +393,7 @@ impl StdAct {
             StdAct::CenterEachOther => h.ed().sel.len() >= 2,
             StdAct::AddAsZones => h.can_add_zones() && h.ed().sel.iter().any(|id| h.scene().shape(*id).is_some_and(|s| !s.locked)),
             StdAct::ToImage => crate::editor::to_image::can_convert(h),
+            StdAct::BendArc => crate::editor::bend_ui::can_bend(h),
             StdAct::ToggleNestArea => crate::editor::nest_area::can_switch(h),
             StdAct::NestIntoArea => crate::editor::nest_area::can_nest(h),
             StdAct::AdjustImage | StdAct::EditImage | StdAct::TraceImage | StdAct::StyleTrace | StdAct::GeometricTrace => h.ed().sel.first().and_then(|id| h.scene().shape(*id)).is_some_and(|s| matches!(s.kind, base_core::scene::Kind::Image(_))),
@@ -478,6 +481,7 @@ impl StdAct {
             StdAct::NestShapes => "layers",
             StdAct::ToggleNestArea => "square-dashed",
             StdAct::NestIntoArea => "package-open",
+            StdAct::BendArc => "bend-arc",
             StdAct::MeasureShapes => "move",
             StdAct::BackgroundPicture => "image",
             StdAct::Tool(t) => crate::icons::tool_icon(t),
@@ -575,6 +579,7 @@ pub mod std_entries {
             Item(StdAct::CircleArray, "Circular array…", None),
             Item(StdAct::CopyAlongPath, "Copy along path…", None),
             Item(StdAct::TextOnPath, "Text on path…", None),
+            Item(StdAct::BendArc, "Bend into an arc…", None),
             Sep,
             Item(StdAct::TrimByShape, "Trim by shape…", None),
             Item(StdAct::RemoveDuplicates, "Remove duplicates", None),

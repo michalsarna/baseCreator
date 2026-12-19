@@ -1694,3 +1694,7 @@
 1693|Tracé
 1694|Les objets sélectionnés forment déjà un groupe.
 1695|Au plus {} groupes peuvent être imbriqués.
+1696|Courber en arc…
+1697|Au-dessus de 0, le milieu monte (arche), en dessous de 0 il descend (sourire) ; 0 est droit.
+1698|Le texte reste un texte : ses mots, sa police et son arc se modifient dans les Propriétés.
+1699|Les formes sélectionnées sont courbées ensemble d'un seul tenant et deviennent des courbes.

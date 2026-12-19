@@ -1694,3 +1694,7 @@
 1693|Útvonal
 1694|A kijelölt objektumok már egy csoportot alkotnak.
 1695|Legfeljebb {} csoport lehet egymásban.
+1696|Ívbe hajlítás…
+1697|0 fölött a közepe felfelé megy (boltív), 0 alatt lefelé (mosoly); a 0 egyenes.
+1698|A szöveg szöveg marad: a szavai, a betűtípusa és az íve a Tulajdonságokban módosítható.
+1699|A kijelölt alakzatok együtt, egy darabként hajlanak, és görbékké válnak.

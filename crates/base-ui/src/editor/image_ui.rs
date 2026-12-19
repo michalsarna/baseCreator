@@ -385,6 +385,7 @@ pub trait EditorImages: EditorHost {
         super::photo_edit::window(self, ctx);
         super::to_image::window(self, ctx);
         super::nest_area::window(self, ctx);
+        super::bend_ui::window(self, ctx);
         super::EditorShapeOps::shape_op_windows(self, ctx);
         super::EditorDesign::design_windows(self, ctx);
         super::EditorBackground::background_window(self, ctx);

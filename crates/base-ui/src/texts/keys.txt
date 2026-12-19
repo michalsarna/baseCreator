@@ -1694,3 +1694,7 @@
 1693	Path
 1694	The selected objects are one group already.
 1695	At most {} groups can lie one in another.
+1696	Bend into an arc…
+1697	Above 0 the middle goes up (an arch), below 0 it goes down (a smile); 0 is straight.
+1698	The text stays a text: its words, its font and its arc can be changed in Properties.
+1699	The selected shapes are bent together as one piece and become curves.

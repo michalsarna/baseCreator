@@ -1694,3 +1694,7 @@
 1693|Pot
 1694|Izbrani predmeti so že ena skupina.
 1695|Ena v drugi je lahko največ {} skupin.
+1696|Upogni v lok…
+1697|Nad 0 gre sredina navzgor (lok), pod 0 navzdol (nasmeh); 0 je ravno.
+1698|Besedilo ostane besedilo: njegove besede, pisavo in lok je mogoče spremeniti v Lastnostih.
+1699|Izbrane oblike se upognejo skupaj kot en kos in postanejo krivulje.

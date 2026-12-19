@@ -1694,3 +1694,7 @@
 1693|Mogħdija
 1694|L-oġġetti magħżula diġà huma grupp wieħed.
 1695|L-aktar {} gruppi jistgħu jkunu wieħed ġewwa l-ieħor.
+1696|Għawweġ f'ark…
+1697|'Il fuq minn 0 in-nofs jitla' (ark), 'l isfel minn 0 jinżel (tbissima); 0 huwa dritt.
+1698|It-test jibqa' test: il-kliem, it-tipa u l-ark tiegħu jistgħu jinbidlu fil-Proprjetajiet.
+1699|Il-forom magħżula jitgħawġu flimkien bħala biċċa waħda u jsiru kurvi.

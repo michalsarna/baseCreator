@@ -1694,3 +1694,7 @@
 1693|Trazado
 1694|Los objetos seleccionados ya son un grupo.
 1695|Como máximo {} grupos pueden estar uno dentro de otro.
+1696|Curvar en arco…
+1697|Por encima de 0 el centro sube (arco), por debajo de 0 baja (sonrisa); 0 es recto.
+1698|El texto sigue siendo texto: sus palabras, su fuente y su arco se pueden cambiar en Propiedades.
+1699|Las formas seleccionadas se curvan juntas como una sola pieza y se convierten en curvas.

@@ -22,6 +22,7 @@ pub mod text_ui;
 pub mod work_axes;
 pub mod nest_area;
 pub mod group_tree;
+pub mod bend_ui;
 
 pub use bars::{arrange_bar, dims_button, palette_button_size, tool_button, tool_palette};
 pub(crate) use bars::disable_without_drawing;
@@ -444,6 +445,8 @@ pub struct EditorState {
     pub nest_pick: bool,
     /// The nesting area whose button in that window is under the mouse: drawn stronger.
     pub nest_hover: Option<u64>,
+    /// The window that bends the selection into an arc, while it is open.
+    pub bend: Option<bend_ui::BendDlg>,
     /// What the panel of the groups remembers.
     pub groups: group_tree::GroupTree,
 }
@@ -562,6 +565,7 @@ impl EditorState {
             to_image_dlg: None,
             nest_pick: false,
             nest_hover: None,
+            bend: None,
             groups: group_tree::GroupTree::default(),
         }
     }

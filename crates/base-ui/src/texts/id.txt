@@ -1694,3 +1694,7 @@
 1693|Jalur
 1694|Objek yang dipilih sudah menjadi satu grup.
 1695|Paling banyak {} grup dapat berada satu di dalam yang lain.
+1696|Lengkungkan menjadi busur…
+1697|Di atas 0 bagian tengah naik (lengkungan), di bawah 0 turun (senyuman); 0 berarti lurus.
+1698|Teks tetap berupa teks: kata, font, dan busurnya dapat diubah di Properti.
+1699|Bentuk yang dipilih dilengkungkan bersama sebagai satu bagian dan menjadi kurva.

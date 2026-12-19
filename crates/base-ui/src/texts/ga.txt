@@ -1694,3 +1694,7 @@
 1693|Conair
 1694|Is grúpa amháin iad na réada roghnaithe cheana féin.
 1695|Is féidir {} grúpa ar a mhéad a bheith ceann laistigh den cheann eile.
+1696|Lúb ina stua…
+1697|Os cionn 0 téann an lár suas (stua), faoi bhun 0 téann sé síos (aoibh); tá 0 díreach.
+1698|Fanann an téacs ina théacs: is féidir a fhocail, a chló agus a stua a athrú sna hAiríonna.
+1699|Lúbtar na cruthanna roghnaithe le chéile mar phíosa amháin agus déantar cuair díobh.

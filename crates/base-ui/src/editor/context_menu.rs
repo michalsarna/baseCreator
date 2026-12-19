@@ -47,7 +47,7 @@ fn allowed<H: EditorHost>(h: &H, s: &Sel, act: StdAct) -> bool {
         StdAct::Unlock => s.locked,
         StdAct::AdjustImage | StdAct::EditImage | StdAct::TraceImage | StdAct::StyleTrace => s.image,
         StdAct::ToImage => s.to_image,
-        StdAct::ToggleNestArea | StdAct::NestIntoArea => act.enabled(h),
+        StdAct::BendArc | StdAct::ToggleNestArea | StdAct::NestIntoArea => act.enabled(h),
         _ => act.enabled(h),
     }
 }
@@ -71,6 +71,7 @@ fn entries() -> Vec<Option<(StdAct, &'static str)>> {
         Some((FlipV, "Flip vertical")),
         Some((RotCw, "Rotate 90° CW")),
         Some((RotCcw, "Rotate 90° CCW")),
+        Some((BendArc, "Bend into an arc…")),
     ]
 }
 

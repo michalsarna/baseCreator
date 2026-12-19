@@ -5,6 +5,7 @@ pub mod arcs;
 pub mod authorship;
 pub mod autosave;
 pub mod backup;
+pub mod bend;
 pub mod bezier;
 pub mod calibration;
 pub mod camimg;

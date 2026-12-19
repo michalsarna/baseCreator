@@ -1694,3 +1694,7 @@
 1693|Traseu
 1694|Obiectele selectate sunt deja un grup.
 1695|Cel mult {} grupuri pot fi unul în altul.
+1696|Îndoaie în arc…
+1697|Peste 0 mijlocul urcă (arc), sub 0 coboară (zâmbet); 0 este drept.
+1698|Textul rămâne text: cuvintele, fontul și arcul lui se pot schimba în Proprietăți.
+1699|Formele selectate sunt îndoite împreună, ca o singură piesă, și devin curbe.

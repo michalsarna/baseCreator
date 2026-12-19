@@ -1694,3 +1694,7 @@
 1693|Kontūras
 1694|Pažymėti objektai jau yra viena grupė.
 1695|Viena kitoje gali būti daugiausia {} grupių.
+1696|Išlenkti lanku…
+1697|Virš 0 vidurys kyla (arka), žemiau 0 leidžiasi (šypsena); 0 – tiesu.
+1698|Tekstas lieka tekstu: jo žodžius, šriftą ir lanką galima keisti Savybėse.
+1699|Pažymėtos figūros lenkiamos kartu kaip vienas gabalas ir tampa kreivėmis.

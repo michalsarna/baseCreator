@@ -744,3 +744,42 @@ fn the_groups_tab_selects_moves_and_names_parts_of_a_group() {
     assert_eq!(h.state().as_ref().unwrap().side_tab, crate::SideTab::Properties);
     assert!(h.state().as_ref().unwrap().extra_tabs().is_empty());
 }
+
+/// The arc through the real window: it is shown while it is chosen, the button applies it, undo takes it back.
+#[test]
+fn a_text_is_bent_into_an_arc_in_the_window() {
+    let mut h = egui_kittest::Harness::builder().with_accessibility_check(false).with_size([1280.0, 800.0]).build_ui_state(
+        |ui, state: &mut Option<App>| {
+            let a = state.get_or_insert_with(|| App::build(ui.ctx(), None, false));
+            a.draw(ui);
+        },
+        None,
+    );
+    h.run_steps(2);
+    let id = {
+        let a = h.state_mut().as_mut().unwrap();
+        a.new_tab();
+        let id = a.scene.add(1, Kind::Text(base_core::text::TextData { text: "Wesołych Świąt".into(), size: 25.0, ..Default::default() }), Xf::translate(50.0, 60.0));
+        a.ed.sel = vec![id];
+        base_ui::editor::bend_ui::open(a);
+        a.ed.bend.as_mut().unwrap().angle = -70.0;
+        id
+    };
+    h.run_steps(4);
+    if let Ok(dir) = std::env::var("BC_SHOT_DIR") {
+        h.render().unwrap().save(format!("{dir}/bend.png")).unwrap();
+    }
+    let angle = |h: &egui_kittest::Harness<'static, Option<App>>| match &h.state().as_ref().unwrap().scene.shape(id).unwrap().kind { Kind::Text(t) => t.bend, _ => panic!("no longer a text") };
+    assert_eq!(angle(&h), 0.0);
+    // The button of the window, not that of the turn in the Properties (at the right).
+    let apply = base_ui::i18n::Lang::ALL.iter().flat_map(|l| egui_kittest::kittest::Queryable::query_all_by_label(&h, base_ui::i18n::tr_in(*l, "Apply")).map(|n| n.rect().center()).collect::<Vec<_>>()).min_by(|a, b| a.x.total_cmp(&b.x)).expect("the button");
+    h.event(egui::Event::PointerMoved(apply));
+    for pressed in [true, false] {
+        h.event(egui::Event::PointerButton { pos: apply, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE });
+        h.run_steps(2);
+    }
+    assert_eq!(angle(&h), -70.0);
+    assert!(h.state().as_ref().unwrap().ed.bend.is_none());
+    h.state_mut().as_mut().unwrap().undo();
+    assert_eq!(angle(&h), 0.0);
+}
