@@ -41,7 +41,7 @@
 
 * **왼쪽 맞춤**(**Align left**), **가운데 맞춤 (H)**(**Align centre (H)**), **오른쪽 맞춤**(**Align right**), **위쪽 맞춤**(**Align top**), **가운데 맞춤 (V)**(**Align centre (V)**), **아래쪽 맞춤**(**Align bottom**), **베드 중앙에 배치**(**Centre on bed**, 페이지의 가운데), **서로 중앙 맞춤**(**Centre on each other**)
 * **좌우 뒤집기**(**Flip horizontal**), **상하 뒤집기**(**Flip vertical**), **시계 방향 90° 회전**(**Rotate 90° CW**), **반시계 방향 90° 회전**(**Rotate 90° CCW**)
-* **그룹**(**Group**, Ctrl+G), **그룹 해제**(**Ungroup**, Ctrl+Shift+G), **잠금**(**Lock**, Ctrl+L), **잠금 해제**(**Unlock**, Ctrl+Shift+L), **맨 앞으로 가져오기**(**Bring to front**), **맨 뒤로 보내기**(**Send to back**)
+* **그룹**(**Group**, Ctrl+G), **그룹 해제**(**Ungroup**, Ctrl+Shift+G / Ctrl+U), **잠금**(**Lock**, Ctrl+L), **잠금 해제**(**Unlock**, Ctrl+Shift+L), **맨 앞으로 가져오기**(**Bring to front**), **맨 뒤로 보내기**(**Send to back**)
 * **노드 편집**(**Edit nodes**, N), **경로로 변환**(**Convert to path**)
 * **합치기**(**Union**), **교차**(**Intersection**), **빼기**(**Subtract**), **배타적 논리합**(**Exclusive or**), **도형 오프셋…**(**Offset shape…**), **모서리 둥글게…**(**Round corners…**), **곡선으로 변환**(**Convert to curves**)
 * **경로 자동 연결…**(**Auto-join paths…**), **허용 오차로 경로 닫기…**(**Close path with tolerance…**), **도그본 / T본 모서리…**(**Dogbone / T-bone corners…**)

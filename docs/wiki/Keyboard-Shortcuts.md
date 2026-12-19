@@ -12,7 +12,7 @@ Ctrl is Cmd on a Mac. The keys work in the editor, not on the start screen, and 
 | Ctrl+O | **Open…** | Delete or Backspace | **Delete** |
 | Ctrl+S | **Save** | Ctrl+A | **Select all** |
 | Ctrl+Shift+S | **Save as…** | Ctrl+G | **Group** |
-| Ctrl+I | **Import SVG…** | Ctrl+Shift+G | **Ungroup** |
+| Ctrl+I | **Import SVG…** | Ctrl+Shift+G / Ctrl+U | **Ungroup** |
 | Ctrl+Q | **Quit** | Ctrl+L | **Lock** |
 | Ctrl+Z | **Undo** | Ctrl+Shift+L | **Unlock** |
 | Ctrl+Y or Ctrl+Shift+Z | **Redo** | Ctrl++ (Ctrl+=) | **Zoom in** |

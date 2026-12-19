@@ -39,7 +39,7 @@ Te same polecenia są w menu kształtu pod prawym przyciskiem; opisuje je strona
 
 * Wyrównywanie, **Wyśrodkuj na stole** (środek strony), **Wyśrodkuj względem siebie**
 * **Odbij w poziomie**, **Obróć 90° w prawo** i pozostałe odbicia oraz obroty
-* **Grupuj** (Ctrl+G), **Rozgrupuj** (Ctrl+Shift+G), **Zablokuj** (Ctrl+L), **Odblokuj** (Ctrl+Shift+L), **Przesuń na wierzch**, **Przesuń na spód**
+* **Grupuj** (Ctrl+G), **Rozgrupuj** (Ctrl+Shift+G / Ctrl+U), **Zablokuj** (Ctrl+L), **Odblokuj** (Ctrl+Shift+L), **Przesuń na wierzch**, **Przesuń na spód**
 * **Edytuj węzły** (N), **Zamień na ścieżkę**
 * **Suma**, **Część wspólna**, **Odejmij**, **Różnica symetryczna**, **Przesuń obrys…**, **Zaokrąglij rogi…**, **Zamień na krzywe**
 * **Połącz ścieżki automatycznie…**, **Zamknij ścieżkę z tolerancją…**, **Narożniki dogbone / T-bone…**

@@ -12,7 +12,7 @@ Ctrl to Cmd na Macu. Klawisze działają w edytorze, nie na ekranie startowym, i
 | Ctrl+O | **Otwórz…** | Delete lub Backspace | **Usuń** |
 | Ctrl+S | **Zapisz** | Ctrl+A | **Zaznacz wszystko** |
 | Ctrl+Shift+S | **Zapisz jako…** | Ctrl+G | **Grupuj** |
-| Ctrl+I | **Importuj SVG…** | Ctrl+Shift+G | **Rozgrupuj** |
+| Ctrl+I | **Importuj SVG…** | Ctrl+Shift+G / Ctrl+U | **Rozgrupuj** |
 | Ctrl+Q | **Zakończ** | Ctrl+L | **Zablokuj** |
 | Ctrl+Z | **Cofnij** | Ctrl+Shift+L | **Odblokuj** |
 | Ctrl+Y lub Ctrl+Shift+Z | **Ponów** | Ctrl++ (Ctrl+=) | **Powiększ** |

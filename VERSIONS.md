@@ -9,6 +9,7 @@ a tag can be made only for LightCreator, MillCreator and PenCreator. Here is wha
 - **Groups tab** in the right panel while a grouped object is selected: the tree of its groups. A click on a group or an object selects only that one on the work area, to move, turn, size and change it inside its group; Ctrl or Shift adds to the selection, the arrows fold the groups, a double click (or the pencil) names a group. *Group* with parts of a group makes a group inside it, and *Ungroup* with a single object takes it out of the group it lies in. The names and the tree are saved in the project; an older program opens it with the outermost groups only, and loses the tree and the names when it saves it.
 - **Bend into an arc…** (*Arrange* menu, right bar, right-click menu): bends the selection into an arch or a smile by an angle or a radius, shown on the work area before *Apply*. A text selected alone stays a text, with its *Arc* in Properties next to the font; other shapes and groups are bent together as one piece and become curves. An older program shows a bent text straight.
 - **Node edit, key I**: with the pointer on the line the new node comes under the pointer, also when nothing is selected. Beside the line it goes in the middle of the segment, as before.
+- **Ctrl+U** (⌘U on a Mac) ungroups too, as Ctrl+Shift+G does.
 - *Centre on each other*, *Nest shapes…* and *Nest into the area* count a group picked in the tree as one object. Grouping what is one group already no longer makes a step to undo.
 
 ## v3.7.9
