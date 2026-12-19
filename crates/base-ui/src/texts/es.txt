@@ -1686,3 +1686,15 @@
 1685|Área de anidado {}
 1686|¿Qué área de anidado?
 1687|Hay varias áreas de anidado: elige la que se llenará con las formas seleccionadas.
+1688|Grupos
+1689|Grupo {}
+1690|Haga clic en un grupo o un objeto para seleccionarlo en el área de trabajo; Ctrl o Mayús añade a la selección. Haga doble clic en un grupo para ponerle nombre.
+1691|Poner nombre al grupo
+1692|Elipse
+1693|Trazado
+1694|Los objetos seleccionados ya son un grupo.
+1695|Como máximo {} grupos pueden estar uno dentro de otro.
+1696|Curvar en arco…
+1697|Por encima de 0 el centro sube (arco), por debajo de 0 baja (sonrisa); 0 es recto.
+1698|El texto sigue siendo texto: sus palabras, su fuente y su arco se pueden cambiar en Propiedades.
+1699|Las formas seleccionadas se curvan juntas como una sola pieza y se convierten en curvas.

@@ -85,11 +85,28 @@ pub trait EditorDesign: EditorHost {
         self.ed().sel.iter().copied().filter(|id| self.scene().shape(*id).is_some_and(|s| !s.locked && !s.nest_area)).collect()
     }
 
-    /// A copy of a shape with the transform changed.
-    fn copy_of(&mut self, id: u64, xf: Xf) -> Option<u64> {
-        let s = self.scene().shape(id)?;
-        let (layer, kind) = (s.layer, s.kind.clone());
-        Some(self.scene_mut().add(layer, kind, xf))
+    /// The shapes a design command copies: the units of the selection, without the shapes that are not in `ids`. A group is one unit
+    /// and stays a group in every copy.
+    fn copy_source(&self, ids: &[u64]) -> Vec<Vec<Shape>> {
+        let ids: std::collections::HashSet<u64> = ids.iter().copied().collect();
+        let units = super::commands::selection_units(self);
+        units.iter().map(|u| self.scene().copy_units(std::slice::from_ref(u)).into_iter().filter(|s| ids.contains(&s.id)).collect::<Vec<_>>()).filter(|v| !v.is_empty()).collect()
+    }
+
+    /// Add one copy of every unit, moved by what `by` says for the box of the unit. The groups of the copies are groups of their own.
+    fn add_copies(&mut self, source: &[Vec<Shape>], by: impl Fn(Pt) -> Xf) -> Vec<u64> {
+        let mut made = vec![];
+        for unit in source {
+            let mid = unit.iter().filter_map(|s| s.bounds()).reduce(base_core::geom::Rect::union).map_or(Pt::new(0.0, 0.0), centre);
+            let xf = by(mid);
+            let mut groups = Default::default();
+            for s in unit {
+                let mut s = Shape { xf: s.xf.then(xf), ..s.clone() };
+                self.scene_mut().renew_groups(&mut s, &mut groups);
+                made.push(self.scene_mut().add_shape(s));
+            }
+        }
+        made
     }
 
     fn grid_array(&mut self, cols: usize, rows: usize, dx: f64, dy: f64) {
@@ -99,15 +116,11 @@ pub trait EditorDesign: EditorHost {
             self.say(tr("Select the shapes to copy (at most 2000 copies are made).").to_string());
             return;
         }
+        let source = self.copy_source(&ids);
         self.checkpoint();
         let mut all = ids.clone();
         for (ox, oy) in offsets {
-            for id in &ids {
-                let Some(xf) = self.scene().shape(*id).map(|s| s.xf) else { continue };
-                if let Some(n) = self.copy_of(*id, xf.then(Xf::translate(ox, oy))) {
-                    all.push(n);
-                }
-            }
+            all.extend(self.add_copies(&source, |_| Xf::translate(ox, oy)));
         }
         let n = all.len() - ids.len();
         self.ed_mut().sel = all;
@@ -125,22 +138,14 @@ pub trait EditorDesign: EditorHost {
             self.say(tr("Select the shapes to copy (at most 2000 copies are made).").to_string());
             return;
         }
+        let source = self.copy_source(&ids);
         self.checkpoint();
         let mut all = ids.clone();
         for t in &xs {
-            for id in &ids {
-                let Some(s) = self.scene().shape(*id) else { continue };
-                let (xf, c0) = (s.xf, s.bounds().map(centre).unwrap_or(Pt::new(0.0, 0.0)));
-                let new_xf = if turn {
-                    xf.then(*t)
-                } else {
-                    let c1 = t.apply(c0);
-                    xf.then(Xf::translate(c1.x - c0.x, c1.y - c0.y))
-                };
-                if let Some(n) = self.copy_of(*id, new_xf) {
-                    all.push(n);
-                }
-            }
+            all.extend(self.add_copies(&source, |c0| {
+                let c1 = t.apply(c0);
+                if turn { *t } else { Xf::translate(c1.x - c0.x, c1.y - c0.y) }
+            }));
         }
         let n = all.len() - ids.len();
         self.ed_mut().sel = all;
@@ -171,19 +176,12 @@ pub trait EditorDesign: EditorHost {
             return;
         }
         let c0 = centre(b);
+        let source = self.copy_source(&src);
         self.checkpoint();
         let mut made = vec![];
         for (p, ang) in places {
-            for id in &src {
-                let Some(xf) = self.scene().shape(*id).map(|s| s.xf) else { continue };
-                let mut x = xf.then(Xf::translate(p.x - c0.x, p.y - c0.y));
-                if turn {
-                    x = x.then(Xf::rotate_about(ang, p));
-                }
-                if let Some(n) = self.copy_of(*id, x) {
-                    made.push(n);
-                }
-            }
+            let there = Xf::translate(p.x - c0.x, p.y - c0.y);
+            made.extend(self.add_copies(&source, |_| if turn { there.then(Xf::rotate_about(ang, p)) } else { there }));
         }
         // The originals are the first copy's places: they go.
         self.scene_mut().shapes.retain(|s| !src.contains(&s.id));
@@ -207,7 +205,12 @@ pub trait EditorDesign: EditorHost {
         let mut made = vec![];
         for id in texts {
             let Some(s) = self.scene().shape(id) else { continue };
-            let (layer, polys) = (s.layer, s.polys());
+            // The text follows the path and not the arc it has.
+            let mut straight = s.clone();
+            if let Kind::Text(t) = &mut straight.kind {
+                t.bend = 0.0;
+            }
+            let (layer, polys) = (s.layer, straight.polys());
             let Some(b) = design::box_of(&polys) else { continue };
             // The page runs downwards: the height above the baseline (the bottom of the box) is `b.max.y - y`; the bend wants it as `y - baseline`.
             let flat: Vec<Polyline> = polys.iter().map(|p| Polyline::new(p.pts.iter().map(|q| Pt::new(q.x, q.y - b.max.y)).collect(), p.closed)).collect();
@@ -426,17 +429,10 @@ pub trait EditorDesign: EditorHost {
     /// stays where it was.
     fn nest_true_shape(&mut self, area: (f64, f64), gap: f64, turns: u32, more_sheets: bool) {
         let more_sheets = more_sheets && self.can_add_sheets();
-        let ids: Vec<u64> = self.design_ids();
+        let ids: std::collections::HashSet<u64> = self.design_ids().into_iter().collect();
         // The parts: the shapes of one group together, every other shape alone.
-        let mut parts: Vec<(Option<u64>, Vec<u64>)> = vec![];
-        for id in ids {
-            let Some(s) = self.scene().shape(id) else { continue };
-            match s.group.and_then(|g| parts.iter().position(|(k, _)| *k == Some(g))) {
-                Some(i) => parts[i].1.push(id),
-                None => parts.push((s.group, vec![id])),
-            }
-        }
-        let outlines: Vec<Vec<base_core::geom::Polyline>> = parts.iter().map(|(_, ids)| ids.iter().filter_map(|id| self.scene().shape(*id)).flat_map(|s| s.polys()).collect()).collect();
+        let parts: Vec<Vec<u64>> = super::commands::selection_units(self).into_iter().map(|u| u.ids.into_iter().filter(|id| ids.contains(id)).collect::<Vec<u64>>()).filter(|p| !p.is_empty()).collect();
+        let outlines: Vec<Vec<base_core::geom::Polyline>> = parts.iter().map(|ids| ids.iter().filter_map(|id| self.scene().shape(*id)).flat_map(|s| s.polys()).collect()).collect();
         if outlines.iter().all(|o| o.iter().all(|p| !p.closed)) {
             self.say(tr("Select something first.").to_string());
             return;
@@ -449,7 +445,7 @@ pub trait EditorDesign: EditorHost {
             return;
         }
         self.checkpoint();
-        for ((_, ids), xf) in parts.iter().zip(&places) {
+        for (ids, xf) in parts.iter().zip(&places) {
             let Some(xf) = xf else { continue };
             for id in ids {
                 if let Some(s) = self.scene_mut().shape_mut(*id) {
@@ -470,7 +466,7 @@ pub trait EditorDesign: EditorHost {
                 let mut still = vec![];
                 for (k, &i) in left.iter().enumerate() {
                     match next[k] {
-                        Some(xf) => shapes.extend(parts[i].1.iter().filter_map(|id| self.scene().shape(*id).cloned()).map(|mut s| {
+                        Some(xf) => shapes.extend(parts[i].iter().filter_map(|id| self.scene().shape(*id).cloned()).map(|mut s| {
                             s.xf = s.xf.then(xf);
                             s
                         })),

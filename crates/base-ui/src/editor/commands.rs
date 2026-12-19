@@ -2,7 +2,14 @@
 use super::EditorHost;
 use crate::i18n::{tr, trf};
 use base_core::geom::{Pt, Rect, Xf};
+use base_core::groups::{GroupError, Unit, MAX_DEPTH};
 use base_core::scene::Shape;
+
+/// What the selection is made of: whole groups (the outermost that are selected completely) and single shapes, also single shapes and
+/// groups picked inside a group. A shape on a hidden layer does not keep its group from being whole.
+pub(crate) fn selection_units<H: EditorHost + ?Sized>(h: &H) -> Vec<Unit> {
+    h.scene().units(&h.ed().sel, &|s| !h.layer_visible(s.layer))
+}
 
 /// The editing commands. Implemented for every `EditorHost`.
 pub trait EditorCommands: EditorHost {
@@ -37,7 +44,7 @@ pub trait EditorCommands: EditorHost {
             return self.say(crate::protect_ui::locked_message());
         }
         // A copy of a locked object is a normal, editable object.
-        let copy: Vec<Shape> = self.ed().sel.iter().filter_map(|i| self.scene().shape(*i).cloned()).map(|mut s| { s.locked = false; s }).collect();
+        let copy: Vec<Shape> = self.scene().copy_units(&selection_units(self)).into_iter().map(|mut s| { s.locked = false; s }).collect();
         if !copy.is_empty() {
             self.ed_mut().clipboard_image_at_copy = self.clipboard_image().map(|c| c.fingerprint());
         }
@@ -65,17 +72,7 @@ pub trait EditorCommands: EditorHost {
         let mut gmap: std::collections::HashMap<u64, u64> = Default::default();
         for mut s in self.ed().clipboard.clone() {
             s.xf = s.xf.then(Xf::translate(5.0, 5.0));
-            if let Some(g) = s.group {
-                let fresh = match gmap.get(&g) {
-                    Some(n) => *n,
-                    None => {
-                        let n = self.scene_mut().new_group_id();
-                        gmap.insert(g, n);
-                        n
-                    }
-                };
-                s.group = Some(fresh);
-            }
+            self.scene_mut().renew_groups(&mut s, &mut gmap);
             let id = self.scene_mut().add_shape(s);
             self.ed_mut().sel.push(id);
         }
@@ -112,28 +109,40 @@ pub trait EditorCommands: EditorHost {
 
     fn align(&mut self, mode: u8) {
         let Some(b) = self.sel_bounds() else { return };
+        // A whole group is one object: what lies in it keeps its place in it.
+        let units = selection_units(self);
         // A selected ghost of the other side is the reference everything aligns to; else a single object aligns to the bed, several
         // align to each other.
         let target = if let Some(g) = self.ghost_sel_bounds() {
             g
-        } else if self.ed().sel.len() == 1 {
+        } else if units.len() == 1 {
             Rect { min: Pt::new(0.0, 0.0), max: { let (w, h) = self.work_size(); Pt::new(w, h) } }
         } else {
             b
         };
         self.checkpoint();
-        for id in self.ed().sel.clone() {
-            let Some(sb) = self.scene().shape(id).and_then(|s| s.bounds()) else { continue };
-            let (dx, dy) = match mode {
-                0 => (target.min.x - sb.min.x, 0.0),
-                1 => (target.center().x - sb.center().x, 0.0),
-                2 => (target.max.x - sb.max.x, 0.0),
-                3 => (0.0, target.min.y - sb.min.y),
-                4 => (0.0, target.center().y - sb.center().y),
-                _ => (0.0, target.max.y - sb.max.y),
-            };
-            if let Some(s) = self.scene_mut().unlocked_mut(id) {
-                s.xf = s.xf.then(Xf::translate(dx, dy));
+        self.move_units(&units, |sb| match mode {
+            0 => (target.min.x - sb.min.x, 0.0),
+            1 => (target.center().x - sb.center().x, 0.0),
+            2 => (target.max.x - sb.max.x, 0.0),
+            3 => (0.0, target.min.y - sb.min.y),
+            4 => (0.0, target.center().y - sb.center().y),
+            _ => (0.0, target.max.y - sb.max.y),
+        });
+    }
+
+    /// Move every unit as one by what `by` says for the box of its selected shapes. The shapes of a group on hidden layers go with it; a
+    /// group with a locked shape stays where it is, as the locked shape does.
+    fn move_units(&mut self, units: &[Unit], by: impl Fn(Rect) -> (f64, f64)) {
+        for u in units {
+            let ids = self.scene().unit_members(u);
+            let locked = ids.iter().any(|id| self.scene().shape(*id).is_some_and(|s| s.locked));
+            let Some(b) = self.scene().bounds_of(&u.ids).filter(|_| !locked) else { continue };
+            let (dx, dy) = by(b);
+            for id in ids {
+                if let Some(s) = self.scene_mut().unlocked_mut(id) {
+                    s.xf = s.xf.then(Xf::translate(dx, dy));
+                }
             }
         }
     }
@@ -145,27 +154,13 @@ pub trait EditorCommands: EditorHost {
         // On a selected ghost of the other side when there is one: it stays where it is.
         let ghost = self.ghost_sel_bounds();
         let target = ghost.map_or(all.center(), |g| g.center());
-        // Objects are single shapes or whole groups.
-        let mut units: Vec<Vec<u64>> = vec![];
-        for id in self.ed().sel.clone() {
-            if units.iter().any(|u| u.contains(&id)) {
-                continue;
-            }
-            units.push(self.scene().group_of(id));
-        }
+        // Objects are single shapes or whole groups, also those picked inside a group.
+        let units = selection_units(self);
         if units.len() < 2 && ghost.is_none() {
             return;
         }
         self.checkpoint();
-        for unit in units {
-            let Some(b) = self.scene().bounds_of(&unit) else { continue };
-            let t = Xf::translate(target.x - b.center().x, target.y - b.center().y);
-            for id in unit {
-                if let Some(s) = self.scene_mut().unlocked_mut(id) {
-                    s.xf = s.xf.then(t);
-                }
-            }
-        }
+        self.move_units(&units, |b| (target.x - b.center().x, target.y - b.center().y));
     }
 
     fn flip(&mut self, horizontal: bool) {
@@ -212,20 +207,22 @@ pub trait EditorCommands: EditorHost {
         self.scene_mut().shapes = if front { [b, a].concat() } else { [a, b].concat() };
     }
 
-    /// Group the selected shapes. Layers are untouched; a group moves, scales and selects as one.
+    /// Group the selected shapes. Layers are untouched; a group moves, scales and selects as one. Groups among them stay groups inside
+    /// the new one.
     fn group_selection(&mut self) {
-        if self.ed().sel.len() < 2 {
-            self.say(tr("Select at least two objects to group.").to_string());
-            return;
+        let units = selection_units(self);
+        // Looked at before the step to undo is kept: a refusal leaves nothing behind (what was undone can still be done again).
+        let done = self.scene().can_group(&units);
+        if done.is_ok() {
+            self.checkpoint();
+            let _ = self.scene_mut().group_units(&units);
         }
-        self.checkpoint();
-        let g = self.scene_mut().new_group_id();
-        for id in self.ed().sel.clone() {
-            if let Some(s) = self.scene_mut().shape_mut(id) {
-                s.group = Some(g);
-            }
-        }
-        self.say(tr("Grouped. The objects keep their layers.").to_string());
+        self.say(match done {
+            Ok(_) => tr("Grouped. The objects keep their layers.").to_string(),
+            Err(GroupError::TooFew) => tr("Select at least two objects to group.").to_string(),
+            Err(GroupError::OneGroup) => tr("The selected objects are one group already.").to_string(),
+            Err(GroupError::TooDeep) => trf("At most {} groups can lie one in another.", &[&MAX_DEPTH]),
+        });
     }
 
     /// Lock or unlock the selected objects (a group is selected as a whole, so it locks as a whole).
@@ -247,16 +244,15 @@ pub trait EditorCommands: EditorHost {
         self.say(if lock { trf("Locked {} object(s).", &[&n]) } else { trf("Unlocked {} object(s).", &[&n]) });
     }
 
+    /// Take the selected groups apart by one step, the one made last: the groups inside them stay groups. A single shape selected
+    /// inside a group leaves the group it lies in.
     fn ungroup_selection(&mut self) {
         if !self.ed().sel.iter().any(|id| self.scene().shape(*id).is_some_and(|s| s.group.is_some())) {
             return;
         }
+        let units = selection_units(self);
         self.checkpoint();
-        for id in self.ed().sel.clone() {
-            if let Some(s) = self.scene_mut().shape_mut(id) {
-                s.group = None;
-            }
-        }
+        self.scene_mut().ungroup_units(&units);
     }
 }
 

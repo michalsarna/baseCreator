@@ -1686,3 +1686,15 @@
 1685|Àrea d'encaix {}
 1686|Quina àrea d'encaix?
 1687|Hi ha diverses àrees d'encaix: tria la que s'ha d'omplir amb les formes seleccionades.
+1688|Grups
+1689|Grup {}
+1690|Feu clic en un grup o un objecte per seleccionar-lo a l'àrea de treball; Ctrl o Maj l'afegeix a la selecció. Feu doble clic en un grup per posar-li nom.
+1691|Posa nom al grup
+1692|El·lipse
+1693|Camí
+1694|Els objectes seleccionats ja són un grup.
+1695|Com a màxim {} grups poden estar l'un dins l'altre.
+1696|Corba en arc…
+1697|Per sobre de 0 el centre puja (arc), per sota de 0 baixa (somriure); 0 és recte.
+1698|El text continua sent text: les paraules, el tipus de lletra i l'arc es poden canviar a Propietats.
+1699|Les formes seleccionades es corben juntes com una sola peça i es converteixen en corbes.

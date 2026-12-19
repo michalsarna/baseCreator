@@ -14,7 +14,7 @@
 | Ctrl+O | **打开…**（**Open…**） | Delete 或 Backspace | **删除**（**Delete**） |
 | Ctrl+S | **保存**（**Save**） | Ctrl+A | **全选**（**Select all**） |
 | Ctrl+Shift+S | **另存为…**（**Save as…**） | Ctrl+G | **编组**（**Group**） |
-| Ctrl+I | **导入 SVG…**（**Import SVG…**） | Ctrl+Shift+G | **取消编组**（**Ungroup**） |
+| Ctrl+I | **导入 SVG…**（**Import SVG…**） | Ctrl+Shift+G / Ctrl+U | **取消编组**（**Ungroup**） |
 | Ctrl+Q | **退出**（**Quit**） | Ctrl+L | **锁定**（**Lock**） |
 | Ctrl+Z | **撤销**（**Undo**） | Ctrl+Shift+L | **解锁**（**Unlock**） |
 | Ctrl+Y 或 Ctrl+Shift+Z | **重做**（**Redo**） | Ctrl++（Ctrl+=） | **放大**（**Zoom in**） |

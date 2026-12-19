@@ -1686,3 +1686,15 @@
 1685|Išdėstymo sritis {}
 1686|Kuri išdėstymo sritis?
 1687|Yra kelios išdėstymo sritys: pasirinkite tą, kurią užpildyti pažymėtomis figūromis.
+1688|Grupės
+1689|Grupė {}
+1690|Spustelėkite grupę arba objektą, kad pažymėtumėte jį darbo srityje; Ctrl arba Shift prideda prie žymėjimo. Dukart spustelėkite grupę, kad ją pavadintumėte.
+1691|Pavadinti grupę
+1692|Elipsė
+1693|Kontūras
+1694|Pažymėti objektai jau yra viena grupė.
+1695|Viena kitoje gali būti daugiausia {} grupių.
+1696|Išlenkti lanku…
+1697|Virš 0 vidurys kyla (arka), žemiau 0 leidžiasi (šypsena); 0 – tiesu.
+1698|Tekstas lieka tekstu: jo žodžius, šriftą ir lanką galima keisti Savybėse.
+1699|Pažymėtos figūros lenkiamos kartu kaip vienas gabalas ir tampa kreivėmis.

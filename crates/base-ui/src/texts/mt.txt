@@ -1686,3 +1686,15 @@
 1685|Żona tan-nesting {}
 1686|Liema żona tan-nesting?
 1687|Hemm diversi żoni tan-nesting: agħżel dik li għandha timtela bil-forom magħżula.
+1688|Gruppi
+1689|Grupp {}
+1690|Ikklikkja fuq grupp jew oġġett biex tagħżlu fiż-żona tax-xogħol; Ctrl jew Shift iżid mal-għażla. Ikklikkja darbtejn fuq grupp biex tagħtih isem.
+1691|Agħti isem lill-grupp
+1692|Elliss
+1693|Mogħdija
+1694|L-oġġetti magħżula diġà huma grupp wieħed.
+1695|L-aktar {} gruppi jistgħu jkunu wieħed ġewwa l-ieħor.
+1696|Għawweġ f'ark…
+1697|'Il fuq minn 0 in-nofs jitla' (ark), 'l isfel minn 0 jinżel (tbissima); 0 huwa dritt.
+1698|It-test jibqa' test: il-kliem, it-tipa u l-ark tiegħu jistgħu jinbidlu fil-Proprjetajiet.
+1699|Il-forom magħżula jitgħawġu flimkien bħala biċċa waħda u jsiru kurvi.

@@ -1686,3 +1686,15 @@
 1685|Oblasť pre nesting {}
 1686|Ktorá oblasť pre nesting?
 1687|Oblastí pre nesting je niekoľko: vyberte tú, ktorú vyplniť vybranými tvarmi.
+1688|Skupiny
+1689|Skupina {}
+1690|Kliknutím na skupinu alebo objekt ho vyberiete na pracovnej ploche; Ctrl alebo Shift pridá k výberu. Dvojklikom skupinu pomenujete.
+1691|Pomenovať skupinu
+1692|Elipsa
+1693|Cesta
+1694|Vybrané objekty už sú jedna skupina.
+1695|V sebe môže byť najviac {} skupín.
+1696|Ohnúť do oblúka…
+1697|Nad 0 ide stred hore (oblúk), pod 0 dole (úsmev); 0 je rovno.
+1698|Text zostáva textom: jeho slová, písmo a oblúk možno zmeniť vo Vlastnostiach.
+1699|Vybrané tvary sa ohnú spolu ako jeden kus a stanú sa krivkami.

@@ -1686,3 +1686,15 @@
 1685|Zone d'imbrication {}
 1686|Quelle zone d'imbrication ?
 1687|Il y a plusieurs zones d'imbrication : choisissez celle à remplir avec les formes sélectionnées.
+1688|Groupes
+1689|Groupe {}
+1690|Cliquez sur un groupe ou un objet pour le sélectionner sur la zone de travail ; Ctrl ou Maj l'ajoute à la sélection. Double-cliquez sur un groupe pour le nommer.
+1691|Nommer le groupe
+1692|Ellipse
+1693|Tracé
+1694|Les objets sélectionnés forment déjà un groupe.
+1695|Au plus {} groupes peuvent être imbriqués.
+1696|Courber en arc…
+1697|Au-dessus de 0, le milieu monte (arche), en dessous de 0 il descend (sourire) ; 0 est droit.
+1698|Le texte reste un texte : ses mots, sa police et son arc se modifient dans les Propriétés.
+1699|Les formes sélectionnées sont courbées ensemble d'un seul tenant et deviennent des courbes.

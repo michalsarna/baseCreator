@@ -39,7 +39,7 @@ The same commands are in the right-click menu of a shape; they are explained on 
 
 * **Align left**, **Align centre (H)**, **Align right**, **Align top**, **Align centre (V)**, **Align bottom**, **Centre on bed** (the middle of the page), **Centre on each other**
 * **Flip horizontal**, **Flip vertical**, **Rotate 90° CW**, **Rotate 90° CCW**
-* **Group** (Ctrl+G), **Ungroup** (Ctrl+Shift+G), **Lock** (Ctrl+L), **Unlock** (Ctrl+Shift+L), **Bring to front**, **Send to back**
+* **Group** (Ctrl+G), **Ungroup** (Ctrl+Shift+G / Ctrl+U), **Lock** (Ctrl+L), **Unlock** (Ctrl+Shift+L), **Bring to front**, **Send to back**
 * **Edit nodes** (N), **Convert to path**
 * **Union**, **Intersection**, **Subtract**, **Exclusive or**, **Offset shape…**, **Round corners…**, **Convert to curves**
 * **Auto-join paths…**, **Close path with tolerance…**, **Dogbone / T-bone corners…**

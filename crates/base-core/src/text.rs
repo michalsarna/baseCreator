@@ -24,11 +24,19 @@ pub struct TextData {
     pub line_spacing: f64,
     /// 0 = left, 1 = centre, 2 = right.
     pub align: u8,
+    /// The text bent into an arc of this many degrees: above 0 an arch, below 0 a smile (see [`crate::bend`]). Not written for a
+    /// straight text, so it is saved as before.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub bend: f64,
+}
+
+fn is_zero(v: &f64) -> bool {
+    *v == 0.0
 }
 
 impl Default for TextData {
     fn default() -> Self {
-        TextData { text: "Text".into(), family: DEFAULT_FAMILY.into(), size: 10.0, bold: false, italic: false, spacing: 0.0, line_spacing: 1.2, align: 0 }
+        TextData { text: "Text".into(), family: DEFAULT_FAMILY.into(), size: 10.0, bold: false, italic: false, spacing: 0.0, line_spacing: 1.2, align: 0, bend: 0.0 }
     }
 }
 
@@ -221,6 +229,37 @@ fn layout(t: &TextData) -> Vec<Contour> {
     out
 }
 
+/// The height of the line of a text that keeps its length when the text is bent: in the middle between the tops of the capitals of the
+/// first line and the baseline of the last, so it does not move with the letters typed.
+fn middle_line(t: &TextData) -> f64 {
+    let size = t.size.max(0.1);
+    let more = t.text.split('\n').count().saturating_sub(1) as f64 * t.line_spacing * size;
+    ascent(t) + (more - 0.7 * size) / 2.0
+}
+
+/// The box and the middle line of the text before it is bent; `None` for a text without outlines.
+fn straight_box(t: &TextData) -> Option<(crate::geom::Rect, f64)> {
+    let straight = TextData { bend: 0.0, ..t.clone() };
+    let b = crate::bend::box_of(&contours(&straight))?;
+    Some((b, middle_line(t).clamp(b.min.y, b.max.y)))
+}
+
+/// How wide the text is before it is bent, and the largest angle it can be bent by each way (down at the ends, up at the ends).
+pub fn bend_limits(t: &TextData) -> Option<(f64, f64, f64)> {
+    let (b, line) = straight_box(t)?;
+    let w = b.width();
+    Some((w, crate::bend::max_angle(w, b.max.y - line), crate::bend::max_angle(w, line - b.min.y)))
+}
+
+/// The outlines of the text bent into its arc.
+fn bent(t: &TextData) -> Vec<Contour> {
+    let straight = contours(&TextData { bend: 0.0, ..t.clone() });
+    match straight_box(t).and_then(|(b, line)| crate::bend::Bend::new(&b, line, t.bend)) {
+        Some(bend) => straight.iter().map(|c| bend.contour(c)).collect(),
+        None => straight.as_ref().clone(),
+    }
+}
+
 /// Distance from the top of the text box to the baseline of its first line, in millimetres.
 pub fn ascent(t: &TextData) -> f64 {
     let size = t.size.max(0.1);
@@ -242,7 +281,7 @@ pub fn contours(t: &TextData) -> Arc<Vec<Contour>> {
             return hit.clone();
         }
     }
-    let v = Arc::new(layout(t));
+    let v = Arc::new(if t.bend == 0.0 { layout(t) } else { bent(t) });
     if let Ok(mut c) = cache.lock() {
         if c.len() > 512 {
             c.clear();
@@ -273,6 +312,28 @@ mod tests {
         for f in families() {
             assert!(!outline(&f, "Great intentions").is_empty(), "{f} gives an empty text");
         }
+    }
+
+    /// A bent text is still a text: the same letters, the ends lower (an arch) or higher (a smile) than its middle, and as wide along
+    /// the arc as the straight one. A straight text is saved as before.
+    #[test]
+    fn a_text_is_bent_into_an_arc() {
+        let t = TextData { text: "Wesołych Świąt".into(), ..Default::default() };
+        let flat = contours(&t);
+        let (w, down, up) = bend_limits(&t).unwrap();
+        assert!(w > 20.0 && down == 360.0 && up == 360.0);
+        for bend in [60.0, -60.0] {
+            let b = contours(&TextData { bend, ..t.clone() });
+            assert_eq!(b.len(), flat.len());
+            let mid = |c: &Contour| c.flatten(0.02).bounds().unwrap().center();
+            let (first, last) = (mid(&b[0]), mid(&b[b.len() - 1]));
+            let (f0, l0) = (mid(&flat[0]), mid(&flat[flat.len() - 1]));
+            assert_eq!(first.y > f0.y + 1.0, bend > 0.0);
+            assert_eq!(last.y > l0.y + 1.0, bend > 0.0);
+            assert!(last.x - first.x < l0.x - f0.x);
+        }
+        assert!(!serde_json::to_string(&t).unwrap().contains("bend"));
+        assert!(contours(&TextData { text: " ".into(), bend: 90.0, ..Default::default() }).is_empty());
     }
 
     /// A font of signs (Wingdings and the like) keeps them under U+F000 + the code of the letter: a typed letter gives its sign,

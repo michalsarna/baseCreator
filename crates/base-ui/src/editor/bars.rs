@@ -180,6 +180,7 @@ pub fn arrange_bar<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
             (StdAct::RotCw, any_unlocked, "Rotate 90° CW"),
             (StdAct::FlipH, any_unlocked, "Flip horizontal"),
             (StdAct::FlipV, any_unlocked, "Flip vertical"),
+            (StdAct::BendArc, super::bend_ui::can_bend(h), "Bend into an arc…"),
         ],
         vec![(StdAct::Group, multi, "Group"), (StdAct::Ungroup, grouped, "Ungroup"), (StdAct::Lock, any_unlocked, "Lock"), (StdAct::Unlock, any_locked, "Unlock")],
         vec![(StdAct::ToFront, any_unlocked, "Bring to front"), (StdAct::ToBack, any_unlocked, "Send to back")],

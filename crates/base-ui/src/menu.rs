@@ -228,6 +228,7 @@ pub enum StdAct {
     /// As many selected shapes as fit go into the nesting area.
     NestIntoArea,
     MeasureShapes,
+    BendArc,
     BackgroundPicture,
     /// Choose a tool of the palette (the *Insert* menu lists the ones that insert objects).
     Tool(crate::editor::Tool),
@@ -335,6 +336,7 @@ impl StdAct {
             }
             StdAct::ToggleNestArea => crate::editor::nest_area::switch(h),
             StdAct::NestIntoArea => crate::editor::nest_area::nest_into_area(h),
+            StdAct::BendArc => crate::editor::bend_ui::open(h),
             StdAct::MeasureShapes => h.ed_mut().design.open = Some(crate::editor::DesignCmd::Measure),
             StdAct::BackgroundPicture => h.ed_mut().show_background = true,
             StdAct::Tool(t) => crate::editor::select_tool(h.ed_mut(), t),
@@ -391,6 +393,7 @@ impl StdAct {
             StdAct::CenterEachOther => h.ed().sel.len() >= 2,
             StdAct::AddAsZones => h.can_add_zones() && h.ed().sel.iter().any(|id| h.scene().shape(*id).is_some_and(|s| !s.locked)),
             StdAct::ToImage => crate::editor::to_image::can_convert(h),
+            StdAct::BendArc => crate::editor::bend_ui::can_bend(h),
             StdAct::ToggleNestArea => crate::editor::nest_area::can_switch(h),
             StdAct::NestIntoArea => crate::editor::nest_area::can_nest(h),
             StdAct::AdjustImage | StdAct::EditImage | StdAct::TraceImage | StdAct::StyleTrace | StdAct::GeometricTrace => h.ed().sel.first().and_then(|id| h.scene().shape(*id)).is_some_and(|s| matches!(s.kind, base_core::scene::Kind::Image(_))),
@@ -478,6 +481,7 @@ impl StdAct {
             StdAct::NestShapes => "layers",
             StdAct::ToggleNestArea => "square-dashed",
             StdAct::NestIntoArea => "package-open",
+            StdAct::BendArc => "bend-arc",
             StdAct::MeasureShapes => "move",
             StdAct::BackgroundPicture => "image",
             StdAct::Tool(t) => crate::icons::tool_icon(t),
@@ -575,6 +579,7 @@ pub mod std_entries {
             Item(StdAct::CircleArray, "Circular array…", None),
             Item(StdAct::CopyAlongPath, "Copy along path…", None),
             Item(StdAct::TextOnPath, "Text on path…", None),
+            Item(StdAct::BendArc, "Bend into an arc…", None),
             Sep,
             Item(StdAct::TrimByShape, "Trim by shape…", None),
             Item(StdAct::RemoveDuplicates, "Remove duplicates", None),
@@ -842,6 +847,14 @@ pub fn parse_accel(accel: &str) -> Option<(egui::Modifiers, egui::Key)> {
     Some((mods, key))
 }
 
+/// Second keys of entries: they do the same as the key shown in the menu (an entry, also in the native bar, can show only one).
+const SECOND_KEYS: &[(&str, &str)] = &[("CmdOrCtrl+Shift+G", "CmdOrCtrl+U")];
+
+/// The key of an entry and its second one, if it has one.
+fn keys_of(accel: &'static str) -> impl Iterator<Item = &'static str> {
+    std::iter::once(accel).chain(SECOND_KEYS.iter().filter(move |(first, _)| *first == accel).map(|(_, second)| *second))
+}
+
 /// The action of the menu entry whose Ctrl/Cmd key was just pressed (the key is taken, so nothing else acts on it too). For the menu bar
 /// in the window (Windows, Linux, macOS without the native bar): the native bar of macOS has the keys itself. `enabled` leaves out an
 /// entry that cannot be used now. Nothing is taken while a text field has the keyboard.
@@ -853,10 +866,8 @@ pub fn shortcut_act<A: Copy>(ctx: &egui::Context, menus: &Menus<A>, enabled: imp
         for e in entries {
             match e {
                 Entry::Item(a, _, Some((accel, _))) => {
-                    if let Some((mods, key)) = parse_accel(accel) {
-                        if enabled(*a) && take_exact(ctx, mods, key) {
-                            return Some(*a);
-                        }
+                    if enabled(*a) && keys_of(accel).filter_map(parse_accel).any(|(mods, key)| take_exact(ctx, mods, key)) {
+                        return Some(*a);
                     }
                 }
                 Entry::Sub(_, children) => {
@@ -886,7 +897,7 @@ pub fn key_clashes<A>(menus: &Menus<A>) -> Vec<(String, &'static str, &'static s
     fn keys<A>(entries: &[Entry<A>], out: &mut Vec<(&'static str, &'static str)>) {
         for e in entries {
             match e {
-                Entry::Item(_, label, Some((accel, _))) => out.push((accel, label)),
+                Entry::Item(_, label, Some((accel, _))) => out.extend(keys_of(accel).map(|k| (k, *label))),
                 Entry::Sub(_, children) => keys(children, out),
                 _ => {}
             }
@@ -1020,7 +1031,7 @@ mod tests {
         let mut p = parts();
         p.process.1.push(Item(T::App(24), "Something", key("CmdOrCtrl+Shift+G", "Ctrl+Shift+G")));
         let clashes = key_clashes(&standard_menus(p));
-        assert_eq!(clashes, vec![("CmdOrCtrl+Shift+G".to_string(), "Ungroup", "Something")]);
+        assert_eq!(clashes, vec![("CmdOrCtrl+Shift+G".to_string(), "Ungroup", "Something"), ("CmdOrCtrl+U".to_string(), "Ungroup", "Something")]);
     }
 
     #[test]
@@ -1035,10 +1046,10 @@ mod tests {
         let ctx = egui::Context::default();
         let press = |key: egui::Key, modifiers: egui::Modifiers| egui::RawInput { events: vec![egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }], ..Default::default() };
         let mut got = vec![];
-        for (key, mods) in [(egui::Key::E, egui::Modifiers::COMMAND), (egui::Key::G, egui::Modifiers::COMMAND | egui::Modifiers::SHIFT), (egui::Key::G, egui::Modifiers::COMMAND), (egui::Key::L, egui::Modifiers::NONE)] {
+        for (key, mods) in [(egui::Key::E, egui::Modifiers::COMMAND), (egui::Key::G, egui::Modifiers::COMMAND | egui::Modifiers::SHIFT), (egui::Key::G, egui::Modifiers::COMMAND), (egui::Key::L, egui::Modifiers::NONE), (egui::Key::U, egui::Modifiers::COMMAND)] {
             ctx.run_ui(press(key, mods), |ui| got.push(shortcut_act(ui.ctx(), &m, |_| true))).textures_delta.clear();
         }
-        assert_eq!(got, vec![Some(T::App(23)), Some(T::Std(StdAct::Ungroup)), Some(T::Std(StdAct::Group)), None], "Ctrl+Shift+G is Ungroup, not Group");
+        assert_eq!(got, vec![Some(T::App(23)), Some(T::Std(StdAct::Ungroup)), Some(T::Std(StdAct::Group)), None, Some(T::Std(StdAct::Ungroup))], "Ctrl+Shift+G and Ctrl+U are Ungroup, Ctrl+G is Group");
         // An entry that cannot be used now leaves the key alone.
         let mut none = None;
         ctx.run_ui(press(egui::Key::E, egui::Modifiers::COMMAND), |ui| none = shortcut_act(ui.ctx(), &m, |a| a != T::App(23))).textures_delta.clear();

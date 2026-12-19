@@ -1686,3 +1686,15 @@
 1685|Nesting-område {}
 1686|Hvilket nesting-område?
 1687|Det er flere nesting-områder: velg det som skal fylles med de valgte figurene.
+1688|Grupper
+1689|Gruppe {}
+1690|Klikk på en gruppe eller et objekt for å merke det på arbeidsområdet; Ctrl eller Skift legger til i merkingen. Dobbeltklikk på en gruppe for å gi den navn.
+1691|Gi gruppen navn
+1692|Ellipse
+1693|Bane
+1694|De merkede objektene er allerede én gruppe.
+1695|Høyst {} grupper kan ligge i hverandre.
+1696|Bøy til en bue…
+1697|Over 0 går midten opp (en bue), under 0 går den ned (et smil); 0 er rett.
+1698|Teksten forblir en tekst: ordene, skriften og buen kan endres i Egenskaper.
+1699|De merkede formene bøyes sammen som ett stykke og blir til kurver.

@@ -971,6 +971,36 @@ fn the_keys_of_the_node_tool_edit_the_nodes_and_keep_the_tool() {
     assert_eq!(h.ed.tool, Tool::Rect, "outside the node tool R is still the rectangle");
 }
 
+/// I puts the new node under the pointer when that is on the line, also with nothing selected; beside the line, or on a node, it goes
+/// in the middle of the segment after the selected node.
+#[test]
+fn the_key_i_inserts_a_node_under_the_pointer() {
+    let mut h = Host::default();
+    let id = open_path(&mut h, &[(0.0, 0.0), (100.0, 0.0), (200.0, 0.0)]);
+    h.ed.sel = vec![id];
+    h.ed.tool = Tool::Node;
+    h.ed.view.zoom = 1.0;
+    let ctx = egui::Context::default();
+    let press = |h: &mut Host, x: f64, y: f64| {
+        h.ed.cursor_mm = Some(base_core::geom::Pt::new(x, y));
+        let ev = vec![egui::Event::Key { key: egui::Key::I, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() }];
+        let mut out = ctx.run_ui(egui::RawInput { events: ev, ..Default::default() }, |ui| super::keys::plain_keys(h, ui.ctx(), true));
+        out.textures_delta.clear();
+        contours(h, id)[0].nodes.iter().map(|n| n.p.x.round() as i64).collect::<Vec<_>>()
+    };
+    assert_eq!(press(&mut h, 120.0, 50.0), [0, 100, 200], "beside the line with nothing selected: nothing");
+    assert_eq!(press(&mut h, 130.0, 2.0), [0, 100, 130, 200]);
+    assert_eq!(h.ed.node_sel, [(id, 0, 2)], "the new node is selected");
+    h.ed.node_sel = vec![(id, 0, 0)];
+    assert_eq!(press(&mut h, 30.0, 40.0), [0, 50, 100, 130, 200], "beside the line: the middle");
+    h.ed.node_sel = vec![(id, 0, 1)];
+    assert_eq!(press(&mut h, 101.0, 0.0), [0, 50, 75, 100, 130, 200], "on a node: the middle too");
+    // The pointer wins over the segment that was clicked before.
+    h.ed.node_sel.clear();
+    h.ed.active_seg = Some((id, 0, 0));
+    assert_eq!(press(&mut h, 180.0, 0.0), [0, 50, 75, 100, 130, 180, 200]);
+}
+
 /// A node dropped onto another one: the end of a path on its other end closes it, an end of another path joins the two.
 #[test]
 fn a_node_dropped_on_another_joins_them() {
@@ -1553,4 +1583,190 @@ fn with_several_nesting_areas_a_window_asks_which_one_by_its_number() {
     h.ed.nest_pick = false;
     frame(&mut h, vec![]);
     assert_eq!(h.scene.shape(last).unwrap().xf, Xf::translate(500.0, 500.0));
+}
+
+/// Groups of groups are taken apart one step at a time, the last made first; a part picked in the tree is worked on alone.
+#[test]
+fn groups_lie_in_groups_and_come_apart_one_step_at_a_time() {
+    let mut h = Host::default();
+    let v: Vec<u64> = (0..5).map(|i| h.scene.add(0, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(20.0 * i as f64, 0.0))).collect();
+    h.ed.sel = v[0..2].to_vec();
+    h.group_selection();
+    h.ed.sel = v[2..4].to_vec();
+    h.group_selection();
+    let (g1, g2) = (h.scene.shape(v[0]).unwrap().group, h.scene.shape(v[2]).unwrap().group);
+    h.ed.sel = v[0..4].to_vec();
+    h.group_selection();
+    assert_eq!(h.scene.group_of(v[0]), v[0..4]);
+    // The same again changes nothing and leaves nothing to undo.
+    let undo = h.undo.len();
+    h.group_selection();
+    assert_eq!(h.undo.len(), undo);
+    h.duplicate();
+    assert_eq!(h.scene.shapes.len(), 9);
+    h.ungroup_selection();
+    let (c1, c2) = (h.scene.shape(h.ed.sel[0]).unwrap().group, h.scene.shape(h.ed.sel[2]).unwrap().group);
+    assert!(c1.is_some() && c2.is_some() && c1 != c2 && c1 != g1 && c2 != g2, "the copy has groups of its own inside");
+    h.delete_selection();
+    h.ed.sel = v[0..4].to_vec();
+    h.ungroup_selection();
+    assert_eq!((h.scene.shape(v[1]).unwrap().group, h.scene.shape(v[3]).unwrap().group), (g1, g2), "back to the two groups");
+    // Both groups on each other: each moves as one.
+    h.center_on_each_other();
+    let at = |h: &Host, id: u64| h.scene.shape(id).unwrap().bounds().unwrap().min.x;
+    assert!((at(&h, v[1]) - at(&h, v[0]) - 20.0).abs() < 1e-9);
+    assert!((at(&h, v[2]) - at(&h, v[0])).abs() < 1e-9);
+}
+
+#[test]
+fn no_more_than_thirty_groups_lie_one_in_another() {
+    let mut h = Host::default();
+    let v: Vec<u64> = (0..32).map(|i| h.scene.add(0, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(20.0 * i as f64, 0.0))).collect();
+    for k in 2..=31 {
+        h.ed.sel = v[..k].to_vec();
+        h.group_selection();
+    }
+    let (undo, before) = (h.undo.len(), h.scene.shapes.clone());
+    h.ed.sel = v.clone();
+    h.group_selection();
+    assert_eq!(h.scene.shapes, before);
+    assert_eq!(h.undo.len(), undo);
+    assert!(h.status.contains("30"), "{}", h.status);
+}
+
+/// The tab of the groups goes when nothing grouped is selected and comes back when it was shown, unless another was chosen.
+#[test]
+fn the_tab_of_the_groups_comes_back_with_the_next_group() {
+    use group_tree::{follow, group_selected, Go};
+    let (mut h, a, b) = host_with_two_rects();
+    h.ed.sel = vec![a];
+    assert!(!group_selected(&h));
+    h.ed.sel = vec![a, b];
+    h.group_selection();
+    h.ed.sel = vec![b];
+    assert!(group_selected(&h), "one shape of a group is enough");
+    assert_eq!(follow(&mut h, false, true), None, "the tab does not push itself forward");
+    assert_eq!(follow(&mut h, true, false), None);
+    h.ed.sel.clear();
+    assert_eq!(follow(&mut h, true, false), Some(Go::Properties));
+    assert_eq!(follow(&mut h, false, true), None);
+    h.ed.sel = vec![a, b];
+    assert_eq!(follow(&mut h, false, true), Some(Go::Groups));
+    assert_eq!(follow(&mut h, true, false), None);
+    h.ed.sel.clear();
+    assert_eq!(follow(&mut h, true, false), Some(Go::Properties));
+    assert_eq!(follow(&mut h, false, false), None, "another tab was chosen");
+    h.ed.sel = vec![a, b];
+    assert_eq!(follow(&mut h, false, true), None);
+    h.ed.locked = true;
+    assert!(!group_selected(&h));
+}
+
+/// A text alone is bent as a text; several shapes are bent as one piece into curves and keep their groups and layers.
+#[test]
+fn the_selection_is_bent_into_an_arc() {
+    use bend_ui::{can_bend, open, window};
+    let (mut h, a, b) = host_with_two_rects();
+    assert!(!can_bend(&h), "nothing selected");
+    let t = h.scene.add(2, Kind::Text(base_core::text::TextData { text: "Wesołych Świąt".into(), ..Default::default() }), Xf::translate(0.0, 50.0));
+    let ctx = egui::Context::default();
+    let draw = |h: &mut Host, events: Vec<egui::Event>| {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 700.0))), events, ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| window(h, ui.ctx()));
+        out.textures_delta.clear();
+    };
+    h.ed.sel = vec![t];
+    open(&mut h);
+    assert_eq!(h.ed.bend.as_ref().unwrap().angle, 60.0);
+    draw(&mut h, vec![]);
+    h.ed.bend.as_mut().unwrap().angle = -45.0;
+    draw(&mut h, vec![]);
+    let seen = bend_ui::preview(&h);
+    assert!(matches!(&seen[&t].kind, Kind::Text(d) if d.bend == -45.0), "still a text");
+    assert!(matches!(&h.scene.shape(t).unwrap().kind, Kind::Text(d) if d.bend == 0.0), "only shown");
+    // Two grouped shapes: the window starts again for them.
+    h.ed.sel = vec![a, b];
+    h.group_selection();
+    draw(&mut h, vec![]);
+    assert_eq!(h.ed.bend.as_ref().unwrap().angle, 60.0);
+    let seen = bend_ui::preview(&h);
+    let (sa, sb) = (&seen[&a], &seen[&b]);
+    assert!(matches!(sa.kind, Kind::Bezier(_)) && sa.group.is_some() && sa.group == sb.group);
+    // The two lean away from each other, evenly.
+    let (ba, bb) = (sa.bounds().unwrap(), sb.bounds().unwrap());
+    assert!((ba.max.y - bb.max.y).abs() < 0.01 && ba.max.y > 10.5, "{ba:?} {bb:?}");
+    assert!(((ba.min.x + bb.max.x) / 2.0 - 15.0).abs() < 0.01);
+    h.scene.shape_mut(a).unwrap().locked = true;
+    h.scene.shape_mut(b).unwrap().locked = true;
+    assert!(!can_bend(&h));
+    draw(&mut h, vec![]);
+    assert!(h.ed.bend.is_none(), "closed when nothing can be bent");
+}
+
+/// A whole group is one object to the commands that place objects: what lies in it keeps its place in it.
+#[test]
+fn a_group_is_aligned_and_copied_as_one_object() {
+    let mut h = Host::default();
+    let v: Vec<u64> = [(10.0, 0.0, 10.0), (14.0, 20.0, 30.0), (60.0, 5.0, 8.0), (90.0, 40.0, 4.0), (120.0, 80.0, 20.0)].iter().map(|(x, y, w)| h.scene.add(0, Kind::Rect { w: *w, h: 10.0 }, Xf::translate(*x, *y))).collect();
+    h.ed.sel = v[0..2].to_vec();
+    h.group_selection();
+    h.ed.sel = v[2..4].to_vec();
+    h.group_selection();
+    let start = h.scene.clone();
+    let min = |h: &Host, id: u64| h.scene.shape(id).unwrap().bounds().unwrap().min;
+    let same_inside = |h: &Host| {
+        for p in [[v[0], v[1]], [v[2], v[3]]] {
+            let step = |s: &Scene| {
+                let at = |id: u64| s.shape(id).unwrap().bounds().unwrap().min;
+                Pt::new(at(p[1]).x - at(p[0]).x, at(p[1]).y - at(p[0]).y)
+            };
+            assert!(step(&h.scene).dist(step(&start)) < 1e-9, "the group is as it was inside");
+        }
+    };
+    let centre = |h: &Host, ids: &[u64]| h.scene.bounds_of(ids).unwrap().center();
+    for mode in 0..6 {
+        h.scene = start.clone();
+        h.ed.sel = v.clone();
+        h.align(mode);
+        same_inside(&h);
+        if mode == 1 {
+            assert!((centre(&h, &v[0..2]).x - centre(&h, &v[2..4]).x).abs() < 1e-9 && (centre(&h, &v[0..2]).x - centre(&h, &v[4..]).x).abs() < 1e-9, "on one line");
+        }
+    }
+    // One group alone goes to the edge of the work area, as a single object does.
+    h.scene = start.clone();
+    h.ed.sel = v[0..2].to_vec();
+    h.align(0);
+    assert!(h.scene.bounds_of(&v[0..2]).unwrap().min.x.abs() < 1e-9);
+    same_inside(&h);
+    // A shape picked inside a group is moved alone.
+    h.scene = start.clone();
+    h.ed.sel = vec![v[1]];
+    h.align(0);
+    assert!(min(&h, v[1]).x.abs() < 1e-9 && min(&h, v[0]) == start.shape(v[0]).unwrap().bounds().unwrap().min);
+    // A locked shape holds its group.
+    h.scene = start.clone();
+    h.scene.shape_mut(v[0]).unwrap().locked = true;
+    h.ed.sel = v.clone();
+    h.align(2);
+    assert_eq!(min(&h, v[1]), start.shape(v[1]).unwrap().bounds().unwrap().min);
+    same_inside(&h);
+    // The copies of a circular array that do not turn: the group is moved as one, and every copy is a group of its own.
+    for turn in [false, true] {
+        h.scene = start.clone();
+        h.ed.sel = v[0..4].to_vec();
+        h.circle_array(4, 360.0, turn);
+        assert_eq!(h.scene.shapes.len(), 5 + 12);
+        let mut groups = std::collections::HashSet::new();
+        for c in h.scene.shapes[5..].chunks(2) {
+            assert!(c[0].group.is_some() && c[0].group == c[1].group && groups.insert(c[0].group));
+            let d = c[0].bounds().unwrap().center().dist(c[1].bounds().unwrap().center());
+            assert!([(v[0], v[1]), (v[2], v[3])].iter().any(|(a, b)| (d - start.shape(*a).unwrap().bounds().unwrap().center().dist(start.shape(*b).unwrap().bounds().unwrap().center())).abs() < 1e-6), "{d}");
+        }
+    }
+    h.scene = start.clone();
+    h.ed.sel = v[0..2].to_vec();
+    h.grid_array(2, 1, 100.0, 0.0);
+    let copy = &h.scene.shapes[5..];
+    assert!(copy.len() == 2 && copy[0].group.is_some() && copy[0].group == copy[1].group && copy[0].group != h.scene.shape(v[0]).unwrap().group);
 }

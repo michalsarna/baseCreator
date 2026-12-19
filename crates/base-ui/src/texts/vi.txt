@@ -1686,3 +1686,15 @@
 1685|Vùng xếp hình {}
 1686|Vùng xếp hình nào?
 1687|Có nhiều vùng xếp hình: hãy chọn vùng sẽ được lấp bằng các hình đã chọn.
+1688|Các nhóm
+1689|Nhóm {}
+1690|Nhấp vào một nhóm hoặc đối tượng để chọn nó trên vùng làm việc; Ctrl hoặc Shift thêm vào vùng chọn. Nhấp đúp vào nhóm để đặt tên.
+1691|Đặt tên nhóm
+1692|Elip
+1693|Đường dẫn
+1694|Các đối tượng đã chọn đã là một nhóm.
+1695|Tối đa {} nhóm có thể lồng trong nhau.
+1696|Uốn thành cung…
+1697|Trên 0 phần giữa đi lên (vòm), dưới 0 đi xuống (nụ cười); 0 là thẳng.
+1698|Văn bản vẫn là văn bản: có thể thay đổi nội dung, phông chữ và cung trong Thuộc tính.
+1699|Các hình đã chọn được uốn cùng nhau như một khối và trở thành đường cong.

@@ -1686,3 +1686,15 @@
 1685|Izkārtojuma apgabals {}
 1686|Kurš izkārtojuma apgabals?
 1687|Ir vairāki izkārtojuma apgabali: izvēlieties to, kuru aizpildīt ar atlasītajām figūrām.
+1688|Grupas
+1689|Grupa {}
+1690|Noklikšķiniet uz grupas vai objekta, lai to atlasītu darba laukā; Ctrl vai Shift pievieno atlasei. Veiciet dubultklikšķi uz grupas, lai to nosauktu.
+1691|Nosaukt grupu
+1692|Elipse
+1693|Ceļš
+1694|Atlasītie objekti jau ir viena grupa.
+1695|Cita citā var būt ne vairāk kā {} grupas.
+1696|Izliekt lokā…
+1697|Virs 0 vidus iet uz augšu (arka), zem 0 uz leju (smaids); 0 ir taisni.
+1698|Teksts paliek teksts: tā vārdus, fontu un loku var mainīt Rekvizītos.
+1699|Atlasītās formas tiek liektas kopā kā viens gabals un kļūst par līknēm.

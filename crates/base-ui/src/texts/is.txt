@@ -1686,3 +1686,15 @@
 1685|Röðunarsvæði {}
 1686|Hvaða röðunarsvæði?
 1687|Röðunarsvæðin eru nokkur: veldu það sem á að fylla með völdu formunum.
+1688|Hópar
+1689|Hópur {}
+1690|Smelltu á hóp eða hlut til að velja hann á vinnusvæðinu; Ctrl eða Shift bætir við valið. Tvísmelltu á hóp til að gefa honum nafn.
+1691|Gefa hópnum nafn
+1692|Sporbaugur
+1693|Ferill
+1694|Valdir hlutir eru þegar einn hópur.
+1695|Í mesta lagi {} hópar geta verið hver innan í öðrum.
+1696|Beygja í boga…
+1697|Yfir 0 fer miðjan upp (bogi), undir 0 fer hún niður (bros); 0 er beint.
+1698|Textinn er áfram texti: orðum hans, letri og boga má breyta í Eiginleikum.
+1699|Valin form eru beygð saman sem eitt stykki og verða að ferlum.

@@ -67,13 +67,23 @@ pub fn plain_keys<H: EditorHost>(h: &mut H, ctx: &egui::Context, arrows: bool) {
     }
 }
 
+/// The place on a line of the edited shapes that is under the pointer. Not on a node that is there already: a second one on top of it
+/// could not be seen.
+fn under_pointer<H: EditorHost>(h: &H) -> Option<(super::NodeRef, f64)> {
+    let w = h.ed().cursor_mm?;
+    let near = 4.0 / h.ed().view.zoom.max(1e-6) as f64;
+    let on_node = h.bezier_shapes().iter().any(|(_, cs)| cs.iter().any(|c| c.nodes.iter().any(|n| n.p.dist(w) <= near)));
+    if on_node { None } else { h.hit_segment(w) }
+}
+
 /// The keys of the node tool: D delete, I insert, L to line, S to curve, C corner, G smooth, R round (with the radius of the bar), B break.
 fn node_keys<H: EditorHost>(h: &mut H, plain: &impl Fn(Key) -> bool) {
     if plain(Key::D) {
         h.delete_nodes();
     }
     if plain(Key::I) {
-        let at = h.ed().active_seg.map(|s| (s, 0.5));
+        // On the line the node comes under the pointer, beside it in the middle of the segment.
+        let at = under_pointer(h).or_else(|| h.ed().active_seg.map(|s| (s, 0.5)));
         if at.is_some() || !h.ed().node_sel.is_empty() {
             h.nodes_insert(at);
         }

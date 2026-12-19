@@ -294,7 +294,16 @@ fn handle(mut s: TcpStream, sh: &Shared) -> std::io::Result<()> {
     while !buf.windows(4).any(|w| w == b"\r\n\r\n") {
         let n = s.read(&mut chunk)?;
         if n == 0 || buf.len() + n > MAX_HEAD {
-            return respond(&mut s, 400, "text/plain", b"bad request");
+            respond(&mut s, 400, "text/plain", b"bad request")?;
+            // A connection closed with something unread is reset, and the answer can be lost on the way: read a little more first.
+            s.shutdown(std::net::Shutdown::Write)?;
+            s.set_read_timeout(Some(Duration::from_millis(200)))?;
+            for _ in 0..64 {
+                if s.read(&mut chunk).map_or(true, |n| n == 0) {
+                    break;
+                }
+            }
+            return Ok(());
         }
         buf.extend_from_slice(&chunk[..n]);
     }

@@ -29,9 +29,13 @@ pub struct Shape {
     pub layer: usize,
     pub kind: Kind,
     pub xf: Xf,
-    /// Shapes with the same group id move and select together. Grouping never changes the layer.
+    /// Shapes with the same group id move and select together. Grouping never changes the layer. This is the outermost group; the
+    /// groups inside it and their names are in `groups_in` (see [`crate::groups`]).
     #[serde(default)]
     pub group: Option<u64>,
+    /// Not written when there is nothing in it, so a drawing without groups in groups is saved as before.
+    #[serde(default, skip_serializing_if = "crate::groups::GroupsIn::is_empty")]
+    pub groups_in: crate::groups::GroupsIn,
     /// A locked shape cannot be moved, edited or deleted; it can still be selected and copied.
     #[serde(default)]
     pub locked: bool,
@@ -188,7 +192,7 @@ impl Scene {
     pub fn add(&mut self, layer: usize, kind: Kind, xf: Xf) -> u64 {
         let id = self.next_id;
         self.next_id += 1;
-        self.shapes.push(Shape { id, layer, kind, xf, group: None, locked: false, nest_area: false });
+        self.shapes.push(Shape { id, layer, kind, xf, group: None, groups_in: Default::default(), locked: false, nest_area: false });
         id
     }
     pub fn add_shape(&mut self, mut s: Shape) -> u64 {
@@ -205,10 +209,7 @@ impl Scene {
         let mut ids = vec![];
         for mut s in other.shapes {
             s.layer = s.layer.min(max_layer);
-            if let Some(g) = s.group {
-                let new = *groups.entry(g).or_insert_with(|| self.new_group_id());
-                s.group = Some(new);
-            }
+            self.renew_groups(&mut s, &mut groups);
             ids.push(self.add_shape(s));
         }
         ids
@@ -219,7 +220,7 @@ impl Scene {
         self.next_group += 1;
         g
     }
-    /// All shape ids in the same group as `id` (just `id` when ungrouped).
+    /// All shape ids in the same outermost group as `id` (just `id` when ungrouped).
     pub fn group_of(&self, id: u64) -> Vec<u64> {
         match self.shape(id).and_then(|s| s.group) {
             Some(g) => self.shapes.iter().filter(|s| s.group == Some(g)).map(|s| s.id).collect(),

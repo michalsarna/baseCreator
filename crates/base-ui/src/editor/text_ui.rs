@@ -1,4 +1,5 @@
 //! The text tool of every program: a click puts a text on the page, and the Properties tab edits it.
+use crate::units_ui::UnitAfter;
 use super::{EditorHost, EditorShapeOps};
 use crate::i18n::tr;
 use crate::units_ui::drag_len;
@@ -191,6 +192,9 @@ pub fn section<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
         ui.label(tr("Line spacing"));
         ui.add(egui::DragValue::new(&mut t.line_spacing).speed(0.01).range(0.5..=5.0));
         ui.end_row();
+        ui.label(tr("Arc"));
+        ui.add(egui::DragValue::new(&mut t.bend).speed(1.0).range(-360.0..=360.0).max_decimals(1).unit("°")).on_hover_text(tr(super::bend_ui::ANGLE_HINT));
+        ui.end_row();
         ui.label(tr("Align"));
         ui.horizontal(|ui| {
             for (i, n) in [tr("Left"), tr("Centre"), tr("Right")].into_iter().enumerate() {
@@ -211,7 +215,7 @@ pub fn section<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
             h.checkpoint();
         }
         h.ed_mut().text_changed_at = now;
-        h.ed_mut().text_default = TextData { text: h.ed().text_default.text.clone(), ..t.clone() };
+        h.ed_mut().text_default = TextData { text: h.ed().text_default.text.clone(), bend: 0.0, ..t.clone() };
         if let Some(s) = h.scene_mut().unlocked_mut(id) {
             s.kind = Kind::Text(t);
         }

@@ -166,21 +166,15 @@ pub fn nest_into<H: EditorHost + ?Sized>(h: &mut H, area_id: u64) {
         return;
     };
     // The parts: the selected unlocked shapes, those of one group together.
-    let mut parts: Vec<(Option<u64>, Vec<u64>)> = vec![];
-    for id in h.ed().sel.clone() {
-        let Some(s) = h.scene().shape(id).filter(|s| !s.locked && !s.nest_area) else { continue };
-        match s.group.and_then(|g| parts.iter().position(|(k, _)| *k == Some(g))) {
-            Some(i) => parts[i].1.push(id),
-            None => parts.push((s.group, vec![id])),
-        }
-    }
+    let free = |id: &u64| h.scene().shape(*id).is_some_and(|s| !s.locked && !s.nest_area);
+    let parts: Vec<Vec<u64>> = super::commands::selection_units(h).into_iter().map(|u| u.ids.into_iter().filter(|id| free(id)).collect::<Vec<u64>>()).filter(|p| !p.is_empty()).collect();
     if parts.is_empty() {
         h.say(tr("Select something first.").to_string());
         return;
     }
-    let moving: Vec<u64> = parts.iter().flat_map(|(_, ids)| ids.iter().copied()).collect();
+    let moving: Vec<u64> = parts.iter().flat_map(|ids| ids.iter().copied()).collect();
     let outline = |ids: &[u64], h: &H| -> Vec<Polyline> { ids.iter().filter_map(|id| h.scene().shape(*id)).flat_map(|s| s.polys()).filter(|p| p.pts.len() >= 2).collect() };
-    let outlines: Vec<Vec<Polyline>> = parts.iter().map(|(_, ids)| outline(ids, h)).collect();
+    let outlines: Vec<Vec<Polyline>> = parts.iter().map(|ids| outline(ids, h)).collect();
     // What already lies in the area (also on hidden layers, locked or not) is kept clear of.
     let bounds = base_core::design::box_of(&[Polyline::new(corners.to_vec(), true)]);
     let walls: Vec<Vec<Polyline>> = h
@@ -207,7 +201,7 @@ pub fn nest_into<H: EditorHost + ?Sized>(h: &mut H, area_id: u64) {
     }
     h.checkpoint();
     let mut left: Vec<u64> = vec![];
-    for ((_, ids), xf) in parts.iter().zip(&places) {
+    for (ids, xf) in parts.iter().zip(&places) {
         match xf {
             Some(xf) => move_all(h, ids, xf),
             None => left.extend(ids.iter().copied()),

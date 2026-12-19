@@ -1686,3 +1686,15 @@
 1685|Paigutusala {}
 1686|Milline paigutusala?
 1687|Paigutusalasid on mitu: vali see, mis täita valitud kujunditega.
+1688|Grupid
+1689|Grupp {}
+1690|Klõpsake gruppi või objekti, et see tööalal valida; Ctrl või Shift lisab valikusse. Topeltklõpsake gruppi, et sellele nimi anda.
+1691|Anna grupile nimi
+1692|Ellips
+1693|Rada
+1694|Valitud objektid on juba üks grupp.
+1695|Üksteise sees võib olla kuni {} gruppi.
+1696|Painuta kaareks…
+1697|Üle 0 läheb keskkoht üles (kaar), alla 0 läheb alla (naeratus); 0 on sirge.
+1698|Tekst jääb tekstiks: selle sõnu, fonti ja kaart saab muuta Omadustes.
+1699|Valitud kujundid painutatakse koos ühe tükina ja neist saavad kõverad.

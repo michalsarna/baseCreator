@@ -282,7 +282,7 @@ mod tests {
     }
 
     fn rect(id: u64, layer: usize, x: f64, y: f64, w: f64, h: f64) -> Shape {
-        Shape { id, layer, kind: Kind::Rect { w, h }, xf: Xf::translate(x, y), group: None, locked: false, nest_area: false }
+        Shape { id, layer, kind: Kind::Rect { w, h }, xf: Xf::translate(x, y), group: None, groups_in: Default::default(), locked: false, nest_area: false }
     }
 
     #[test]
@@ -330,7 +330,7 @@ mod tests {
     #[test]
     fn the_pdf_is_well_formed() {
         let mut shapes = vec![rect(1, 0, 10.0, 10.0, 50.0, 30.0)];
-        let img = Shape { id: 2, layer: 0, kind: Kind::Image(ImageData { name: "x".into(), px_w: 4, px_h: 2, gray: vec![0, 32, 64, 127, 127, 64, 32, 0], w: 40.0, h: 20.0, invert: false }), xf: Xf::translate(100.0, 40.0), group: None, locked: false, nest_area: false };
+        let img = Shape { id: 2, layer: 0, kind: Kind::Image(ImageData { name: "x".into(), px_w: 4, px_h: 2, gray: vec![0, 32, 64, 127, 127, 64, 32, 0], w: 40.0, h: 20.0, invert: false }), xf: Xf::translate(100.0, 40.0), group: None, groups_in: Default::default(), locked: false, nest_area: false };
         shapes.push(img);
         let mut d = source(&shapes, "Laser (test)");
         d.layers[0].filled = true;

@@ -41,7 +41,7 @@
 
 * **左对齐**（**Align left**）、**水平居中对齐**（**Align centre (H)**）、**右对齐**（**Align right**）、**顶端对齐**（**Align top**）、**垂直居中对齐**（**Align centre (V)**）、**底端对齐**（**Align bottom**）、**在工作台上居中**（**Centre on bed**，即页面中心）、**相互居中**（**Centre on each other**）
 * **水平翻转**（**Flip horizontal**）、**垂直翻转**（**Flip vertical**）、**顺时针旋转 90°**（**Rotate 90° CW**）、**逆时针旋转 90°**（**Rotate 90° CCW**）
-* **编组**（**Group**，Ctrl+G）、**取消编组**（**Ungroup**，Ctrl+Shift+G）、**锁定**（**Lock**，Ctrl+L）、**解锁**（**Unlock**，Ctrl+Shift+L）、**置于顶层**（**Bring to front**）、**置于底层**（**Send to back**）
+* **编组**（**Group**，Ctrl+G）、**取消编组**（**Ungroup**，Ctrl+Shift+G / Ctrl+U）、**锁定**（**Lock**，Ctrl+L）、**解锁**（**Unlock**，Ctrl+Shift+L）、**置于顶层**（**Bring to front**）、**置于底层**（**Send to back**）
 * **编辑节点**（**Edit nodes**，N）、**转换为路径**（**Convert to path**）
 * **并集**（**Union**）、**交集**（**Intersection**）、**减去**（**Subtract**）、**异或**（**Exclusive or**）、**偏移形状…**（**Offset shape…**）、**圆角…**（**Round corners…**）、**转换为曲线**（**Convert to curves**）
 * **自动连接路径…**（**Auto-join paths…**）、**按容差闭合路径…**（**Close path with tolerance…**）、**狗骨 / T 骨转角…**（**Dogbone / T-bone corners…**）

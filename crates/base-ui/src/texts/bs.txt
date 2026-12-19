@@ -1686,3 +1686,15 @@
 1685|Područje za raspoređivanje {}
 1686|Koje područje za raspoređivanje?
 1687|Postoji nekoliko područja za raspoređivanje: izaberite ono koje treba popuniti odabranim oblicima.
+1688|Grupe
+1689|Grupa {}
+1690|Kliknite na grupu ili objekat da ga odaberete na radnoj površini; Ctrl ili Shift dodaje odabiru. Dvaput kliknite na grupu da joj date ime.
+1691|Imenuj grupu
+1692|Elipsa
+1693|Putanja
+1694|Odabrani objekti su već jedna grupa.
+1695|Najviše {} grupa može biti jedna u drugoj.
+1696|Savij u luk…
+1697|Iznad 0 sredina ide gore (luk), ispod 0 dolje (osmijeh); 0 je ravno.
+1698|Tekst ostaje tekst: njegove riječi, font i luk mogu se mijenjati u Svojstvima.
+1699|Odabrani oblici savijaju se zajedno kao jedan komad i postaju krive.

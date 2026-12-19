@@ -14,7 +14,7 @@ Mac에서는 Ctrl 대신 Cmd입니다. 키는 시작 화면이 아니라 편집�
 | Ctrl+O | **열기…**(**Open…**) | Delete 또는 Backspace | **삭제**(**Delete**) |
 | Ctrl+S | **저장**(**Save**) | Ctrl+A | **모두 선택**(**Select all**) |
 | Ctrl+Shift+S | **다른 이름으로 저장…**(**Save as…**) | Ctrl+G | **그룹**(**Group**) |
-| Ctrl+I | **SVG 가져오기…**(**Import SVG…**) | Ctrl+Shift+G | **그룹 해제**(**Ungroup**) |
+| Ctrl+I | **SVG 가져오기…**(**Import SVG…**) | Ctrl+Shift+G / Ctrl+U | **그룹 해제**(**Ungroup**) |
 | Ctrl+Q | **종료**(**Quit**) | Ctrl+L | **잠금**(**Lock**) |
 | Ctrl+Z | **실행 취소**(**Undo**) | Ctrl+Shift+L | **잠금 해제**(**Unlock**) |
 | Ctrl+Y 또는 Ctrl+Shift+Z | **다시 실행**(**Redo**) | Ctrl++ (Ctrl+=) | **확대**(**Zoom in**) |
