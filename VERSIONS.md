@@ -3,11 +3,11 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
-## v3.8.1 (not released yet)
+## v3.8.1
 
 - For LightCreator, MillCreator and PenCreator: the preview of a job is made only when its tab is opened, gone to or clicked, not while the project changes, and the buttons *Preview…* and *Camera view* bring an open view to the front before they close it. Nothing changes in BaseCreator.
 
-## v3.8.0 (not released yet)
+## v3.8.0
 
 - **Groups in groups**: grouping groups keeps them inside the new group (up to 30 one in another), and *Ungroup* takes apart only the group made last: *group 1* and *group 2* put into *group 3* are *group 1* and *group 2* again. Until now the new group swallowed the old ones and one *Ungroup* left single objects.
 - **Groups tab** in the right panel while a grouped object is selected: the tree of its groups. A click on a group or an object selects only that one on the work area, to move, turn, size and change it inside its group; Ctrl or Shift adds to the selection, the arrows fold the groups, a double click (or the pencil) names a group. *Group* with parts of a group makes a group inside it, and *Ungroup* with a single object takes it out of the group it lies in. The names and the tree are saved in the project; an older program opens it with the outermost groups only, and loses the tree and the names when it saves it.
