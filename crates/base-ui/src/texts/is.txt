@@ -1700,3 +1700,6 @@
 1699|Valin form eru beygð saman sem eitt stykki og verða að ferlum.
 1700|Verkefnið hefur breyst síðan þessi forskoðun var gerð.
 1701|Hvaða horn sem er
+1702|Dragðu upp eða niður til að beygja valið í boga (Shift: í 15° skrefum). Tvísmella: beint.
+1703|Beint
+1704|Boganum má breyta síðar; 0° gerir þau bein aftur.

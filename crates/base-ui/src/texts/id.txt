@@ -1700,3 +1700,6 @@
 1699|Bentuk yang dipilih dilengkungkan bersama sebagai satu bagian dan menjadi kurva.
 1700|Proyek telah berubah sejak pratinjau ini dibuat.
 1701|Sudut berapa pun
+1702|Seret ke atas atau ke bawah untuk melengkungkan pilihan menjadi busur (Shift: langkah 15°). Klik dua kali: lurus.
+1703|Lurus
+1704|Busur dapat diubah nanti; 0° membuatnya lurus kembali.

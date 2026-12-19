@@ -1700,3 +1700,6 @@
 1699|Seçili şekiller tek parça olarak birlikte bükülür ve eğrilere dönüşür.
 1700|Bu önizleme oluşturulduktan sonra proje değişti.
 1701|Herhangi bir açı
+1702|Seçimi yay biçiminde bükmek için yukarı veya aşağı sürükleyin (Shift: 15° adımlarla). Çift tıklama: düz.
+1703|Düz
+1704|Yay daha sonra değiştirilebilir; 0° onları yeniden düzleştirir.

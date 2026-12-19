@@ -1712,6 +1712,118 @@ fn the_selection_is_bent_into_an_arc() {
     assert!(h.ed.bend.is_none(), "closed when nothing can be bent");
 }
 
+/// The handle under the selection: dragged up it bends a text, a shape, a group or a picture into an arch, shown on the way and made in
+/// one step when it is let go; taken again it goes on from there, and a double click makes everything what it was.
+#[test]
+fn the_handle_under_the_selection_bends_anything() {
+    use super::canvas::EditorCanvas;
+    for what in 0..4 {
+        let (mut h, a, b) = host_with_two_rects();
+        h.ed.view.auto_fit = false;
+        h.ed.view.need_fit = false;
+        h.ed.view.zoom = 4.0;
+        h.ed.view.pan = egui::vec2(200.0, 200.0);
+        h.ed.sel = match what {
+            0 => vec![a],
+            1 => vec![a, b],
+            2 => vec![h.scene.add(2, Kind::Text(base_core::text::TextData { text: "Text".into(), ..Default::default() }), Xf::translate(0.0, 50.0))],
+            _ => vec![h.scene.add(1, Kind::Image(base_core::image::ImageData { name: "i".into(), px_w: 40, px_h: 10, gray: vec![0; 400], w: 40.0, h: 10.0, invert: false }), Xf::translate(0.0, 50.0))],
+        };
+        if what == 1 {
+            h.group_selection();
+        }
+        let ctx = egui::Context::default();
+        let time = std::cell::Cell::new(0.0);
+        let frame = |h: &mut Host, events: Vec<egui::Event>| {
+            time.set(time.get() + 0.05);
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 700.0))), time: Some(time.get()), events, ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| h.canvas(ui));
+            });
+            out.textures_delta.clear();
+        };
+        let key = |pos: egui::Pos2, pressed: bool| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+        let angle = |h: &Host| {
+            let parts: Vec<&base_core::scene::Shape> = h.scene.shapes.iter().filter(|s| h.ed.sel.contains(&s.id)).collect();
+            base_core::bend::known_frame(&parts).map_or(0.0, |f| f.angle)
+        };
+        frame(&mut h, vec![]);
+        let before = h.scene.shapes.clone();
+        let pull = |h: &mut Host, by: f32| {
+            let at = bend_ui::handle_at(h, h.ed.canvas_origin).expect("the handle");
+            frame(h, vec![egui::Event::PointerMoved(at)]);
+            frame(h, vec![key(at, true)]);
+            for i in 1..=5 {
+                frame(h, vec![egui::Event::PointerMoved(at + egui::vec2(0.0, by * i as f32 / 5.0))]);
+            }
+            let shown = bend_ui::preview(h);
+            assert!(shown.len() == h.ed.sel.len() && h.ed.arc_live.is_some(), "{what}: shown while it is held");
+            let end = at + egui::vec2(0.0, by);
+            frame(h, vec![key(end, false)]);
+            frame(h, vec![]);
+            assert!(h.ed.arc_live.is_none() && h.ed.drag.is_none());
+        };
+        // Escape while it is held: nothing is bent, and letting go later changes nothing.
+        let at = bend_ui::handle_at(&h, h.ed.canvas_origin).unwrap();
+        frame(&mut h, vec![egui::Event::PointerMoved(at)]);
+        frame(&mut h, vec![key(at, true)]);
+        frame(&mut h, vec![egui::Event::PointerMoved(at - egui::vec2(0.0, 40.0))]);
+        assert!(h.ed.arc_live.as_ref().is_some_and(|l| l.angle > 0.0));
+        let escape = egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
+        let mut out = ctx.run_ui(egui::RawInput { events: vec![escape], ..Default::default() }, |ui| super::keys::plain_keys(&mut h, ui.ctx(), true));
+        out.textures_delta.clear();
+        frame(&mut h, vec![]);
+        frame(&mut h, vec![key(at - egui::vec2(0.0, 40.0), false)]);
+        assert!(h.ed.arc_live.is_none() && h.scene.shapes == before && !h.ed.sel.is_empty(), "{what}: Escape");
+        pull(&mut h, -50.0);
+        let first = angle(&h);
+        assert!(first > 30.0, "{what}: up is an arch, {first}");
+        assert!(h.scene.shapes.iter().zip(&before).filter(|(s, _)| h.ed.sel.contains(&s.id)).all(|(s, b)| s != b && s.group == b.group && s.layer == b.layer));
+        pull(&mut h, 90.0);
+        assert!(angle(&h) < -10.0 && angle(&h) < first, "{what}: it goes on from where it was, to a smile: {}", angle(&h));
+        // Two presses on the handle: straight again, the very shapes of before.
+        let at = bend_ui::handle_at(&h, h.ed.canvas_origin).unwrap();
+        for down in [true, false, true, false] {
+            frame(&mut h, vec![egui::Event::PointerMoved(at), key(at, down)]);
+        }
+        frame(&mut h, vec![]);
+        assert!(h.scene.shapes.iter().zip(&before).all(|(s, b)| s.kind == b.kind && s.bent.is_none()), "{what}");
+        assert!(h.ed.tool == Tool::Select && !h.ed.sel.is_empty() && !h.ed.rotate_mode);
+        // A locked shape has no handle.
+        for id in h.ed.sel.clone() {
+            h.scene.shape_mut(id).unwrap().locked = true;
+        }
+        assert!(bend_ui::handle_at(&h, h.ed.canvas_origin).is_none());
+    }
+}
+
+/// The arc in Properties is shown while the mouse button is down and made when it is up.
+#[test]
+fn the_arc_in_properties_is_made_when_it_is_let_go() {
+    let (mut h, a, b) = host_with_two_rects();
+    h.ed.sel = vec![a, b];
+    let ctx = egui::Context::default();
+    let draw = |h: &mut Host, events: Vec<egui::Event>| {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 900.0))), events, ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| bend_ui::section(h, ui));
+        out.textures_delta.clear();
+    };
+    draw(&mut h, vec![]);
+    // Somewhere on the slider, right of its middle.
+    let at = egui::pos2(160.0, 48.0);
+    let key = |pressed: bool| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    draw(&mut h, vec![egui::Event::PointerMoved(at)]);
+    draw(&mut h, vec![key(true)]);
+    draw(&mut h, vec![]);
+    let live = h.ed.arc_live.as_ref().map(|l| l.angle).expect("shown");
+    assert!(live != 0.0 && h.scene.shapes.iter().all(|s| s.bent.is_none()), "not made yet");
+    draw(&mut h, vec![key(false)]);
+    draw(&mut h, vec![]);
+    assert!(h.ed.arc_live.is_none());
+    assert_eq!(h.scene.shape(a).unwrap().bent_from().map(|x| x.angle), Some(live));
+    assert_eq!(h.scene.shape(b).unwrap().bent_from().map(|x| x.angle), Some(live));
+}
+
 /// A whole group is one object to the commands that place objects: what lies in it keeps its place in it.
 #[test]
 fn a_group_is_aligned_and_copied_as_one_object() {

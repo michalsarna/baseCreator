@@ -57,8 +57,19 @@ impl ImageData {
 
     /// Darkness (0 = white / nothing, 1 = black) at the local point `(x, y)` millimetres, bilinear.
     pub fn darkness_at(&self, x: f64, y: f64) -> f32 {
+        let Some(v) = self.gray_at(x, y) else { return 0.0 };
+        let d = 1.0 - v / 255.0;
+        if self.invert {
+            1.0 - d
+        } else {
+            d
+        }
+    }
+
+    /// The luminance (0 to 255) at the local point `(x, y)` millimetres, bilinear; `None` beside the picture.
+    pub fn gray_at(&self, x: f64, y: f64) -> Option<f32> {
         if x < 0.0 || y < 0.0 || x >= self.w || y >= self.h {
-            return 0.0;
+            return None;
         }
         let fx = (x / self.w * self.px_w as f64 - 0.5).clamp(0.0, self.px_w as f64 - 1.0);
         let fy = (y / self.h * self.px_h as f64 - 0.5).clamp(0.0, self.px_h as f64 - 1.0);
@@ -66,13 +77,7 @@ impl ImageData {
         let (x1, y1) = ((x0 + 1).min(self.px_w as usize - 1), (y0 + 1).min(self.px_h as usize - 1));
         let (tx, ty) = ((fx - x0 as f64) as f32, (fy - y0 as f64) as f32);
         let g = |x: usize, y: usize| self.gray[y * self.px_w as usize + x] as f32;
-        let v = g(x0, y0) * (1.0 - tx) * (1.0 - ty) + g(x1, y0) * tx * (1.0 - ty) + g(x0, y1) * (1.0 - tx) * ty + g(x1, y1) * tx * ty;
-        let d = 1.0 - v / 255.0;
-        if self.invert {
-            1.0 - d
-        } else {
-            d
-        }
+        Some(g(x0, y0) * (1.0 - tx) * (1.0 - ty) + g(x1, y0) * tx * (1.0 - ty) + g(x0, y1) * (1.0 - tx) * ty + g(x1, y1) * tx * ty)
     }
 }
 

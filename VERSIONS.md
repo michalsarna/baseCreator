@@ -3,6 +3,11 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.8.5
+
+- **Anything can be bent into an arc, and smoothly**: a selected text, shape, picture or group has a round handle under it. Drag it up for an arch or down for a smile; the work area shows the result and the angle while you drag (*Shift*: steps of 15°, *Esc*: back, double click: straight). *Properties* has an *Arc* slider for everything, not only for a text. The project keeps what the objects were before: their arc can be changed later, also after moving, turning or saving, and 0° brings the original objects back. Pictures can be bent too, also in the window *Bend into an arc…*.
+- **Curves look round**: a long gentle curve was drawn on the work area as a polygon. What is exported was right.
+
 ## v3.8.4
 
 - For LightCreator, MillCreator and PenCreator: **the password of a camera stays in the program**. The zip of diagnostics hides the user name and the password in the address of a camera (`http://user:password@…` and `?user=…&password=…`), and the web server no longer gives out such an address: its page shows the picture of the program instead, while the camera view is open.

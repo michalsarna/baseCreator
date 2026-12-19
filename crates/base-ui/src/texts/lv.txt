@@ -1700,3 +1700,6 @@
 1699|Atlasītās formas tiek liektas kopā kā viens gabals un kļūst par līknēm.
 1700|Projekts ir mainījies kopš šī priekšskatījuma izveides.
 1701|Jebkurš leņķis
+1702|Velciet uz augšu vai uz leju, lai atlasi izliektu lokā (Shift: pa 15°). Dubultklikšķis: taisni.
+1703|Taisni
+1704|Loku vēlāk var mainīt; 0° tās atkal iztaisno.

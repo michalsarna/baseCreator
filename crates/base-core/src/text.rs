@@ -238,17 +238,10 @@ fn middle_line(t: &TextData) -> f64 {
 }
 
 /// The box and the middle line of the text before it is bent; `None` for a text without outlines.
-fn straight_box(t: &TextData) -> Option<(crate::geom::Rect, f64)> {
+pub(crate) fn straight_box(t: &TextData) -> Option<(crate::geom::Rect, f64)> {
     let straight = TextData { bend: 0.0, ..t.clone() };
     let b = crate::bend::box_of(&contours(&straight))?;
     Some((b, middle_line(t).clamp(b.min.y, b.max.y)))
-}
-
-/// How wide the text is before it is bent, and the largest angle it can be bent by each way (down at the ends, up at the ends).
-pub fn bend_limits(t: &TextData) -> Option<(f64, f64, f64)> {
-    let (b, line) = straight_box(t)?;
-    let w = b.width();
-    Some((w, crate::bend::max_angle(w, b.max.y - line), crate::bend::max_angle(w, line - b.min.y)))
 }
 
 /// The outlines of the text bent into its arc.
@@ -320,7 +313,9 @@ mod tests {
     fn a_text_is_bent_into_an_arc() {
         let t = TextData { text: "Wesołych Świąt".into(), ..Default::default() };
         let flat = contours(&t);
-        let (w, down, up) = bend_limits(&t).unwrap();
+        let (b0, line) = straight_box(&t).unwrap();
+        let w = b0.width();
+        let (down, up) = (crate::bend::max_angle(w, b0.max.y - line), crate::bend::max_angle(w, line - b0.min.y));
         assert!(w > 20.0 && down == 360.0 && up == 360.0);
         for bend in [60.0, -60.0] {
             let b = contours(&TextData { bend, ..t.clone() });

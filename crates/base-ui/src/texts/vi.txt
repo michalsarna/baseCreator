@@ -1700,3 +1700,6 @@
 1699|Các hình đã chọn được uốn cùng nhau như một khối và trở thành đường cong.
 1700|Dự án đã thay đổi kể từ khi bản xem trước này được tạo.
 1701|Góc bất kỳ
+1702|Kéo lên hoặc xuống để uốn vùng chọn thành cung (Shift: từng bước 15°). Nhấp đúp: thẳng.
+1703|Thẳng
+1704|Có thể thay đổi cung sau; 0° làm chúng thẳng trở lại.

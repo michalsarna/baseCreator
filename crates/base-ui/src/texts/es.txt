@@ -1700,3 +1700,6 @@
 1699|Las formas seleccionadas se curvan juntas como una sola pieza y se convierten en curvas.
 1700|El proyecto ha cambiado desde que se hizo esta vista previa.
 1701|Cualquier ángulo
+1702|Arrastre hacia arriba o hacia abajo para curvar la selección en un arco (Mayús: en pasos de 15°). Doble clic: recto.
+1703|Recto
+1704|El arco se puede cambiar más tarde; 0° las vuelve a poner rectas.

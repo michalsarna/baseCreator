@@ -1700,3 +1700,6 @@
 1699	The selected shapes are bent together as one piece and become curves.
 1700	The project has changed since this preview was made.
 1701	Any angle
+1702	Drag up or down to bend the selection into an arc (Shift: steps of 15°). Double-click: straight.
+1703	Straight
+1704	The arc can be changed later; 0° makes them straight again.

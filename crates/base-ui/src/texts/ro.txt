@@ -1700,3 +1700,6 @@
 1699|Formele selectate sunt îndoite împreună, ca o singură piesă, și devin curbe.
 1700|Proiectul s-a schimbat de când a fost făcută această previzualizare.
 1701|Orice unghi
+1702|Trageți în sus sau în jos pentru a îndoi selecția în arc (Shift: în pași de 15°). Dublu clic: drept.
+1703|Drept
+1704|Arcul poate fi schimbat mai târziu; 0° le face din nou drepte.

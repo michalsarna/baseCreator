@@ -23,6 +23,18 @@ pub enum Kind {
     Text(TextData),
 }
 
+/// The outlines of a kind of shape in its own coordinates.
+pub(crate) fn contours_of(kind: &Kind) -> Vec<Contour> {
+    match kind {
+        Kind::Rect { w, h } => vec![Contour::rect(*w, *h)],
+        Kind::Ellipse { w, h } => vec![Contour::ellipse(*w, *h)],
+        Kind::Path(p) => p.iter().map(Contour::from_polyline).collect(),
+        Kind::Bezier(c) => c.clone(),
+        Kind::Image(im) => vec![Contour::rect(im.w, im.h)],
+        Kind::Text(t) => crate::text::contours(t).as_ref().clone(),
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Shape {
     pub id: u64,
@@ -44,6 +56,9 @@ pub struct Shape {
     /// areas is saved as before.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub nest_area: bool,
+    /// What the shape was before it was bent into an arc (see [`crate::bend`]). Not written for a shape that is not bent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bent: Option<Box<crate::bend::Bent>>,
 }
 
 impl Shape {
@@ -115,14 +130,7 @@ impl Shape {
     }
     /// Contours of this shape in local coordinates, as editable Bézier data.
     pub fn local_contours(&self) -> Vec<Contour> {
-        match &self.kind {
-            Kind::Rect { w, h } => vec![Contour::rect(*w, *h)],
-            Kind::Ellipse { w, h } => vec![Contour::ellipse(*w, *h)],
-            Kind::Path(p) => p.iter().map(Contour::from_polyline).collect(),
-            Kind::Bezier(c) => c.clone(),
-            Kind::Image(im) => vec![Contour::rect(im.w, im.h)],
-            Kind::Text(t) => crate::text::contours(t).as_ref().clone(),
-        }
+        contours_of(&self.kind)
     }
     pub fn is_image(&self) -> bool {
         matches!(self.kind, Kind::Image(_))
@@ -135,7 +143,9 @@ impl Shape {
         }
         let xf = self.xf;
         let cs: Vec<Contour> = self.local_contours().iter().map(|c| c.transformed(&xf)).collect();
-        self.kind = Kind::Bezier(cs);
+        let kind = Kind::Bezier(cs);
+        self.bent = self.bent_moved(&kind);
+        self.kind = kind;
         self.xf = Xf::IDENTITY;
     }
     /// Convert any shape into a generic path (baking the transform in).
@@ -145,6 +155,7 @@ impl Shape {
         }
         let polys = self.polys();
         self.kind = Kind::Path(polys);
+        self.bent = None;
         self.xf = Xf::IDENTITY;
     }
 }
@@ -210,7 +221,7 @@ impl Scene {
     pub fn add(&mut self, layer: usize, kind: Kind, xf: Xf) -> u64 {
         let id = self.next_id;
         self.next_id += 1;
-        self.shapes.push(Shape { id, layer, kind, xf, group: None, groups_in: Default::default(), locked: false, nest_area: false });
+        self.shapes.push(Shape { id, layer, kind, xf, group: None, groups_in: Default::default(), locked: false, nest_area: false, bent: None });
         id
     }
     pub fn add_shape(&mut self, mut s: Shape) -> u64 {

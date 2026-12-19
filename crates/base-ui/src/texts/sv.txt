@@ -1700,3 +1700,6 @@
 1699|De markerade formerna böjs tillsammans som ett stycke och blir kurvor.
 1700|Projektet har ändrats sedan den här förhandsvisningen gjordes.
 1701|Valfri vinkel
+1702|Dra uppåt eller nedåt för att böja markeringen till en båge (Skift: i steg om 15°). Dubbelklicka: rakt.
+1703|Rakt
+1704|Bågen kan ändras senare; 0° gör dem raka igen.

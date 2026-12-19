@@ -1700,3 +1700,6 @@
 1699|Odabrani oblici savijaju se zajedno kao jedan komad i postaju krivulje.
 1700|Projekt se promijenio otkad je napravljen ovaj pregled.
 1701|Bilo koji kut
+1702|Povucite gore ili dolje kako biste savili odabir u luk (Shift: u koracima od 15°). Dvostruki klik: ravno.
+1703|Ravno
+1704|Luk se može promijeniti kasnije; 0° ih ponovno ispravlja.

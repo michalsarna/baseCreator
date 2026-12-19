@@ -1700,3 +1700,6 @@
 1699|Valitud kujundid painutatakse koos ühe tükina ja neist saavad kõverad.
 1700|Projekt on pärast selle eelvaate tegemist muutunud.
 1701|Mis tahes nurk
+1702|Lohistage üles või alla, et painutada valik kaareks (Shift: 15° sammuga). Topeltklõps: sirge.
+1703|Sirge
+1704|Kaart saab hiljem muuta; 0° teeb need jälle sirgeks.

@@ -1700,3 +1700,6 @@
 1699|Lúbtar na cruthanna roghnaithe le chéile mar phíosa amháin agus déantar cuair díobh.
 1700|Tá an tionscadal athraithe ó rinneadh an réamhamharc seo.
 1701|Uillinn ar bith
+1702|Tarraing suas nó síos chun an roghnúchán a lúbadh ina stua (Shift: céimeanna 15°). Déchliceáil: díreach.
+1703|Díreach
+1704|Is féidir an stua a athrú níos déanaí; déanann 0° díreach arís iad.

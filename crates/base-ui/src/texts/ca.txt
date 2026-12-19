@@ -1700,3 +1700,6 @@
 1699|Les formes seleccionades es corben juntes com una sola peça i es converteixen en corbes.
 1700|El projecte ha canviat des que es va fer aquesta previsualització.
 1701|Qualsevol angle
+1702|Arrossegueu amunt o avall per corbar la selecció en un arc (Maj: en passos de 15°). Doble clic: recte.
+1703|Recte
+1704|L'arc es pot canviar més tard; 0° les torna a fer rectes.
