@@ -10,6 +10,7 @@ a tag can be made only for LightCreator, MillCreator and PenCreator. Here is wha
 - **Bend into an arc…** (*Arrange* menu, right bar, right-click menu): bends the selection into an arch or a smile by an angle or a radius, shown on the work area before *Apply*. A text selected alone stays a text, with its *Arc* in Properties next to the font; other shapes and groups are bent together as one piece and become curves. An older program shows a bent text straight.
 - **Node edit, key I**: with the pointer on the line the new node comes under the pointer, also when nothing is selected. Beside the line it goes in the middle of the segment, as before.
 - **Ctrl+U** (⌘U on a Mac) ungroups too, as Ctrl+Shift+G does.
+- **Groups keep their shape when they are aligned**: *Align* and *Centre on each other* move a whole group as one object, also together with other groups and objects; until now *Align* moved every shape inside it. A single group is aligned to the work area. A group with a locked object stays where it is. The grid and circular arrays and *Copy along path…* copy a group as a group.
 - *Centre on each other*, *Nest shapes…* and *Nest into the area* count a group picked in the tree as one object. Grouping what is one group already no longer makes a step to undo.
 
 ## v3.7.9

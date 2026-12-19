@@ -95,11 +95,14 @@ fn limits<H: EditorHost + ?Sized>(h: &H) -> Option<(f64, f64, f64)> {
 
 /// Where the window opens: at the lower edge of the canvas, or at the upper one when the selection is in the lower half, so that it
 /// does not cover what is being bent.
-fn place<H: EditorHost + ?Sized>(h: &H) -> egui::Pos2 {
+///
+/// A window keeps the place it was moved to, so each edge has a window of its own (the first value).
+fn place<H: EditorHost + ?Sized>(h: &H) -> (&'static str, egui::Pos2) {
     let o = h.ed().canvas_origin;
     let (w, high) = h.ed().canvas_avail;
     let low = h.sel_bounds().is_some_and(|b| h.w2s(o, b.center()).y - o.y > high / 2.0);
-    o + egui::vec2((w - 380.0).max(0.0) / 2.0, if low { 12.0 } else { (high - 250.0).max(0.0) })
+    let x = (w - 380.0).max(0.0) / 2.0;
+    if low { ("w_bend_top", o + egui::vec2(x, 12.0)) } else { ("w_bend", o + egui::vec2(x, (high - 250.0).max(0.0))) }
 }
 
 /// The window.
@@ -122,7 +125,8 @@ pub fn window<H: EditorHost + ?Sized>(h: &mut H, ctx: &egui::Context) {
     let text_alone = matches!(parts(h)[..], [Shape { kind: Kind::Text(_), .. }]);
     let (mut stays, mut go) = (true, false);
     let title = tr("Bend into an arc…").trim_end_matches('…');
-    crate::window::popup_at(ctx, "w_bend", title, [360.0, 190.0], Some(place(h)), &mut stays, |_| {}, |ui| {
+    let (id, pos) = place(h);
+    crate::window::popup_at(ctx, id, title, [360.0, 190.0], Some(pos), &mut stays, |_| {}, |ui| {
         let (down, up) = (down.floor(), up.floor());
         d.angle = d.angle.clamp(-up, down);
         egui::Grid::new("bend_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {

@@ -1702,3 +1702,71 @@ fn the_selection_is_bent_into_an_arc() {
     draw(&mut h, vec![]);
     assert!(h.ed.bend.is_none(), "closed when nothing can be bent");
 }
+
+/// A whole group is one object to the commands that place objects: what lies in it keeps its place in it.
+#[test]
+fn a_group_is_aligned_and_copied_as_one_object() {
+    let mut h = Host::default();
+    let v: Vec<u64> = [(10.0, 0.0, 10.0), (14.0, 20.0, 30.0), (60.0, 5.0, 8.0), (90.0, 40.0, 4.0), (120.0, 80.0, 20.0)].iter().map(|(x, y, w)| h.scene.add(0, Kind::Rect { w: *w, h: 10.0 }, Xf::translate(*x, *y))).collect();
+    h.ed.sel = v[0..2].to_vec();
+    h.group_selection();
+    h.ed.sel = v[2..4].to_vec();
+    h.group_selection();
+    let start = h.scene.clone();
+    let min = |h: &Host, id: u64| h.scene.shape(id).unwrap().bounds().unwrap().min;
+    let same_inside = |h: &Host| {
+        for p in [[v[0], v[1]], [v[2], v[3]]] {
+            let step = |s: &Scene| {
+                let at = |id: u64| s.shape(id).unwrap().bounds().unwrap().min;
+                Pt::new(at(p[1]).x - at(p[0]).x, at(p[1]).y - at(p[0]).y)
+            };
+            assert!(step(&h.scene).dist(step(&start)) < 1e-9, "the group is as it was inside");
+        }
+    };
+    let centre = |h: &Host, ids: &[u64]| h.scene.bounds_of(ids).unwrap().center();
+    for mode in 0..6 {
+        h.scene = start.clone();
+        h.ed.sel = v.clone();
+        h.align(mode);
+        same_inside(&h);
+        if mode == 1 {
+            assert!((centre(&h, &v[0..2]).x - centre(&h, &v[2..4]).x).abs() < 1e-9 && (centre(&h, &v[0..2]).x - centre(&h, &v[4..]).x).abs() < 1e-9, "on one line");
+        }
+    }
+    // One group alone goes to the edge of the work area, as a single object does.
+    h.scene = start.clone();
+    h.ed.sel = v[0..2].to_vec();
+    h.align(0);
+    assert!(h.scene.bounds_of(&v[0..2]).unwrap().min.x.abs() < 1e-9);
+    same_inside(&h);
+    // A shape picked inside a group is moved alone.
+    h.scene = start.clone();
+    h.ed.sel = vec![v[1]];
+    h.align(0);
+    assert!(min(&h, v[1]).x.abs() < 1e-9 && min(&h, v[0]) == start.shape(v[0]).unwrap().bounds().unwrap().min);
+    // A locked shape holds its group.
+    h.scene = start.clone();
+    h.scene.shape_mut(v[0]).unwrap().locked = true;
+    h.ed.sel = v.clone();
+    h.align(2);
+    assert_eq!(min(&h, v[1]), start.shape(v[1]).unwrap().bounds().unwrap().min);
+    same_inside(&h);
+    // The copies of a circular array that do not turn: the group is moved as one, and every copy is a group of its own.
+    for turn in [false, true] {
+        h.scene = start.clone();
+        h.ed.sel = v[0..4].to_vec();
+        h.circle_array(4, 360.0, turn);
+        assert_eq!(h.scene.shapes.len(), 5 + 12);
+        let mut groups = std::collections::HashSet::new();
+        for c in h.scene.shapes[5..].chunks(2) {
+            assert!(c[0].group.is_some() && c[0].group == c[1].group && groups.insert(c[0].group));
+            let d = c[0].bounds().unwrap().center().dist(c[1].bounds().unwrap().center());
+            assert!([(v[0], v[1]), (v[2], v[3])].iter().any(|(a, b)| (d - start.shape(*a).unwrap().bounds().unwrap().center().dist(start.shape(*b).unwrap().bounds().unwrap().center())).abs() < 1e-6), "{d}");
+        }
+    }
+    h.scene = start.clone();
+    h.ed.sel = v[0..2].to_vec();
+    h.grid_array(2, 1, 100.0, 0.0);
+    let copy = &h.scene.shapes[5..];
+    assert!(copy.len() == 2 && copy[0].group.is_some() && copy[0].group == copy[1].group && copy[0].group != h.scene.shape(v[0]).unwrap().group);
+}

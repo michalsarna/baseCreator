@@ -215,7 +215,7 @@ pub fn section<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
             h.checkpoint();
         }
         h.ed_mut().text_changed_at = now;
-        h.ed_mut().text_default = TextData { text: h.ed().text_default.text.clone(), ..t.clone() };
+        h.ed_mut().text_default = TextData { text: h.ed().text_default.text.clone(), bend: 0.0, ..t.clone() };
         if let Some(s) = h.scene_mut().unlocked_mut(id) {
             s.kind = Kind::Text(t);
         }
