@@ -27,7 +27,8 @@ impl<S> Default for PreviewHold<S> {
 }
 
 impl<S> PreviewHold<S> {
-    /// Make the preview again the next time it is drawn: its tab was clicked, *Refresh* pressed, a test of the job started.
+    /// Make the preview again the next time it is drawn: the person went to it (`Panes::take_gone_to`), pressed *Refresh* or its button,
+    /// or started a test of the job.
     pub fn refresh(&mut self) {
         self.due = true;
     }
@@ -71,15 +72,16 @@ impl<S> PreviewHold<S> {
     /// The title line of the preview; with `stale` it says that the project has changed since, with a button that makes the preview
     /// again.
     pub fn title(&mut self, ui: &mut egui::Ui, stale: bool) {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(tr("Preview")).strong());
             if stale {
                 ui.add_space(8.0);
-                ui.label(RichText::new(tr("The project has changed since this preview was made.")).color(theme::text_dim()));
+                // The button first: a narrow pane shows it whole, and the text goes on below.
                 if ui.small_button(tr("Refresh")).clicked() {
                     self.refresh();
                     ui.ctx().request_repaint();
                 }
+                ui.label(RichText::new(tr("The project has changed since this preview was made.")).color(theme::text_dim()));
             }
         });
     }

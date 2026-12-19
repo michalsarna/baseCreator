@@ -99,14 +99,14 @@ pub struct Panes {
     /// The active drawing the last time the layout looked, to show its tab when it changes.
     #[serde(skip)]
     seen_active: Option<usize>,
-    /// The tab that was clicked last, until [`Panes::take_clicked`].
+    /// The tab that was gone to last, until [`Panes::take_gone_to`].
     #[serde(skip)]
-    clicked: Option<Content>,
+    gone_to: Option<Content>,
 }
 
 impl Default for Panes {
     fn default() -> Panes {
-        Panes { dir: Dir::Beside, panes: vec![Pane::new(vec![])], windows: vec![], focus: 0, seen_active: None, clicked: None }
+        Panes { dir: Dir::Beside, panes: vec![Pane::new(vec![])], windows: vec![], focus: 0, seen_active: None, gone_to: None }
     }
 }
 
@@ -143,9 +143,10 @@ impl Panes {
         !matches!(pane.and_then(|p| p.shown()), Some(c) if !matches!(c, Content::Doc(_)))
     }
 
-    /// The tab clicked since the last call, also one that was in front of its pane already (a click on the preview makes it again).
-    pub fn take_clicked(&mut self) -> Option<Content> {
-        self.clicked.take()
+    /// The tab the person went to since the last call: it was clicked (also when it was in front of its pane already), or the person
+    /// pressed in its pane or went to its window after another one. The preview is made again then.
+    pub fn take_gone_to(&mut self) -> Option<Content> {
+        self.gone_to.take()
     }
 
     /// The button of a tab that is open (*Preview…*, *Camera view*): the tab comes to the front when it is not there or when another
@@ -154,8 +155,10 @@ impl Panes {
         if self.windows.iter().any(|w| w.content == c) {
             return crate::window::close_or_raise(ctx, window_id(c));
         }
-        // In a pane: in use when its tab is shown in the pane used last. A tab that is nowhere has nothing to bring to the front.
-        self.panes.get(self.focus).and_then(|p| p.shown()) == Some(c) || !self.select(c)
+        // In a pane: in use when its tab is shown in the pane used last and no window was used since. A tab that is nowhere has
+        // nothing to bring to the front.
+        let shown = self.panes.get(self.focus).and_then(|p| p.shown()) == Some(c);
+        !self.select(c) || (crate::window::main_window_in_front(ctx) && shown)
     }
 
     /// Show the tab (in its pane) and make its pane the one used last. `false` when the tab is not in a pane.
@@ -526,7 +529,7 @@ impl Panes {
                             self.panes[i].sel = j;
                             self.panes[i].view = None;
                             self.focus = i;
-                            self.clicked = Some(*c);
+                            self.gone_to = Some(*c);
                             if let Content::Doc(slot) = c {
                                 event = PaneEvent::Activate(*slot);
                             }
@@ -609,6 +612,9 @@ impl Panes {
             // in front of it); not a press on a menu or a window that lies over it.
             let pressed_here = ui.input(|inp| inp.pointer.any_pressed().then(|| inp.pointer.interact_pos()).flatten()).is_some_and(|at| body.contains(at) && ui.ctx().layer_id_at(at).is_none_or(|l| l == ui.layer_id()));
             if pressed_here {
+                if self.focus != i {
+                    self.gone_to = self.panes[i].shown();
+                }
                 self.focus = i;
             }
             // The body: what the shown tab shows.
@@ -678,6 +684,7 @@ impl Panes {
             let mut view = self.windows[i].view.take();
             let mut seen: Option<([f32; 2], [f32; 2])> = None;
             let id = window_id(content);
+            let in_use = crate::window::in_use(ctx, id);
             ctx.show_viewport_immediate(id, builder, |ctx, _class| {
                 // The same bar, edges and square corners as the main window.
                 if crate::window::own_window(ctx, &title, logo.as_ref(), egui::vec2(320.0, 240.0)) {
@@ -706,6 +713,9 @@ impl Panes {
                 }
             });
             self.windows[i].view = view;
+            if !in_use && crate::window::in_use(ctx, id) {
+                self.gone_to = Some(content);
+            }
             if let Some((pos, size)) = seen {
                 self.windows[i].pos = Some(pos);
                 self.windows[i].size = size;
@@ -768,18 +778,35 @@ mod tests {
         p.pop_out(Preview);
         assert!(!p.close_or_raise(&ctx, Preview));
         assert!(p.close_or_raise(&ctx, Preview));
-        // A press in the main window ends that, but the button that is pressed still knows what was in front.
-        let mut seen = vec![];
-        for pressed in [Some(true), Some(false), None] {
-            let events = pressed.map(|pressed| egui::Event::PointerButton { pos: egui::pos2(5.0, 5.0), button: egui::PointerButton::Primary, pressed, modifiers: Default::default() }).into_iter().collect();
-            let mut out = ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| {
-                crate::window::window_edges(ui.ctx());
-                seen.push(crate::window::was_used_last(ui.ctx(), window_id(Preview)));
-            });
-            out.textures_delta.clear();
+        // The button pressed in the main window still knows that the window was in front, also when the press and the release come in one
+        // frame (a tap); once the window is drawn no more it is forgotten.
+        let click = |down| egui::Event::PointerButton { pos: egui::pos2(5.0, 5.0), button: egui::PointerButton::Primary, pressed: down, modifiers: Default::default() };
+        for frames in [vec![vec![click(true), click(false)]], vec![vec![click(true)], vec![click(false)]]] {
+            for (again, close) in [(false, true), (true, false)] {
+                if !again {
+                    p.close_or_raise(&ctx, Preview);
+                }
+                let mut got = None;
+                for events in frames.clone() {
+                    let mut out = ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| {
+                        crate::window::window_edges(ui.ctx());
+                        if ui.input(|i| i.pointer.any_released()) {
+                            got = Some(p.close_or_raise(ui.ctx(), Preview));
+                        }
+                    });
+                    out.textures_delta.clear();
+                }
+                assert_eq!(got, Some(close));
+            }
         }
-        assert_eq!(seen, [false, true, false]);
-        assert!(!p.close_or_raise(&ctx, Preview), "used no more");
+        // A tab in a pane is not in front while a window is the one used last.
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| crate::window::window_edges(ui.ctx()));
+        out.textures_delta.clear();
+        p.windows.clear();
+        p.panes[0].tabs.push(Preview);
+        p.select(Preview);
+        assert!(!p.close_or_raise(&ctx, Preview), "the window was used last");
+        assert!(p.close_or_raise(&ctx, Preview));
     }
 
     #[test]
@@ -939,6 +966,7 @@ mod tests {
         let mut p = with(&[Doc(0), Preview]);
         p.split_off_one();
         assert_eq!(p.layout(), vec![vec![Doc(0)], vec![Preview]]);
+        p.select(Doc(0));
         let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000.0, 600.0));
         let mut frame = |p: &mut Panes, events: Vec<egui::Event>| {
             ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
@@ -954,6 +982,7 @@ mod tests {
             frame(&mut p, vec![egui::Event::PointerMoved(at), press(true)]);
             frame(&mut p, vec![press(false)]);
             assert_eq!(p.focus, pane, "a press at x = {x}");
+            assert_eq!(p.take_gone_to(), Some([Doc(0), Preview][pane]));
             assert_eq!(p.drawing_in_front(), pane == 0);
         }
     }
