@@ -1634,32 +1634,41 @@ fn no_more_than_thirty_groups_lie_one_in_another() {
     assert!(h.status.contains("30"), "{}", h.status);
 }
 
-/// The tab of the groups goes when nothing grouped is selected and comes back when it was shown, unless another was chosen.
+/// The tab of the groups comes forward when a group is selected or made, and gives way to the tab that was there before when none
+/// is selected any more.
 #[test]
-fn the_tab_of_the_groups_comes_back_with_the_next_group() {
-    use group_tree::{follow, group_selected, Go};
+fn the_tab_of_the_groups_comes_forward_with_a_group() {
+    use group_tree::{follow, group_selected, TAB_ID};
     let (mut h, a, b) = host_with_two_rects();
     h.ed.sel = vec![a];
     assert!(!group_selected(&h));
+    assert_eq!(follow(&mut h, "layers"), None);
     h.ed.sel = vec![a, b];
+    assert_eq!(follow(&mut h, "layers"), None, "no group yet");
     h.group_selection();
+    assert!(group_selected(&h));
+    assert_eq!(follow(&mut h, "layers"), Some(TAB_ID), "a group was made");
+    assert_eq!(follow(&mut h, TAB_ID), None);
+    assert_eq!(follow(&mut h, "device"), None, "another tab was chosen: it stays");
+    assert_eq!(follow(&mut h, "device"), None);
+    h.ed.sel.clear();
+    assert_eq!(follow(&mut h, "device"), None);
+    h.ed.sel = vec![a, b];
+    assert_eq!(follow(&mut h, "layers"), Some(TAB_ID), "selected again");
     h.ed.sel = vec![b];
-    assert!(group_selected(&h), "one shape of a group is enough");
-    assert_eq!(follow(&mut h, false, true), None, "the tab does not push itself forward");
-    assert_eq!(follow(&mut h, true, false), None);
+    assert_eq!(follow(&mut h, TAB_ID), None, "a part of the same group, picked in the tree");
     h.ed.sel.clear();
-    assert_eq!(follow(&mut h, true, false), Some(Go::Properties));
-    assert_eq!(follow(&mut h, false, true), None);
+    assert_eq!(follow(&mut h, TAB_ID), Some("layers"), "back to the tab from before");
+    // A group of groups is another group.
+    let c = h.scene.add(0, Kind::Rect { w: 5.0, h: 5.0 }, Xf::translate(50.0, 0.0));
     h.ed.sel = vec![a, b];
-    assert_eq!(follow(&mut h, false, true), Some(Go::Groups));
-    assert_eq!(follow(&mut h, true, false), None);
-    h.ed.sel.clear();
-    assert_eq!(follow(&mut h, true, false), Some(Go::Properties));
-    assert_eq!(follow(&mut h, false, false), None, "another tab was chosen");
-    h.ed.sel = vec![a, b];
-    assert_eq!(follow(&mut h, false, true), None);
+    assert_eq!(follow(&mut h, "layers"), Some(TAB_ID));
+    h.ed.sel = vec![a, b, c];
+    h.group_selection();
+    assert_eq!(follow(&mut h, "properties"), Some(TAB_ID));
     h.ed.locked = true;
     assert!(!group_selected(&h));
+    assert_eq!(follow(&mut h, TAB_ID), Some("properties"));
 }
 
 /// A text alone is bent as a text; several shapes are bent as one piece into curves and keep their groups and layers.

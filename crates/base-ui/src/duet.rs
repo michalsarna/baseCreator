@@ -74,6 +74,8 @@ pub fn upload(host: &str, name: &str, gcode: &str) -> Result<(), String> {
     if !valid_host(host) {
         return Err("the address of the board is not valid".into());
     }
+    // A long program must not be cut by the computer going to sleep.
+    let _awake = crate::keep_awake::KeepAwake::start("A job is being sent to the machine");
     let path = format!("0:/gcodes/{}", file_name(name));
     let resp = agent(120).post(&format!("http://{host}/rr_upload?name={}", encode(&path))).send(gcode.as_bytes()).map_err(|e| e.to_string())?;
     let body = text(resp)?;
