@@ -9,15 +9,14 @@ use base_core::scene::Kind;
 use base_core::text::TextData;
 use egui::RichText;
 
-/// Put a text on the active layer, with its top-left corner at `at`, select it and open the field to type in. It takes the
+/// Put a text without letters on the active layer, with its top-left corner at `at`, select it and type in it there. It takes the
 /// settings of the text changed last.
 pub fn place<H: EditorHost>(h: &mut H, at: Pt) {
     h.checkpoint();
     let layer = h.ed().active_layer;
-    let text = h.ed().text_default.clone();
+    let text = TextData { text: String::new(), ..h.ed().text_default.clone() };
     let id = h.scene_mut().add(layer, Kind::Text(text), Xf::translate(at.x, at.y));
-    h.ed_mut().sel = vec![id];
-    h.ed_mut().focus_text = true;
+    super::text_edit::start(h, id, true);
     h.touch();
     h.show_properties_tab();
 }
@@ -136,12 +135,6 @@ pub fn section<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
     ui.separator();
     section_title(ui, "type", &tr("Text"));
     let r = ui.add(egui::TextEdit::multiline(&mut t.text).desired_rows(3).desired_width(f32::INFINITY));
-    if h.ed().focus_text {
-        r.request_focus();
-        // The section is at the end of the tab: the field may be out of sight.
-        r.scroll_to_me(None);
-        h.ed_mut().focus_text = false;
-    }
     let mut undo_point = r.gained_focus();
     egui::Grid::new("text_props").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
         ui.label(tr("Font"));
@@ -209,18 +202,26 @@ pub fn section<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
         return;
     }
     if t != orig {
-        // One undo step per burst of editing: the first change after the field got the focus, or after a pause.
-        let now = ui.input(|i| i.time);
-        if undo_point || now - h.ed().text_changed_at > 0.8 {
-            h.checkpoint();
-        }
-        h.ed_mut().text_changed_at = now;
-        h.ed_mut().text_default = TextData { text: h.ed().text_default.text.clone(), bend: 0.0, ..t.clone() };
-        if let Some(s) = h.scene_mut().unlocked_mut(id) {
-            s.kind = Kind::Text(t);
-        }
-        h.touch();
+        change(h, id, t, undo_point, ui.input(|i| i.time));
     }
+}
+
+/// Make the text `id` into `t`. One step of undo for each burst of typing: at the first change after the field got
+/// the keyboard (`undo_point`) or after a pause. A text that was just put there has its step already.
+pub(crate) fn change<H: EditorHost + ?Sized>(h: &mut H, id: u64, t: TextData, undo_point: bool, now: f64) {
+    let fresh = h.ed().text_edit.as_ref().is_some_and(|e| e.id == id && e.fresh);
+    if !fresh && (undo_point || now - h.ed().text_changed_at > 0.8) {
+        h.checkpoint();
+    }
+    if let Some(e) = h.ed_mut().text_edit.as_mut().filter(|e| e.id == id && !t.text.trim().is_empty()) {
+        e.fresh = false;
+    }
+    h.ed_mut().text_changed_at = now;
+    h.ed_mut().text_default = TextData { text: String::new(), bend: 0.0, ..t.clone() };
+    if let Some(s) = h.scene_mut().unlocked_mut(id) {
+        s.kind = Kind::Text(t);
+    }
+    h.touch();
 }
 
 #[cfg(test)]

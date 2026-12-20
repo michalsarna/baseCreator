@@ -78,6 +78,8 @@ pub struct Shared {
     pub access: Mutex<String>,
     /// The name of the program, on the page and in the question of the browser.
     pub app: Mutex<String>,
+    /// A mouse button is held in the window: something may be being dragged.
+    pub held: std::sync::atomic::AtomicBool,
 }
 /// The longest access phrase.
 pub const MAX_ACCESS: usize = 100;

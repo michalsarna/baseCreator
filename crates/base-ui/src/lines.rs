@@ -124,6 +124,25 @@ impl Lines {
     }
 }
 
+/// Can these lines be drawn dashed, or would it be more dashes than a smooth picture has room for? Every dash is a shape of its own;
+/// thousands of them hold up the dragging of what lies among them, and so close together they are not seen as dashes anyway.
+pub fn few_dashes<'a>(clip: Rect, lines: impl IntoIterator<Item = &'a [Pos2]>, dash: f32, gap: f32) -> bool {
+    let reach = clip.width() + clip.height();
+    let mut room = 1500.0;
+    for pts in lines {
+        for w in pts.windows(2) {
+            if Rect::from_two_pos(w[0], w[1]).intersects(clip) {
+                // A piece shorter than a dash is a shape too.
+                room -= (w[0].distance(w[1]).min(reach) / (dash + gap)).max(0.1);
+            }
+        }
+        if room < 0.0 {
+            return false;
+        }
+    }
+    true
+}
+
 /// A dashed line with the dashes in `clip` only: zoomed in far, a side of a frame is a million pixels long and a hundred thousand
 /// dashes. The dashes stay where they are when the picture is moved.
 pub fn dashed(clip: Rect, pts: &[Pos2], stroke: Stroke, dash: f32, gap: f32) -> Vec<Shape> {
@@ -182,6 +201,18 @@ mod tests {
         assert!(!dashed(clip, &[Pos2::new(-100.0, 300.0), Pos2::new(400.0, 900.0)], st, 5.0, 4.0).is_empty(), "a slanted one that crosses the corner");
     }
     use egui::Color32;
+
+    /// A few frames are dashed, thousands are not; what is out of sight does not count.
+    #[test]
+    fn thousands_of_dashes_are_not_made() {
+        let clip = Rect::from_min_size(Pos2::ZERO, egui::vec2(800.0, 600.0));
+        let frame = |x: f32| vec![Pos2::new(x, 10.0), Pos2::new(x + 100.0, 10.0), Pos2::new(x + 100.0, 90.0), Pos2::new(x, 90.0), Pos2::new(x, 10.0)];
+        let many: Vec<Vec<Pos2>> = (0..400).map(|i| frame(i as f32)).collect();
+        assert!(few_dashes(clip, many[..5].iter().map(|v| &v[..]), 4.0, 3.0));
+        assert!(!few_dashes(clip, many.iter().map(|v| &v[..]), 4.0, 3.0));
+        let away: Vec<Vec<Pos2>> = (0..400).map(|i| frame(2000.0 + i as f32)).collect();
+        assert!(few_dashes(clip, away.iter().map(|v| &v[..]), 4.0, 3.0));
+    }
 
     /// Moves that follow each other are one polyline; a straight run is one piece, the corners stay, points that are too close are
     /// left out and what is out of sight is not drawn.

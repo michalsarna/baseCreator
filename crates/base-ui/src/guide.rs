@@ -79,7 +79,7 @@ const EN: Shared = Shared {
     text_camera: Section {
         title: "Text, pictures and import",
         lines: &[
-            "Text tool: click on the work area, then type in the Properties tab. Choose the font, size, style and spacing; Convert to curves turns text into editable shapes.",
+            "Text tool: click on the work area and type there, where the cursor blinks; the Properties tab has the font, size, style and spacing. A double click on a text opens it again, Esc ends the typing, and a text without letters goes with the next tool. Convert to curves turns text into editable shapes.",
             "File > Import brings in pictures, SVG, Illustrator / PDF / EPS / VectorCraft, DXF, LightBurn projects and UGS designs. File > Export writes SVG and PLT / DXF. A picture opens a window with rotate, flip, brightness, contrast, gamma, auto levels, negative and size; Arrange > Adjust image… changes it later, and Arrange > Trace image… turns it into outlines. Negative image is also in Properties of a selected picture.",
             "View > Overlay from… puts a photo under the drawing, or the live picture of the camera when the device has one; drag its four corners onto the material. View > Show camera overlay shows or hides it. It is saved with the project.",
         ],
@@ -87,7 +87,7 @@ const EN: Shared = Shared {
     text_background: Section {
         title: "Text, pictures and import",
         lines: &[
-            "Text tool: click on the work area, then type in the Properties tab. Choose the font, size, style and spacing; Convert to curves turns text into editable shapes.",
+            "Text tool: click on the work area and type there, where the cursor blinks; the Properties tab has the font, size, style and spacing. A double click on a text opens it again, Esc ends the typing, and a text without letters goes with the next tool. Convert to curves turns text into editable shapes.",
             "File > Import brings in pictures, SVG, Illustrator / PDF / EPS / VectorCraft, DXF, LightBurn projects and UGS designs. File > Export writes SVG and PLT / DXF. A picture opens a window with rotate, flip, brightness, contrast, gamma, auto levels, negative and size; Arrange > Adjust image… changes it later, and Arrange > Trace image… turns it into outlines. Negative image is also in Properties of a selected picture.",
             "View > Background picture… puts a photo or a plan under the drawing; drag its four corners onto the corners of the page. It is saved with the project.",
         ],
@@ -140,7 +140,7 @@ const PL: Shared = Shared {
             "Rozmieść > Rozmieść kształty (nesting)… układa zaznaczone kształty w obszarze roboczym. Z opcją Według prawdziwych obrysów mała część trafia w otwór dużej, a L w róg innej. W programie dla maszyny z opcją Co się nie mieści, idzie na nowe arkusze reszta otwiera się jako nowe rysunki na osobnych kartach, z tymi samymi warstwami, do zapisania i wycięcia po kolei.",
             "Prawy przycisk myszy na prostokącie daje Zamień w obszar grupowania: prostokąt staje się miejscem do upakowania kształtów, rysowanym zieloną przerywaną linią, nigdy niewypalanym, niefrezowanym ani nierysowanym i pomijanym w każdym eksporcie. Zaznacz kształty i kliknij Upakuj w obszarze grupowania na dole prawej belki: zmieści się tam jak najwięcej z nich, według prawdziwych obrysów i z ominięciem tego, co już tam leży, z odstępem z okna Rozmieść kształty (nesting)… i, o ile Obracanie w tym oknie nie mówi inaczej, obrócone o dowolny kąt, jeśli dzięki temu zmieści się ich więcej; reszta zostaje zaznaczona na swoim miejscu. Obszary mają numery w kolejności utworzenia; gdy jest ich kilka, okno pyta, który wypełnić (można też zaznaczyć obszar razem z kształtami). Tym samym prawym przyciskiem obszar wraca do bycia prostokątem.",
             "Grupy można grupować ponownie, do 30 jedna w drugiej; Rozgrupuj rozdziela tylko grupę utworzoną jako ostatnią. Gdy zaznaczony jest obiekt z grupy, karta Grupy pokazuje drzewo jego grup: kliknij w nim grupę lub obiekt, aby zaznaczyć i zmieniać tylko ten element, a dwukrotnie grupę, aby ją nazwać.",
-            "Wygnij w łuk… w menu Rozmieść (także na prawej belce i pod prawym przyciskiem myszy) wygina zaznaczenie, na przykład napis wokół koła: ustaw kąt albo promień i zobacz wynik na obszarze roboczym, zanim klikniesz Zastosuj. Tekst zaznaczony sam pozostaje tekstem, a jego łuk jest w karcie Właściwości; inne kształty są wyginane razem i stają się krzywymi.",
+            "Okrągły uchwyt pod zaznaczeniem wygina je w łuk, na przykład napis wokół koła: przeciągnij go w górę (łuk) albo w dół (uśmiech); Shift zmienia kąt co 15°, a podwójne kliknięcie prostuje. Ten sam łuk ustawia suwak we Właściwościach, a kąt lub promień okno Wygnij w łuk… w menu Rozmieść (także na prawej belce i pod prawym przyciskiem). Tekst zaznaczony sam pozostaje tekstem; pozostałe kształty są wyginane razem i stają się krzywymi, a obrazek pozostaje obrazkiem. Łuk można później zmienić, a 0° przywraca to, co było.",
             "Edycja węzłów: przycisk na palecie (N) albo dwukrotne kliknięcie kształtu; cliparty z galerii też można edytować, a tekst trzeba najpierw zamienić na krzywe. Przeciągaj węzły i uchwyty Béziera, dwukrotne kliknięcie odcinka dodaje węzeł, Delete usuwa węzły. Pasek na obszarze roboczym przełącza węzły między narożnikiem a gładkim, robi odcinki prostymi lub krzywymi, otwiera lub zamyka ścieżkę i zaokrągla zaznaczone rogi. Klawisze edycji węzłów: D usuwa, I wstawia węzeł (pod kursorem, gdy jest on na linii, inaczej w połowie odcinka), L na linię, S na krzywą, C narożnik, R zaokrągla, B rozdziela ścieżkę w węźle. Węzeł upuszczony na inny łączy się z nim: koniec ścieżki na jej drugim końcu ją zamyka, węzeł na sąsiednim zlewa się z nim, a koniec na końcu innej ścieżki tworzy jedną ścieżkę.",
             "Zaokrąglanie rogów zamienia ostre proste narożniki na łuki o podanym promieniu; przy zaznaczonych dwóch prostych łączy je zaokrąglonym narożnikiem. Zbyt duży promień jest ograniczany do tego, co się mieści.",
             "Zablokowanych obiektów nie można przesuwać, edytować ani usuwać, ale można je zaznaczać i kopiować; kopia nie jest zablokowana.",
@@ -149,7 +149,7 @@ const PL: Shared = Shared {
     text_camera: Section {
         title: "Tekst, obrazy i import",
         lines: &[
-            "Narzędzie tekstu: kliknij na obszarze roboczym i wpisz tekst na karcie Właściwości. Wybierz czcionkę, rozmiar, styl i odstępy; Zamień na krzywe robi z tekstu edytowalne kształty.",
+            "Narzędzie tekstu: kliknij na obszarze roboczym i pisz tam, gdzie miga kursor; czcionka, rozmiar, styl i odstępy są na karcie Właściwości. Podwójne kliknięcie otwiera tekst ponownie, Esc kończy pisanie, a tekst bez liter znika po wybraniu innego narzędzia. Zamień na krzywe robi z tekstu edytowalne kształty.",
             "Plik > Importuj wczytuje obrazy, SVG, Illustrator / PDF / EPS / VectorCraft, DXF, projekty LightBurn i projekty UGS. Plik > Eksportuj zapisuje SVG i PLT / DXF. Obraz otwiera okno z obrotem, odbiciem, jasnością, kontrastem, gammą, automatycznymi poziomami, negatywem i rozmiarem; dostosowanie i trasowanie obrazu są później w menu Rozmieść. Obraz negatywowy jest też we Właściwościach zaznaczonego obrazu.",
             "Widok > Nakładka z… kładzie pod rysunkiem zdjęcie albo obraz na żywo z kamery, gdy urządzenie ją ma; przeciągnij jego cztery narożniki na materiał. Widok > Pokaż nakładkę z kamery pokazuje ją lub ukrywa. Jest zapisywana w projekcie.",
         ],
@@ -157,7 +157,7 @@ const PL: Shared = Shared {
     text_background: Section {
         title: "Tekst, obrazy i import",
         lines: &[
-            "Narzędzie tekstu: kliknij na obszarze roboczym i wpisz tekst na karcie Właściwości. Wybierz czcionkę, rozmiar, styl i odstępy; Zamień na krzywe robi z tekstu edytowalne kształty.",
+            "Narzędzie tekstu: kliknij na obszarze roboczym i pisz tam, gdzie miga kursor; czcionka, rozmiar, styl i odstępy są na karcie Właściwości. Podwójne kliknięcie otwiera tekst ponownie, Esc kończy pisanie, a tekst bez liter znika po wybraniu innego narzędzia. Zamień na krzywe robi z tekstu edytowalne kształty.",
             "Plik > Importuj wczytuje obrazy, SVG, Illustrator / PDF / EPS / VectorCraft, DXF, projekty LightBurn i projekty UGS. Plik > Eksportuj zapisuje SVG i PLT / DXF. Obraz otwiera okno z obrotem, odbiciem, jasnością, kontrastem, gammą, automatycznymi poziomami, negatywem i rozmiarem; dostosowanie i trasowanie obrazu są później w menu Rozmieść. Obraz negatywowy jest też we Właściwościach zaznaczonego obrazu.",
             "Widok > Obraz w tle… kładzie zdjęcie albo plan pod rysunkiem; przeciągnij jego cztery narożniki na narożniki strony. Jest zapisywany w projekcie.",
         ],

@@ -10,7 +10,7 @@ Paleta po lewej ma **Zaznaczanie (V)**, **Edycja węzłów (N)**, **Prostokąt (
 
 ## Tekst
 
-Wybierz **Tekst (T)** i kliknij na stronie: pojawia się tekst, a karta **Właściwości** otwiera się z polem do pisania. Ustawisz tam czcionkę, rozmiar, pogrubienie i kursywę, odstępy między literami i wierszami oraz wyrównanie. **Zamień na krzywe** robi z tekstu kształty, których węzły można edytować. Nowy tekst bierze ustawienia ostatnio zmienianego.
+Wybierz **Tekst (T)** i kliknij na obszarze roboczym: miga tam kursor, a to, co piszesz, pojawia się od razu w tym miejscu; działają klawisze pola tekstowego (strzałki, Shift zaznacza, kopiowanie i wklejanie, Enter zaczyna nowy wiersz). Obok otwiera się karta **Właściwości** z czcionką, rozmiarem, pogrubieniem i kursywą, odstępami między literami i wierszami, łukiem i wyrównaniem; tam też można zmienić treść. Kliknięcie między literami przenosi kursor, a przeciągnięcie po nich je zaznacza. Po skasowaniu ostatniej litery kursor czeka na nowe; tekst bez liter znika, gdy wybierzesz inne narzędzie. *Esc* kończy pisanie, a podwójne kliknięcie tekstu narzędziem zaznaczania otwiera go ponownie. **Zamień na krzywe** robi z tekstu kształty, których węzły można edytować. Nowy tekst bierze ustawienia ostatnio zmienianego.
 
 ## Edycja
 

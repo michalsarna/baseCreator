@@ -74,6 +74,8 @@ pub mod native_menu;
 pub mod sim_test;
 #[cfg(feature = "tool-checks")]
 pub mod tool_check;
+#[cfg(feature = "tool-checks")]
+pub mod perf_drag;
 pub mod side_tabs;
 pub mod spacemouse;
 pub mod start;

@@ -57,6 +57,8 @@ pub trait EditorCanvas: EditorHost {
         let o = rect.min;
         let (bw, bh) = self.work_size();
         super::bend_ui::settle(self, ui.ctx());
+        super::text_edit::settle(self);
+        base_core::outline_cache::enable();
 
         self.ed_mut().canvas_avail = (rect.width(), rect.height());
         self.ed_mut().canvas_origin = rect.min;
@@ -186,21 +188,27 @@ pub trait EditorCanvas: EditorHost {
         let mut lines = crate::lines::Lines::new(rect);
         // While an arc is being chosen, the selection is drawn as it will be bent.
         let bent = super::bend_ui::preview(self);
+        let mut pts: Vec<Pos2> = vec![];
         for s in self.scene().shapes.iter().map(|s| bent.get(&s.id).unwrap_or(s)) {
             let Some(c) = self.shape_color(s.layer) else { continue };
             // A nesting area is never made: dashed, in a colour of its own, not that of its layer.
             let c = if s.nest_area { super::nest_area::AREA_INK } else { c };
             let st = Stroke::new(self.ed().grid_prefs.line_width, c);
             let dashed = s.nest_area || self.shape_dashed(s);
-            for p in self.drawn_polys(s) {
-                let pts: Vec<Pos2> = p.pts.iter().map(|q| self.w2s(o, *q)).collect();
+            let mut draw = |p: &base_core::geom::Polyline, xf: &Xf| {
+                pts.clear();
+                pts.extend(p.pts.iter().map(|q| self.w2s(o, xf.apply(*q))));
                 if pts.len() < 2 {
-                    continue;
+                    return;
                 }
                 lines.add_path(&pts, st, dashed);
                 if p.closed {
                     lines.add(pts[pts.len() - 1], pts[0], st, dashed);
                 }
+            };
+            match base_core::outline_cache::of(s).filter(|_| self.ed().view.zoom <= super::FINE_ZOOM) {
+                Some(outline) => outline.polys.iter().for_each(|p| draw(p, &s.xf)),
+                None => self.drawn_polys(s).iter().for_each(|p| draw(p, &Xf::IDENTITY)),
             }
         }
         lines.paint(&painter);
@@ -232,13 +240,22 @@ pub trait EditorCanvas: EditorHost {
             // With several objects selected, each one has a thin dashed frame of its own, so it is seen what is in the selection.
             if self.ed().sel.len() > 1 && bent_box.is_none() {
                 let thin = Stroke::new(1.0, ink.gamma_multiply(0.75));
-                for b in self.ed().sel.iter().filter_map(|id| self.scene().shape(*id)).filter_map(|s| s.bounds()) {
+                let sel: std::collections::HashSet<u64> = self.ed().sel.iter().copied().collect();
+                let frames: Vec<[Pos2; 5]> = self.scene().shapes.iter().filter(|s| sel.contains(&s.id)).filter_map(|s| s.bounds()).map(|b| {
                     let r = egui::Rect::from_min_max(self.w2s(o, b.min), self.w2s(o, b.max)).expand(2.0);
-                    let c = [r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom(), r.left_top()];
-                    painter.extend(crate::lines::dashed(rect, &c, thin, 4.0, 3.0));
+                    [r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom(), r.left_top()]
+                }).collect();
+                if crate::lines::few_dashes(rect, frames.iter().map(|f| &f[..]), 4.0, 3.0) {
+                    frames.iter().for_each(|f| painter.extend(crate::lines::dashed(rect, f, thin, 4.0, 3.0)));
+                } else {
+                    let thin = Stroke::new(1.0, ink.gamma_multiply(0.35));
+                    let mut lines = crate::lines::Lines::new(rect);
+                    frames.iter().for_each(|f| lines.add_path(f, thin, false));
+                    lines.paint(&painter);
                 }
             }
-            let all_locked = self.ed().sel.iter().filter_map(|id| self.scene().shape(*id)).all(|s| s.locked);
+            let free = |id: &u64| self.scene().shape(*id).is_some_and(|s| !s.locked);
+            let all_locked = !self.ed().sel.iter().any(free);
             if self.ed().tool == Tool::Select && !all_locked && bent_box.is_none() {
                 for (i, h) in handle_pts(&b).into_iter().enumerate() {
                     let p = self.w2s(o, h);
@@ -260,8 +277,9 @@ pub trait EditorCanvas: EditorHost {
             }
         }
 
-        let on_arc = resp.hover_pos().is_some_and(|m| super::bend_ui::hit(self, o, m));
-        super::bend_ui::paint(self, &painter, o, on_arc);
+        // Where the handle of the arc is, once for the frame; not while something is being dragged.
+        let arc_at = if self.ed().drag.is_none() { super::bend_ui::handle_at(self, o) } else { None };
+        super::bend_ui::paint(self, &painter, o, arc_at, resp.hover_pos());
 
         // The ghosts that are selected: their outline drawn strong and a dashed frame round them, in the colour of a reference.
         if !self.ed().ghost_sel.is_empty() {
@@ -390,13 +408,19 @@ pub trait EditorCanvas: EditorHost {
         if !overlay_busy {
         match self.ed().tool {
             Tool::Select => {
-                // Double-clicking a shape opens it in the node tool (text and pictures excluded); the handle of the arc makes it straight.
-                let arc = press.is_some_and(|m| super::bend_ui::hit(self, o, m));
+                // Double-clicking a shape opens it in the node tool, a text to type in it (not a picture); the handle of the arc makes it straight.
+                let arc = press.is_some_and(|m| super::bend_ui::hit(arc_at, m));
                 if resp.double_clicked() && arc {
                     super::bend_ui::straight(self);
                 } else if resp.double_clicked() {
                     if let Some(m) = hpos {
-                        if let Some(id) = self.hit_shape(self.s2w(o, m)) {
+                        let w = self.s2w(o, m);
+                        let hit = self.hit_shape(w);
+                        // A text is typed in where it lies, also when the click went between its letters.
+                        let is_text = |id: &u64| self.scene().shape(*id).is_some_and(|s| matches!(s.kind, Kind::Text(_)));
+                        if let Some(id) = hit.map_or_else(|| super::text_edit::text_at(self, w), |id| Some(id).filter(is_text)) {
+                            super::text_edit::open_at(self, ui.ctx(), id, w);
+                        } else if let Some(id) = hit {
                             let editable = self.scene().shape(id).is_some_and(|s| !s.locked && !matches!(s.kind, Kind::Text(_) | Kind::Image(_)));
                             if editable {
                                 // A shape picked inside its group (in the tree of the groups) is opened alone.
@@ -410,7 +434,9 @@ pub trait EditorCanvas: EditorHost {
                     }
                 }
                 if let Some(m) = mouse {
-                    if super::bend_ui::hit(self, o, m) && self.ed().drag.is_none() {
+                    if matches!(self.ed().drag, Some(Drag::Move { .. })) {
+                        ui.ctx().set_cursor_icon(CursorIcon::Move);
+                    } else if super::bend_ui::hit(arc_at, m) {
                         ui.ctx().set_cursor_icon(CursorIcon::ResizeVertical);
                         resp.clone().on_hover_text(super::bend_ui::handle_hint());
                     } else if let Some(h) = self.hit_handle(o, m) {
@@ -423,7 +449,7 @@ pub trait EditorCanvas: EditorHost {
                             (false, 1 | 5) => CursorIcon::ResizeVertical,
                             (false, _) => CursorIcon::ResizeHorizontal,
                         });
-                    } else if self.hit_shape(self.s2w(o, m)).is_some() {
+                    } else if self.ed().drag.is_none() && self.hit_shape(self.s2w(o, m)).is_some() {
                         ui.ctx().set_cursor_icon(CursorIcon::Move);
                     }
                 }
@@ -590,12 +616,7 @@ pub trait EditorCanvas: EditorHost {
             }
             Tool::Text => {
                 ui.ctx().set_cursor_icon(CursorIcon::Text);
-                if resp.clicked_by(PointerButton::Primary) {
-                    if let Some(m) = hpos {
-                        let p = self.snapped(self.s2w(o, m));
-                        self.place_text(p);
-                    }
-                }
+                super::text_edit::mouse(self, ui.ctx(), &resp, o, press, hpos);
             }
             Tool::Rect | Tool::Ellipse | Tool::Triangle | Tool::Star | Tool::Polygon | Tool::Heart | Tool::Spiral | Tool::Line => {
                 ui.ctx().set_cursor_icon(CursorIcon::Crosshair);
@@ -675,6 +696,8 @@ pub trait EditorCanvas: EditorHost {
         }
         }
 
+        super::text_edit::run(self, ui, &painter, o);
+
         // drag update
         if resp.dragged_by(PointerButton::Primary) {
             let drag = self.ed().drag.clone();
@@ -687,7 +710,6 @@ pub trait EditorCanvas: EditorHost {
                             dx = (dx / self.ed().grid).round() * self.ed().grid;
                             dy = (dy / self.ed().grid).round() * self.ed().grid;
                         }
-                        let orig = orig.clone();
                         if self.ed().snap_objects {
                             // Where the selection would be, against the other objects: lines within a few pixels join.
                             let ids: Vec<u64> = orig.iter().map(|(id, _)| *id).collect();
@@ -697,11 +719,7 @@ pub trait EditorCanvas: EditorHost {
                                 others.extend(self.ghost_shapes().iter().filter_map(|g| g.bounds()));
                                 self.ed_mut().snap_targets = Some(others);
                             }
-                            for (id, xf) in &orig {
-                                if let Some(s) = self.scene_mut().unlocked_mut(*id) {
-                                    s.xf = *xf;
-                                }
-                            }
+                            self.scene_mut().set_transforms(orig, |xf| xf);
                             if let Some(b) = self.scene().bounds_of(&ids) {
                                 let moved = Rect { min: Pt::new(b.min.x + dx, b.min.y + dy), max: Pt::new(b.max.x + dx, b.max.y + dy) };
                                 let s = base_core::snap::snap_to_objects(moved, self.ed().snap_targets.as_deref().unwrap_or(&[]), 8.0 / self.ed().view.zoom as f64);
@@ -710,11 +728,7 @@ pub trait EditorCanvas: EditorHost {
                                 self.ed_mut().snap_guides = (s.guide_x, s.guide_y);
                             }
                         }
-                        for (id, xf) in orig {
-                            if let Some(s) = self.scene_mut().unlocked_mut(id) {
-                                s.xf = xf.then(Xf::translate(dx, dy));
-                            }
-                        }
+                        self.scene_mut().set_transforms(orig, |xf| xf.then(Xf::translate(dx, dy)));
                         self.touch();
                     }
                     Drag::Scale { anchor, grab, handle, orig } => {
@@ -733,12 +747,7 @@ pub trait EditorCanvas: EditorHost {
                             sy = k;
                         }
                         let (sx, sy) = (if sx.abs() < 0.001 { 0.001 } else { sx }, if sy.abs() < 0.001 { 0.001 } else { sy });
-                        let orig = orig.clone();
-                        for (id, xf) in orig {
-                            if let Some(s) = self.scene_mut().unlocked_mut(id) {
-                                s.xf = xf.then(Xf::scale_about(sx, sy, anchor));
-                            }
-                        }
+                        self.scene_mut().set_transforms(orig, |xf| xf.then(Xf::scale_about(sx, sy, anchor)));
                         self.touch();
                     }
                     Drag::Rotate { centre, from, orig } => {
@@ -748,12 +757,7 @@ pub trait EditorCanvas: EditorHost {
                             let step = 15f64.to_radians();
                             a = (a / step).round() * step;
                         }
-                        let orig = orig.clone();
-                        for (id, xf) in orig {
-                            if let Some(s) = self.scene_mut().unlocked_mut(id) {
-                                s.xf = xf.then(Xf::rotate_about(a, centre));
-                            }
-                        }
+                        self.scene_mut().set_transforms(orig, |xf| xf.then(Xf::rotate_about(a, centre)));
                         self.touch();
                     }
                     Drag::Skew { horizontal, anchor, grab, orig } => {
@@ -767,12 +771,7 @@ pub trait EditorCanvas: EditorHost {
                             let k = if span.abs() > 1e-6 { (w.y - grab.y) / span } else { 0.0 };
                             Xf::skew_about(0.0, k.clamp(-4.0, 4.0), anchor)
                         };
-                        let orig = orig.clone();
-                        for (id, xf) in orig {
-                            if let Some(s) = self.scene_mut().unlocked_mut(id) {
-                                s.xf = xf.then(t);
-                            }
-                        }
+                        self.scene_mut().set_transforms(orig, |xf| xf.then(t));
                         self.touch();
                     }
                     Drag::NodeMove { start, orig } => {

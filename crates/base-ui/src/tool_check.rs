@@ -153,14 +153,28 @@ where
         d.app().reshape_last(tool);
         assert_ne!(d.app().scene().shapes[0].polys(), before, "{tool:?}: the number changes the shape drawn last");
     }
-    // The text tool: a click places a text, and the field to type in takes the keyboard.
+    // The text tool: a click puts a cursor on the work area, without a word to type over; what is typed is there.
     clear(d);
     press(d, Key::T);
     let at = place(d, 0.5, 0.5);
     click(d, at, PointerButton::Primary);
     assert_eq!(d.app().scene().shapes.len(), 1, "a click with the text tool makes a shape");
     assert!(matches!(d.app().scene().shapes[0].kind, Kind::Text(_)), "and it is a text");
-    assert!(d.ctx().egui_wants_keyboard_input(), "the field of the text has the keyboard");
+    assert!(d.ctx().egui_wants_keyboard_input(), "what is typed goes into the text");
+    d.send(Event::Text("Tort".into()));
+    d.frames();
+    assert!(matches!(&d.app().scene().shapes[0].kind, Kind::Text(t) if t.text == "Tort"), "the letters typed, not those of tools");
+    assert_eq!(d.app().ed().tool, Tool::Text);
+    press(d, Key::Escape);
+    assert!(d.app().ed().tool == Tool::Select && d.app().scene().shapes.len() == 1, "Escape ends the typing, the text stays");
+    // Without a letter it goes with the next tool, and leaves nothing to undo.
+    clear(d);
+    press(d, Key::T);
+    click(d, at, PointerButton::Primary);
+    assert_eq!(d.app().scene().shapes.len(), 1);
+    crate::editor::select_tool(d.app().ed_mut(), Tool::Select);
+    d.frames();
+    assert!(d.app().scene().shapes.is_empty(), "a text without letters goes with another tool");
     // The pen: three clicks and a click on the first point make a closed line.
     clear(d);
     press(d, Key::P);

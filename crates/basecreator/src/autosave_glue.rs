@@ -18,7 +18,8 @@ impl App {
         if force || (self.parked_need_autosave() && self.parked_saved_at.elapsed() >= every) {
             self.autosave_parked();
         }
-        if !self.autosave.changed(self.rev) || !force && self.saver.saving(self.slot) {
+        // Not while a mouse button is held: a copy of a big project would stop the object that is being dragged.
+        if !self.autosave.changed(self.rev) || !force && (self.saver.saving(self.slot) || ctx.input(|i| i.pointer.any_down())) {
             return;
         }
         if !force && !self.autosave.due_every(self.rev, every) {

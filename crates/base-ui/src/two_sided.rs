@@ -104,7 +104,8 @@ pub fn ghost_colour(bg: Color32) -> Color32 {
 
 /// Draw the ghosts (already turned over) with `to` from design millimetres to the screen.
 pub fn paint_ghosts(painter: &egui::Painter, to: &dyn Fn(Pt) -> Pos2, shapes: &[Shape], colour: Color32) {
-    let stroke = Stroke::new(1.6, colour);
+    let clip = painter.clip_rect();
+    let mut all: Vec<Vec<Pos2>> = vec![];
     for s in shapes {
         for poly in s.polys() {
             let mut pts: Vec<Pos2> = poly.pts.iter().map(|p| to(*p)).collect();
@@ -114,9 +115,18 @@ pub fn paint_ghosts(painter: &egui::Painter, to: &dyn Fn(Pt) -> Pos2, shapes: &[
                 }
             }
             if pts.len() >= 2 {
-                painter.add(egui::Shape::dashed_line(&pts, stroke, 5.0, 3.0));
+                all.push(pts);
             }
         }
+    }
+    if crate::lines::few_dashes(clip, all.iter().map(|p| &p[..]), 5.0, 3.0) {
+        let stroke = Stroke::new(1.6, colour);
+        all.iter().for_each(|pts| painter.extend(crate::lines::dashed(clip, pts, stroke, 5.0, 3.0)));
+    } else {
+        // Too many for dashes: thin plain lines.
+        let mut lines = crate::lines::Lines::new(clip);
+        all.iter().for_each(|pts| lines.add_path(pts, Stroke::new(1.0, colour), false));
+        lines.paint(painter);
     }
 }
 

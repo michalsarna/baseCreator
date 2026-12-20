@@ -10,7 +10,7 @@ The palette at the left has **Select (V)**, **Node edit (N)**, **Rectangle (R)**
 
 ## Text
 
-Choose **Text (T)** and click on the page: a text appears and the **Properties** tab opens with the field to type in. There you set the font, the size, bold and italic, the letter and line spacing and the alignment. **Convert to curves** turns the text into shapes whose nodes can be edited. A new text takes the settings of the text changed last.
+Choose **Text (T)** and click on the work area: a cursor blinks there, and what you type appears where it stands, with the keys of a text field (arrows, Shift to select, copy and paste, Enter for a new line). The **Properties** tab opens beside it with the font, the size, bold and italic, the letter and line spacing, the arc and the alignment; the text can be changed there too. A click between the letters moves the cursor and a drag over them selects them. When the last letter is taken away, the cursor waits for new ones; a text left without letters goes when you choose another tool. *Esc* ends the typing, and a double click on a text with the select tool opens it again. **Convert to curves** turns the text into shapes whose nodes can be edited. A new text takes the settings of the text changed last.
 
 ## Editing
 
