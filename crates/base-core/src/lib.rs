@@ -46,6 +46,7 @@ pub mod lead;
 pub mod line_share;
 pub mod lightburn;
 pub mod ops;
+mod many;
 pub mod outline_cache;
 pub mod overlay_data;
 pub mod paths;

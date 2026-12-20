@@ -333,15 +333,17 @@ impl App {
     }
 
     /// The window's own close button or the system asks to close.
-    pub fn close_requested_tick(&mut self, ctx: &egui::Context) {
+    pub fn close_requested_tick(&mut self, ctx: &egui::Context) -> bool {
         let asked = ctx.input(|i| i.viewport().close_requested());
         if asked {
             self.settle_saves();
         }
-        if asked && self.any_dirty() && !self.allow_close {
+        let ask = asked && self.any_dirty() && !self.allow_close;
+        if ask {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.quitting = true;
         }
+        ask
     }
 }
 

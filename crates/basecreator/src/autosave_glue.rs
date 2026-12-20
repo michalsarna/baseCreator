@@ -47,7 +47,7 @@ impl App {
 
     /// A saving in the background is done. Nothing is said when it went well; a failure is shown by the saver, and the project
     /// stays unsaved.
-    fn save_done(&mut self, s: Saved) {
+    pub(crate) fn save_done(&mut self, s: Saved) {
         let ok = s.result.is_ok();
         if s.slot != self.slot {
             let Some(w) = self.tabs_state.parked.iter_mut().flatten().find(|w| w.slot == s.slot) else { return };

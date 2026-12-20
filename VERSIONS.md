@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.8.7
+
+- **The work goes on with the screen off**: with the screen off, or the window minimised or covered, the automatic saving and the web page stood still. BaseCreator asked to close then, with unsaved work, stays and asks.
+
 ## v3.8.6
 
 - **Text is typed on the work area**: a click with the text tool puts a blinking cursor there, without the word *Text* to type over, and the letters appear where it stands. When the last letter is taken away, the cursor waits for new ones; a text left without letters goes when another tool is chosen. A click between the letters moves the cursor, a drag selects them, a double click with the select tool opens a text again. The *Properties* tab still has the font and all the rest, also before the first letter.
