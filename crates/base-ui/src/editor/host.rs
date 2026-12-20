@@ -348,7 +348,10 @@ pub trait EditorHost: Sized {
 
     fn hit_shape(&self, p: Pt) -> Option<u64> {
         let tol = 5.0 / self.ed().view.zoom as f64;
-        let visible = || self.scene().shapes.iter().rev().filter(|s| self.layer_visible(s.layer));
+        // Only those with the point in their box: the others are neither near it nor round it.
+        let near = |s: &&base_core::scene::Shape| s.bounds().is_some_and(|b| p.x >= b.min.x - tol && p.x <= b.max.x + tol && p.y >= b.min.y - tol && p.y <= b.max.y + tol);
+        let near: Vec<_> = self.scene().shapes.iter().rev().filter(|s| self.layer_visible(s.layer)).filter(near).collect();
+        let visible = || near.iter().copied();
         if let Some(s) = visible().find(|s| self.drawn_polys(s).iter().any(|q| q.dist_to(p) <= tol)) {
             return Some(s.id);
         }

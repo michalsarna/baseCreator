@@ -184,8 +184,40 @@ impl ttf_parser::OutlineBuilder for Collector {
     }
 }
 
-fn layout(t: &TextData) -> Vec<Contour> {
-    let Some(id) = find_face(t) else { return vec![] };
+/// The place between two letters where the cursor of a text stands: from its foot (a little under the baseline) to its head.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Caret {
+    pub foot: Pt,
+    pub head: Pt,
+}
+
+/// The places of the cursor in `t`, in its own coordinates: before every letter and after the last one of each line, in the order of
+/// the letters (a line end is a letter too), so there is one more than letters. There is always one, in an empty text too.
+pub fn carets(t: &TextData) -> Vec<Caret> {
+    let size = t.size.max(0.1);
+    let mut out = vec![];
+    set(t, |li, ascent, pens, _| {
+        let baseline = ascent + li as f64 * t.line_spacing * size;
+        out.extend(pens.iter().map(|x| Caret { foot: Pt::new(*x, baseline + 0.2 * size), head: Pt::new(*x, baseline - 0.85 * size) }));
+    });
+    if out.is_empty() {
+        out.push(Caret { foot: Pt::new(0.0, 1.2 * size), head: Pt::new(0.0, 0.15 * size) });
+    }
+    if t.bend != 0.0 {
+        if let Some(bend) = straight_box(t).and_then(|(b, line)| crate::bend::Bend::new(&b, line, t.bend)) {
+            out.iter_mut().for_each(|c| *c = Caret { foot: bend.apply(c.foot), head: bend.apply(c.head) });
+        }
+    }
+    out
+}
+
+/// The faces a letter is looked for in, by the letter.
+type Pick<'a, 'f> = &'a dyn Fn(char) -> Option<(&'a ttf_parser::Face<'f>, ttf_parser::GlyphId)>;
+
+/// Set the text: for every line its number, the height of the first baseline, where the pen is before each letter and after the last
+/// one, and the letters of the fonts.
+fn set(t: &TextData, mut line: impl FnMut(usize, f64, &[f64], Pick)) {
+    let Some(id) = find_face(t) else { return };
     let size = t.size.max(0.1);
     // The font of the text first, then the fonts of the program for the letters it does not have (a font of one script
     // without Latin letters, a font of signs): a text never comes out empty because of its font.
@@ -197,7 +229,7 @@ fn layout(t: &TextData) -> Vec<Contour> {
     }
     let data: Vec<_> = ids.iter().filter_map(|&i| face_data(i)).collect();
     let faces: Vec<ttf_parser::Face> = data.iter().filter_map(|(d, i)| ttf_parser::Face::parse((**d).as_ref(), *i).ok()).collect();
-    let Some(main) = faces.first() else { return vec![] };
+    let Some(main) = faces.first() else { return };
     // The face and the glyph of each letter; a letter no font has takes the room of a narrow space.
     let pick = |c: char| faces.iter().find_map(|f| glyph_of(f, c).map(|g| (f, g)));
     let scale = |f: &ttf_parser::Face| size / f.units_per_em().max(1) as f64;
@@ -206,26 +238,38 @@ fn layout(t: &TextData) -> Vec<Contour> {
     let widths: Vec<f64> = lines.iter().map(|l| l.chars().map(|c| advance_of(c) + t.spacing * size).sum::<f64>()).collect();
     let max_w = widths.iter().cloned().fold(0.0, f64::max);
     let ascent = main.ascender() as f64 * scale(main);
-    let mut out = vec![];
-    for (li, line) in lines.iter().enumerate() {
+    for (li, letters) in lines.iter().enumerate() {
         let shift = match t.align {
             1 => (max_w - widths[li]) / 2.0,
             2 => max_w - widths[li],
             _ => 0.0,
         };
+        let mut pens = vec![shift];
         let mut pen = shift;
+        for c in letters.chars() {
+            pen += advance_of(c) + t.spacing * size;
+            pens.push(pen);
+        }
+        line(li, ascent, &pens, &pick);
+    }
+}
+
+fn layout(t: &TextData) -> Vec<Contour> {
+    let size = t.size.max(0.1);
+    let lines: Vec<&str> = t.text.split('\n').collect();
+    let mut out = vec![];
+    set(t, |li, ascent, pens, pick| {
         let baseline = ascent + li as f64 * t.line_spacing * size;
-        for c in line.chars() {
+        for (c, pen) in lines[li].chars().zip(pens) {
             if let Some((f, g)) = pick(c) {
-                let mut col = Collector { contours: vec![], cur: vec![], last: Pt::default(), ox: pen, oy: baseline, s: scale(f) };
+                let mut col = Collector { contours: vec![], cur: vec![], last: Pt::default(), ox: *pen, oy: baseline, s: size / f.units_per_em().max(1) as f64 };
                 if f.outline_glyph(g, &mut col).is_some() {
                     col.end(false);
                     out.extend(col.contours);
                 }
             }
-            pen += advance_of(c) + t.spacing * size;
         }
-    }
+    });
     out
 }
 
@@ -329,6 +373,31 @@ mod tests {
         }
         assert!(!serde_json::to_string(&t).unwrap().contains("bend"));
         assert!(contours(&TextData { text: " ".into(), bend: 90.0, ..Default::default() }).is_empty());
+    }
+
+    /// The cursor stands before every letter and after the last one, on the line of the letter, in an empty text too.
+    #[test]
+    fn the_cursor_has_a_place_at_every_letter() {
+        let t = |text: &str| TextData { text: text.into(), ..Default::default() };
+        assert_eq!(carets(&t("")).len(), 1);
+        assert_eq!(carets(&t("")), [carets(&t("Ala"))[0]], "an empty text has it where the first letter will come");
+        let c = carets(&t("Ala\nma"));
+        assert_eq!(c.len(), 7);
+        assert!(c[..4].windows(2).all(|w| w[1].foot.x > w[0].foot.x && w[1].foot.y == w[0].foot.y));
+        assert!(c[4].foot.x == c[0].foot.x && c[4].foot.y > c[0].foot.y && c.iter().all(|k| k.head.y < k.foot.y));
+        // The letter lies between the places round it, also in a bent text.
+        for bend in [0.0, 80.0] {
+            let t = TextData { bend, ..t("IIII") };
+            let (c, letters) = (carets(&t), contours(&t));
+            for (i, l) in letters.iter().enumerate() {
+                let m = l.flatten(0.02).bounds().unwrap().center();
+                let mid = |k: &Caret| Pt::new((k.foot.x + k.head.x) / 2.0, (k.foot.y + k.head.y) / 2.0);
+                let (a, b) = (mid(&c[i]), mid(&c[i + 1]));
+                assert!(m.x > a.x && m.x < b.x && m.dist(a) < 5.0, "{bend} {i}: {m:?} {a:?} {b:?}");
+            }
+        }
+        let right = carets(&TextData { align: 2, ..t("Ala\nm") });
+        assert!((right[3].foot.x - right[5].foot.x).abs() < 1e-9, "set to the right");
     }
 
     /// A font of signs (Wingdings and the like) keeps them under U+F000 + the code of the letter: a typed letter gives its sign,

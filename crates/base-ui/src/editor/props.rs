@@ -11,7 +11,15 @@ use base_core::geom::Xf;
 
 /// Draw the sections for the selection. Returns false (and draws nothing) when nothing is selected.
 pub fn properties_sections<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) -> bool {
-    let Some(b) = h.sel_bounds() else { return false };
+    let Some(b) = h.sel_bounds() else {
+        // A text without letters has no size, but its font can be chosen before the first one.
+        let [id] = h.ed().sel[..] else { return false };
+        if !h.scene().shape(id).is_some_and(|s| super::text_edit::blank(&s.kind)) {
+            return false;
+        }
+        super::text_ui::section(h, ui);
+        return true;
+    };
     let units = h.units();
     // X and Y as the machine counts them (the corner of the box nearest to its zero side).
     let axes = h.work_axes();

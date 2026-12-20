@@ -1,6 +1,7 @@
 //! The parts of an editor that do not depend on the application: tools, the view, drags in progress, node addresses,
 //! grid preferences and the geometry of fitting the work area into a window.
 mod bars;
+pub mod text_edit;
 mod view_only;
 mod canvas;
 mod commands;
@@ -340,8 +341,10 @@ pub fn image_tex_key(id: u64, im: &base_core::image::ImageData) -> ImageTexKey {
 pub struct EditorState {
     /// What a new text starts as: the settings of the text changed last.
     pub text_default: base_core::text::TextData,
-    /// A text was just placed: the field to type in takes the keyboard.
+    /// A text was just placed: what is typed goes into it, on the work area.
     pub focus_text: bool,
+    /// The text that is typed on the work area.
+    pub text_edit: Option<text_edit::TextEditing>,
     /// The search in the list of fonts.
     pub font_filter: String,
     /// When a text was last changed, for one undo step per burst of editing.
@@ -527,6 +530,7 @@ impl EditorState {
             grid_prefs: GridPrefs::default(),
             text_default: Default::default(),
             focus_text: false,
+            text_edit: None,
             font_filter: String::new(),
             text_changed_at: 0.0,
             polygon_sides: 6,

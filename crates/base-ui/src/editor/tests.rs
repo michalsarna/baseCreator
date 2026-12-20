@@ -767,6 +767,107 @@ fn the_image_dialog_keeps_its_width() {
 }
 
 
+/// Typing on the work area: a click with the text tool puts a cursor there and no word; the letters come where it stands; taking the
+/// last one away leaves the text waiting; a text without letters goes with another tool, as if it had never been there.
+#[test]
+fn a_text_is_typed_on_the_work_area() {
+    use super::canvas::EditorCanvas;
+    let mut h = Host::default();
+    h.ed.view.auto_fit = false;
+    h.ed.view.need_fit = false;
+    h.ed.view.zoom = 4.0;
+    h.ed.view.pan = egui::vec2(20.0, 20.0);
+    h.ed.tool = Tool::Text;
+    let ctx = egui::Context::default();
+    let time = std::cell::Cell::new(0.0);
+    let frame = |h: &mut Host, events: Vec<egui::Event>| {
+        time.set(time.get() + 0.5);
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200.0, 900.0))), time: Some(time.get()), events, focused: true, ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| {
+            egui::Panel::right("props").exact_size(330.0).show(ui, |ui| super::properties_sections(h, ui));
+            egui::CentralPanel::default().show(ui, |ui| h.canvas(ui));
+        });
+        out.textures_delta.clear();
+    };
+    let click = |h: &mut Host, pos: egui::Pos2| {
+        for pressed in [true, false] {
+            frame(h, vec![egui::Event::PointerMoved(pos), egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() }]);
+        }
+        frame(h, vec![]);
+    };
+    let write = |h: &mut Host, s: &str| {
+        frame(h, vec![egui::Event::Text(s.into())]);
+        frame(h, vec![]);
+    };
+    let key = |h: &mut Host, k: egui::Key| {
+        frame(h, vec![egui::Event::Key { key: k, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() }]);
+        frame(h, vec![]);
+    };
+    let text = |h: &Host| h.scene.shapes.iter().map(|s| match &s.kind { Kind::Text(t) => t.text.clone(), _ => "?".into() }).collect::<Vec<_>>();
+    frame(&mut h, vec![]);
+    let at = egui::pos2(150.0, 200.0);
+    click(&mut h, at);
+    assert_eq!(text(&h), [""], "no word is there");
+    assert!(ctx.egui_wants_keyboard_input() && h.sel_bounds().is_none());
+    // Another tool: it is gone, and there is nothing to undo.
+    h.ed.tool = Tool::Select;
+    frame(&mut h, vec![]);
+    assert!(h.scene.shapes.is_empty() && h.undo.is_empty() && h.ed.text_edit.is_none() && h.ed.sel.is_empty());
+    // Typed, with one step to undo it all.
+    h.ed.tool = Tool::Text;
+    click(&mut h, at);
+    write(&mut h, "T");
+    write(&mut h, "or");
+    key(&mut h, egui::Key::ArrowLeft);
+    write(&mut h, "x");
+    assert_eq!(text(&h), ["Toxr"], "the letters go where the cursor is");
+    assert!(h.undo[0].shapes.is_empty() && h.undo.iter().skip(1).all(|s| s.shapes.len() == 1));
+    // All taken away: the text waits, also when a button of Properties is used, and takes new letters.
+    key(&mut h, egui::Key::Delete);
+    for _ in 0..5 {
+        key(&mut h, egui::Key::Backspace);
+    }
+    assert_eq!(text(&h), [""], "Backspace in an empty text does not delete it");
+    click(&mut h, egui::pos2(1190.0, 890.0));
+    assert!(text(&h) == [""] && ctx.egui_wants_keyboard_input(), "the keyboard comes back");
+    write(&mut h, "Nowy");
+    assert_eq!(text(&h), ["Nowy"]);
+    // A click before the first letter puts the cursor there; a drag over the letters selects them, and typing replaces them.
+    let b = h.sel_bounds().unwrap();
+    let on = |h: &Host, x: f64| h.w2s(h.ed.canvas_origin, Pt::new(x, b.center().y));
+    let (left, right) = (on(&h, b.min.x + 0.1), on(&h, b.max.x + 0.5));
+    click(&mut h, left);
+    assert_eq!(h.scene.shapes.len(), 1, "a click on the text makes no other one");
+    write(&mut h, "!");
+    assert_eq!(text(&h), ["!Nowy"]);
+    let (left, right) = (left - egui::vec2(3.0, 0.0), right + egui::vec2(12.0, 0.0));
+    frame(&mut h, vec![egui::Event::PointerMoved(left), egui::Event::PointerButton { pos: left, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() }]);
+    frame(&mut h, vec![egui::Event::PointerMoved(left + egui::vec2(20.0, 0.0))]);
+    frame(&mut h, vec![egui::Event::PointerMoved(right)]);
+    frame(&mut h, vec![egui::Event::PointerButton { pos: right, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() }]);
+    write(&mut h, "Z");
+    assert_eq!(text(&h), ["Z"], "the selected letters are replaced");
+    // A click beside it begins another text; left empty, it goes when the first one is clicked.
+    click(&mut h, egui::pos2(500.0, 600.0));
+    assert_eq!(text(&h), ["Z", ""]);
+    let z = h.scene.shapes[0].bounds().unwrap().center();
+    let z = h.w2s(h.ed.canvas_origin, z);
+    click(&mut h, z);
+    assert_eq!(text(&h), ["Z"]);
+    // Escape ends it; a double click with the select tool opens it again.
+    let mut out = ctx.run_ui(egui::RawInput { events: vec![egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() }], ..Default::default() }, |ui| super::keys::plain_keys(&mut h, ui.ctx(), true));
+    out.textures_delta.clear();
+    assert!(h.ed.tool == Tool::Select && h.ed.sel.len() == 1 && h.ed.text_edit.is_none());
+    for pressed in [true, false, true, false] {
+        time.set(time.get() - 0.45);
+        frame(&mut h, vec![egui::Event::PointerMoved(z), egui::Event::PointerButton { pos: z, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() }]);
+    }
+    assert!(h.ed.tool == Tool::Text && h.ed.text_edit.is_some());
+    key(&mut h, egui::Key::End);
+    write(&mut h, "o");
+    assert_eq!(text(&h), ["Zo"]);
+}
+
 /// The list of fonts of the text tool: open it with a click, then the arrows go down and up through it and change the font of
 /// the text at once; the list shows ten fonts.
 #[test]

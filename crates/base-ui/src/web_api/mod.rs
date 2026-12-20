@@ -120,6 +120,7 @@ impl WebApi {
             return (cmds, None);
         }
         self.last_publish = Some(Instant::now());
+        shared.held.store(ctx.input(|i| i.pointer.any_down()), std::sync::atomic::Ordering::Relaxed);
         if let Ok(mut t) = shared.themes.lock() {
             if t.is_null() {
                 *t = crate::theme::web_themes();
@@ -141,7 +142,9 @@ impl WebApi {
         if let Ok(mut c) = shared.cameras.lock() {
             *c = cameras;
         }
-        let stale = shared.svg.lock().map(|s| s.0 != revision || s.1.is_empty()).unwrap_or(false);
+        // While something is being dragged the page keeps the last drawing: making it four times a second would hold the drag up.
+        let held = shared.held.load(std::sync::atomic::Ordering::Relaxed);
+        let stale = shared.svg.lock().map(|s| s.0 != revision && !held || s.1.is_empty()).unwrap_or(false);
         if stale {
             let text = std::sync::Arc::new(svg());
             if let Ok(mut s) = shared.svg.lock() {

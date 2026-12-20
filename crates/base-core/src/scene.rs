@@ -89,6 +89,9 @@ impl Shape {
         }
     }
     pub fn polys(&self) -> Vec<Polyline> {
+        if let Some(o) = crate::outline_cache::of(self) {
+            return o.polys.iter().map(|p| p.transformed(&self.xf)).collect();
+        }
         self.polys_tol(DEFAULT_FLATTEN_TOL)
     }
     /// The outlines for a picture zoomed in far: the curves that come into `view` to within `tol` millimetres (a circle too, which
@@ -113,6 +116,9 @@ impl Shape {
         self.local_polys_tol(tol).iter().map(|p| p.transformed(&self.xf)).collect()
     }
     pub fn bounds(&self) -> Option<Rect> {
+        if let Some(o) = crate::outline_cache::of(self) {
+            return o.bounds(&self.xf);
+        }
         self.polys().iter().filter_map(|p| p.bounds()).reduce(Rect::union)
     }
     /// Does the shape touch the rectangle (crossing selection)?
@@ -271,6 +277,20 @@ impl Scene {
         ids.iter().copied().filter(|id| self.shape(*id).is_some_and(|s| !s.locked)).collect()
     }
     pub fn bounds_of(&self, ids: &[u64]) -> Option<Rect> {
+        // Looking up each of many shapes goes through all of them every time.
+        if ids.len() > 16 {
+            let ids: std::collections::HashSet<u64> = ids.iter().copied().collect();
+            return self.shapes.iter().filter(|s| ids.contains(&s.id)).filter_map(|s| s.bounds()).reduce(Rect::union);
+        }
         ids.iter().filter_map(|i| self.shape(*i)).filter_map(|s| s.bounds()).reduce(Rect::union)
+    }
+    /// Give the shapes of `list` (with the transforms they had) new transforms, in one pass; locked ones stay.
+    pub fn set_transforms(&mut self, list: &[(u64, Xf)], new: impl Fn(Xf) -> Xf) {
+        let of: std::collections::HashMap<u64, Xf> = list.iter().copied().collect();
+        for s in self.shapes.iter_mut().filter(|s| !s.locked) {
+            if let Some(xf) = of.get(&s.id) {
+                s.xf = new(*xf);
+            }
+        }
     }
 }

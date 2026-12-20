@@ -159,9 +159,9 @@ pub(crate) fn handle_at<H: EditorHost + ?Sized>(h: &H, o: Pos2) -> Option<Pos2> 
     Some(if !seen(under) && seen(over) { over } else { under })
 }
 
-/// Is the handle under the mouse?
-pub(crate) fn hit<H: EditorHost + ?Sized>(h: &H, o: Pos2, mouse: Pos2) -> bool {
-    handle_at(h, o).is_some_and(|p| p.distance(mouse) <= HANDLE_R + 3.0)
+/// Is the handle, which is at `at`, under the mouse?
+pub(crate) fn hit(at: Option<Pos2>, mouse: Pos2) -> bool {
+    at.is_some_and(|p| p.distance(mouse) <= HANDLE_R + 3.0)
 }
 
 /// The handle was taken at `mouse`.
@@ -213,8 +213,9 @@ pub(crate) fn straight<H: EditorHost + ?Sized>(h: &mut H) {
     commit(h, &sel, 0.0);
 }
 
-/// The handle, and while it is held the line of the arc and its angle. `over`: the mouse is on it.
-pub(crate) fn paint<H: EditorHost + ?Sized>(h: &H, painter: &egui::Painter, o: Pos2, over: bool) {
+/// The handle at `at`, and while it is held the line of the arc and its angle.
+pub(crate) fn paint<H: EditorHost + ?Sized>(h: &H, painter: &egui::Painter, o: Pos2, at: Option<Pos2>, mouse: Option<Pos2>) {
+    let over = mouse.is_some_and(|m| hit(at, m));
     let ink = theme::accent();
     let held = match (&h.ed().drag, &h.ed().arc_live) {
         (Some(Drag::Bend { at, frame, from, .. }), Some(l)) => {
@@ -225,7 +226,7 @@ pub(crate) fn paint<H: EditorHost + ?Sized>(h: &H, painter: &egui::Painter, o: P
         (Some(_), _) => return,
         _ => None,
     };
-    let Some(p) = held.map(|x| x.0).or_else(|| handle_at(h, o)) else { return };
+    let Some(p) = held.map(|x| x.0).or(at) else { return };
     if let Some((_, f, angle)) = held {
         let line: Vec<Pos2> = f.arc(angle).iter().map(|q| h.w2s(o, *q)).collect();
         painter.extend(crate::lines::dashed(painter.clip_rect(), &line, Stroke::new(1.5, ink), 7.0, 4.0));

@@ -341,14 +341,13 @@ fn the_text_tool_places_a_text_to_type_in() {
     assert_eq!(a.ed.sel.len(), 1);
     let id = a.ed.sel[0];
     assert!(matches!(a.scene.shape(id).unwrap().kind, base_core::scene::Kind::Text(_)));
-    assert!(!a.scene.shape(id).unwrap().polys().is_empty(), "it has outlines to draw");
+    assert!(a.scene.shape(id).unwrap().polys().is_empty(), "nothing is written in it yet");
     let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
         egui::CentralPanel::default().show(ui, |ui| {
             base_ui::editor::properties_sections(&mut a, ui);
         });
     });
     out.textures_delta.clear();
-    assert!(!a.ed.focus_text, "the field has taken the keyboard");
     a.undo();
     assert!(a.scene.shape(id).is_none());
 }
