@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.8.8
+
+- **A closed tab comes back to its place**: the product preview opens again in the pane (or the window) it was closed in, also when that pane went away with it, and the pane has its size again. The program remembers this after it is closed too; *View → Single view* forgets it. In LightCreator, MillCreator and PenCreator the same goes for the preview, the G-code and the camera.
+
 ## v3.8.7
 
 - **The work goes on with the screen off**: with the screen off, or the window minimised or covered, the automatic saving and the web page stood still. BaseCreator asked to close then, with unsaved work, stays and asks.

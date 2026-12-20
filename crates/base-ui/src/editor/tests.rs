@@ -659,7 +659,7 @@ fn the_bars_are_greyed_out_when_no_drawing_is_in_front() {
     let (all, on) = enabled(&mut h);
     assert!(all > 10 && on > 10, "a program without panes: the bars work ({on} of {all})");
     let mut panes = Panes::default();
-    panes.panes = vec![Pane { tabs: vec![Content::Doc(0), Content::Preview], sel: 0, weight: 1.0, view: None }, Pane { tabs: vec![Content::Extra(1)], sel: 0, weight: 1.0, view: None }];
+    panes.panes = vec![Pane::new(vec![Content::Doc(0), Content::Preview]), Pane { place: 1, ..Pane::new(vec![Content::Extra(1)]) }];
     h.panes = Some(panes);
     let (_, on) = enabled(&mut h);
     assert!(on > 10, "the drawing in front: the bars work");

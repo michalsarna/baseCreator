@@ -3,6 +3,9 @@
 //! camera. A tab is dragged to another pane (or inside its bar to another place), or sent there from its menu (right click). The last
 //! tab of a pane closed closes the pane. Nothing is opened twice: every tab is in one pane (or in a window of its own) only.
 //!
+//! A tab that is not a drawing comes back where it was when it is opened again: the preview closed in pane 2 opens in pane 2, also when
+//! that pane went away with it ([`Home`]).
+//!
 //! One drawing is always the active one (it is what the tools, the menus and the keys work on); a drawing in another tab is shown
 //! for looking only, with a zoom of its own, and a click makes it the active one.
 //!
@@ -54,14 +57,18 @@ pub struct Pane {
     pub sel: usize,
     /// The share of the room; the shares are compared with each other.
     pub weight: f32,
+    /// Which of the [`MAX_PANES`] places this is. The panes are in the order of their places, and a place is empty after its pane went
+    /// away: a tab that comes back to it makes the pane again.
+    #[serde(default)]
+    pub place: usize,
     /// The zoom and the shift of the other drawing that is shown (not saved).
     #[serde(skip)]
     pub view: Option<View>,
 }
 
 impl Pane {
-    fn new(tabs: Vec<Content>) -> Pane {
-        Pane { tabs, sel: 0, weight: 1.0, view: None }
+    pub fn new(tabs: Vec<Content>) -> Pane {
+        Pane { tabs, sel: 0, weight: 1.0, place: 0, view: None }
     }
 
     /// The tab that is shown.
@@ -85,6 +92,31 @@ pub struct Window {
     pub start: Option<(Option<[f32; 2]>, [f32; 2])>,
 }
 
+/// Where a tab that is not a drawing was last, to open it there again.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Home {
+    /// Which tab ([`Content::kind`]).
+    tab: Content,
+    /// The place of its pane.
+    place: usize,
+    /// Its place in the bar.
+    at: usize,
+    /// It was in a window of its own: where that was and how big.
+    #[serde(default)]
+    window: Option<(Option<[f32; 2]>, [f32; 2])>,
+}
+
+impl Content {
+    /// The tab a home is kept for; the G-code texts of all the projects have one. `None` for a drawing: it opens in the pane used last.
+    fn kind(self) -> Option<Content> {
+        match self {
+            Content::Doc(_) => None,
+            Content::GcodeText(_) => Some(Content::GcodeText(0)),
+            c => Some(c),
+        }
+    }
+}
+
 /// The layout: what is where. Saved in the settings of the program.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Panes {
@@ -93,7 +125,13 @@ pub struct Panes {
     /// The tabs that live in windows of their own.
     #[serde(default)]
     pub windows: Vec<Window>,
-    /// The pane that was used last (a new tab goes there).
+    /// Where the tabs that are not drawings were last.
+    #[serde(default)]
+    homes: Vec<Home>,
+    /// The share of the room ([`Pane::weight`]) every place had last, for a pane that comes back.
+    #[serde(default = "equal_shares")]
+    shares: [f32; MAX_PANES],
+    /// The pane that was used last (a new drawing goes there, and a tab that was never open).
     #[serde(skip)]
     pub focus: usize,
     /// The active drawing the last time the layout looked, to show its tab when it changes.
@@ -104,9 +142,13 @@ pub struct Panes {
     gone_to: Option<Content>,
 }
 
+fn equal_shares() -> [f32; MAX_PANES] {
+    [1.0; MAX_PANES]
+}
+
 impl Default for Panes {
     fn default() -> Panes {
-        Panes { dir: Dir::Beside, panes: vec![Pane::new(vec![])], windows: vec![], focus: 0, seen_active: None, gone_to: None }
+        Panes { dir: Dir::Beside, panes: vec![Pane::new(vec![])], windows: vec![], homes: vec![], shares: equal_shares(), focus: 0, seen_active: None, gone_to: None }
     }
 }
 
@@ -176,6 +218,61 @@ impl Panes {
         }
     }
 
+    /// Note where every tab is now and how big the panes are.
+    fn remember(&mut self) {
+        for p in &self.panes {
+            if let Some(share) = self.shares.get_mut(p.place) {
+                *share = p.weight;
+            }
+            for (at, kind) in p.tabs.iter().enumerate().filter_map(|(at, t)| Some((at, t.kind()?))) {
+                self.homes.retain(|h| h.tab != kind);
+                self.homes.push(Home { tab: kind, place: p.place, at, window: None });
+            }
+        }
+        for w in &self.windows {
+            let Some(kind) = w.content.kind() else { continue };
+            let window = Some((w.pos, w.size));
+            match self.homes.iter_mut().find(|h| h.tab == kind) {
+                // The pane it was taken out of stays known.
+                Some(h) => h.window = window,
+                None => self.homes.push(Home { tab: kind, place: 0, at: usize::MAX, window }),
+            }
+        }
+    }
+
+    /// Put a tab into the pane it was in last, and show it; the pane is made again when it went away. A drawing and a tab that was
+    /// never open go to the end of the pane used last.
+    fn put(&mut self, c: Content) {
+        let home = c.kind().and_then(|k| self.homes.iter().find(|h| h.tab == k)).filter(|h| h.place < MAX_PANES);
+        let (i, at) = match home.map(|h| (h.place, h.at)) {
+            None => (self.focus.min(self.panes.len() - 1), usize::MAX),
+            Some((place, at)) => match self.panes.iter().position(|p| p.place == place) {
+                Some(i) => (i, at),
+                None => {
+                    let i = self.panes.iter().filter(|p| p.place < place).count();
+                    self.panes.insert(i, Pane { place, weight: self.shares[place], ..Pane::new(vec![]) });
+                    (i, at)
+                }
+            },
+        };
+        let p = &mut self.panes[i];
+        let at = at.min(p.tabs.len());
+        p.tabs.insert(at, c);
+        p.sel = at;
+        p.view = None;
+        self.focus = i;
+    }
+
+    /// The panes get the places 1, 2, 3 without a gap; the tabs that were in them keep to them.
+    fn close_gaps(&mut self) {
+        for (i, p) in self.panes.iter_mut().enumerate() {
+            for h in self.homes.iter_mut().filter(|h| h.place == p.place) {
+                h.place = i;
+            }
+            p.place = i;
+        }
+    }
+
     /// Panes without tabs go (the others close up); a layout always has a pane.
     fn drop_empty_panes(&mut self) {
         let mut focus = self.focus;
@@ -214,13 +311,10 @@ impl Panes {
 
     /// Take a tab away from the panes and the windows (it was closed). A pane that has no tab left goes away and the others close up.
     pub fn remove(&mut self, c: Content) {
+        self.remember();
         self.take_from_panes(c);
         self.windows.retain(|w| w.content != c);
-        let before = self.panes.len();
         self.drop_empty_panes();
-        if self.panes.len() != before {
-            self.equalize();
-        }
     }
 
     /// Move a tab to the pane `to` (a number past the last pane makes a new one when there is room), at the place `at` of its bar (the
@@ -243,7 +337,12 @@ impl Panes {
         }
         self.take_from_panes(c);
         let target = if to >= self.panes.len() {
-            self.panes.push(Pane::new(vec![]));
+            // After the last pane, in the place of one that went away when there is such a place.
+            if self.panes.last().is_some_and(|p| p.place + 1 >= MAX_PANES) {
+                self.close_gaps();
+            }
+            let place = self.panes.last().map_or(0, |p| p.place + 1);
+            self.panes.push(Pane { place, ..Pane::new(vec![]) });
             self.panes.len() - 1
         } else {
             to
@@ -273,11 +372,13 @@ impl Panes {
         self.move_to(last, self.panes.len(), None)
     }
 
-    /// Put all the tabs in one pane again.
+    /// Put all the tabs in one pane again; the tabs that are closed forget their panes.
     pub fn merge_all(&mut self) {
         let all = self.tabs();
         let shown = self.panes.get(self.focus).and_then(|p| p.shown());
         self.panes = vec![Pane::new(all)];
+        self.homes.clear();
+        self.shares = equal_shares();
         self.focus = 0;
         if let Some(c) = shown {
             self.select(c);
@@ -287,6 +388,7 @@ impl Panes {
     /// Take a tab out into a window of its own.
     pub fn pop_out(&mut self, c: Content) {
         if let Some((i, _)) = self.locate(c) {
+            self.remember();
             let view = self.panes[i].view.take();
             self.take_from_panes(c);
             self.drop_empty_panes();
@@ -294,22 +396,23 @@ impl Panes {
         }
     }
 
-    /// Bring the tab of window `i` back into the pane used last (or just close the window).
+    /// Bring the tab of window `i` back into the pane it was taken out of (or just close the window).
     pub fn window_back(&mut self, i: usize, as_tab: bool) {
         if i < self.windows.len() {
             let w = self.windows.remove(i);
             if as_tab {
-                let at = self.focus.min(self.panes.len() - 1);
-                self.panes[at].tabs.push(w.content);
-                self.panes[at].sel = self.panes[at].tabs.len() - 1;
+                self.put(w.content);
             }
         }
     }
 
     /// Make the layout right after the world changed. `available` is every tab there is (open drawings, the preview, the camera…):
-    /// a tab that is gone leaves, a new one comes into the pane used last and is shown, twice the same tab is once, a pane without tabs
+    /// a tab that is gone leaves, a new one comes where it was last (else into the pane used last) and is shown, twice the same tab is once, a pane without tabs
     /// goes. `active` is the slot of the active drawing: when it changed, its tab is shown.
     pub fn normalize(&mut self, available: &[Content], active: usize) {
+        self.remember();
+        let is_doc = |c: &Content| matches!(c, Content::Doc(_));
+        let had_doc: Vec<bool> = self.panes.iter().map(|p| p.tabs.iter().any(is_doc)).collect();
         let mut seen: Vec<Content> = vec![];
         for p in &mut self.panes {
             let mut j = 0;
@@ -336,22 +439,20 @@ impl Panes {
         if self.panes.is_empty() {
             self.panes.push(Pane::new(vec![]));
         }
-        let focus = self.focus.min(self.panes.len() - 1);
-        let mut added = None;
-        for c in available {
-            if !seen.contains(c) {
-                self.panes[focus].tabs.push(*c);
-                added = Some(*c);
+        // The drawings of a saved layout are often others after a start: the new one comes into the pane the drawings had.
+        if available.iter().any(|c| is_doc(c) && !seen.contains(c)) {
+            if let Some(i) = self.panes.iter().zip(&had_doc).position(|(p, had)| *had && p.tabs.is_empty()) {
+                self.focus = i;
             }
         }
-        let before = self.panes.len();
+        for c in available.iter().filter(|c| !seen.contains(c)) {
+            let home = c.kind().and_then(|k| self.homes.iter().find(|h| h.tab == k));
+            match home.and_then(|h| h.window) {
+                Some((pos, size)) => self.windows.push(Window { content: *c, pos, size, view: None, start: None }),
+                None => self.put(*c),
+            }
+        }
         self.drop_empty_panes();
-        if self.panes.len() != before {
-            self.equalize();
-        }
-        if let Some(c) = added {
-            self.select(c);
-        }
         if self.seen_active != Some(active) {
             if self.seen_active.is_some() {
                 self.select(Content::Doc(active));
@@ -364,6 +465,7 @@ impl Panes {
         for p in &mut self.panes {
             p.weight = 1.0;
         }
+        self.shares = equal_shares();
     }
 
     /// The rectangles of the panes inside `area`, separated by gaps for the dividers; every pane is at least `min` wide (or
@@ -411,7 +513,11 @@ impl Panes {
         let (a, b) = (size(&rects[i]), size(&rects[i + 1]));
         let min = min.min((a + b) / 2.0);
         let delta = delta.clamp(min - a, b - min);
-        // The weights become the sizes, so that the other panes keep theirs.
+        // The weights become the sizes, so that the other panes keep theirs; also the one of a pane that went away.
+        let scale = rects.iter().map(size).sum::<f32>() / self.panes.iter().map(|p| p.weight).sum::<f32>().max(1e-6);
+        for s in &mut self.shares {
+            *s *= scale;
+        }
         for (p, r) in self.panes.iter_mut().zip(&rects) {
             p.weight = size(r);
         }
@@ -428,6 +534,15 @@ impl Panes {
         let mut p = serde_json::from_str::<Panes>(s).ok().filter(|p| !p.panes.is_empty() && p.panes.len() <= MAX_PANES).unwrap_or_default();
         if p.panes.iter().any(|x| !(x.weight.is_finite() && x.weight > 0.0)) {
             p.equalize();
+        }
+        if p.shares.iter().any(|x| !(x.is_finite() && *x > 0.0)) {
+            p.shares = equal_shares();
+        }
+        // A layout saved by an older version has no places.
+        if p.panes.iter().any(|x| x.place >= MAX_PANES) || p.panes.windows(2).any(|w| w[0].place >= w[1].place) {
+            for (i, x) in p.panes.iter_mut().enumerate() {
+                x.place = i;
+            }
         }
         p
     }
@@ -914,6 +1029,129 @@ mod tests {
         assert!(p.windows.is_empty(), "a window of a tab that is gone goes too");
         let q = Panes::from_json(&Panes { windows: vec![Window { content: Preview, pos: Some([2000.0, 100.0]), size: [640.0, 480.0], view: None, start: None }], ..Panes::default() }.to_json());
         assert_eq!(q.windows[0].pos, Some([2000.0, 100.0]));
+    }
+
+    #[test]
+    fn a_tab_opened_again_comes_back_to_its_pane_also_when_the_pane_went_with_it() {
+        let all = [Doc(0), Doc(1), Preview, Camera];
+        let mut p = with(&all);
+        p.move_to(Camera, 1, None);
+        p.drag(0, 150.0, area(), MIN_PANE);
+        let widths = |p: &Panes| p.rects(area(), MIN_PANE).iter().map(|r| r.width().round()).collect::<Vec<_>>();
+        let before = widths(&p);
+        // Closed: its pane goes. Opened again, also after the program was started anew: pane 2, as wide as it was.
+        p.normalize(&[Doc(0), Doc(1), Preview], 0);
+        assert_eq!(p.layout(), vec![vec![Doc(0), Doc(1), Preview]]);
+        for mut q in [p.clone(), Panes::from_json(&p.to_json())] {
+            q.normalize(&all, 0);
+            assert_eq!(q.layout(), vec![vec![Doc(0), Doc(1), Preview], vec![Camera]]);
+            assert_eq!((widths(&q), q.focus), (before.clone(), 1));
+        }
+        // In the same pane: the same place in the bar, and it is shown.
+        p.normalize(&all, 0);
+        p.move_to(Preview, 0, Some(1));
+        p.normalize(&[Doc(0), Doc(1), Camera], 0);
+        p.select(Camera);
+        p.normalize(&all, 0);
+        assert_eq!(p.layout(), vec![vec![Doc(0), Preview, Doc(1)], vec![Camera]]);
+        assert_eq!((p.panes[0].shown(), p.focus), (Some(Preview), 0));
+    }
+
+    #[test]
+    fn the_panes_come_back_in_their_order_whichever_is_opened_first() {
+        let text = GcodeText(0);
+        for first in [Preview, text] {
+            let mut p = with(&[Doc(0), Preview, text]);
+            p.move_to(Preview, 1, None);
+            p.move_to(text, 2, None);
+            p.drag(1, 90.0, area(), MIN_PANE);
+            let weights = |p: &Panes| p.panes.iter().map(|x| x.weight.round()).collect::<Vec<_>>();
+            let before = weights(&p);
+            p.normalize(&[Doc(0), text], 0);
+            p.normalize(&[Doc(0)], 0);
+            p.normalize(&[Doc(0), first], 0);
+            assert_eq!(p.layout(), vec![vec![Doc(0)], vec![first]]);
+            p.normalize(&[Doc(0), Preview, text], 0);
+            assert_eq!(p.layout(), vec![vec![Doc(0)], vec![Preview], vec![text]]);
+            assert_eq!(weights(&p), before);
+            // The G-code of another project opens where the one before was.
+            p.normalize(&[Doc(0), Preview], 0);
+            p.normalize(&[Doc(0), Preview, GcodeText(3)], 0);
+            assert_eq!(p.layout()[2], [GcodeText(3)]);
+        }
+    }
+
+    #[test]
+    fn a_tab_comes_back_to_pane_two_when_another_tab_is_there_now() {
+        let mut p = with(&[Doc(0), Camera]);
+        p.split_off_one();
+        p.normalize(&[Doc(0)], 0);
+        p.normalize(&[Doc(0), Preview], 0);
+        assert_eq!(p.layout().len(), 1, "a tab that was never open comes into the pane used last");
+        p.move_to(Preview, 1, None);
+        p.normalize(&[Doc(0), Preview, Camera], 0);
+        assert_eq!(p.layout(), vec![vec![Doc(0)], vec![Camera, Preview]]);
+        // Moved by hand: from then on the new pane is its own.
+        p.move_to(Camera, 0, None);
+        p.normalize(&[Doc(0), Preview], 0);
+        p.normalize(&[Doc(0), Preview, Camera], 0);
+        assert_eq!(p.layout(), vec![vec![Doc(0), Camera], vec![Preview]]);
+        // One pane asked for: the closed ones do not split it again.
+        p.move_to(Camera, 1, None);
+        p.normalize(&[Doc(0), Preview], 0);
+        p.merge_all();
+        p.normalize(&[Doc(0), Preview, Camera], 0);
+        assert_eq!(p.layout(), vec![vec![Doc(0), Preview, Camera]]);
+    }
+
+    #[test]
+    fn a_new_pane_takes_a_free_place_and_never_a_fourth() {
+        // Panes 1 and 3 are there, 2 went away: a new pane after the last one closes the gap.
+        let mut p = with(&[Doc(0), Preview, Camera]);
+        p.move_to(Preview, 1, None);
+        p.move_to(Camera, 1, None);
+        p.move_to(Camera, 2, None);
+        p.normalize(&[Doc(0), Camera, Gcode], 0);
+        p.move_to(Gcode, 2, None);
+        assert_eq!(p.layout(), vec![vec![Doc(0)], vec![Camera], vec![Gcode]]);
+        assert_eq!(p.panes.iter().map(|x| x.place).collect::<Vec<_>>(), [0, 1, 2]);
+        p.normalize(&[Doc(0), Preview, Camera, Gcode], 0);
+        assert_eq!(p.layout(), vec![vec![Doc(0)], vec![Preview, Camera], vec![Gcode]]);
+    }
+
+    #[test]
+    fn a_tab_closed_in_its_window_opens_in_a_window_and_goes_back_to_the_pane_it_came_from() {
+        let mut p = with(&[Doc(0), Preview, Camera]);
+        p.move_to(Camera, 1, None);
+        p.pop_out(Camera);
+        p.windows[0].pos = Some([50.0, 60.0]);
+        p.windows[0].size = [700.0, 500.0];
+        p.normalize(&[Doc(0), Preview], 0);
+        assert!(p.windows.is_empty());
+        p.normalize(&[Doc(0), Preview, Camera], 0);
+        assert_eq!((p.windows[0].content, p.windows[0].pos, p.windows[0].size), (Camera, Some([50.0, 60.0]), [700.0, 500.0]));
+        p.window_back(0, true);
+        assert_eq!(p.layout(), vec![vec![Doc(0), Preview], vec![Camera]]);
+        p.normalize(&[Doc(0), Preview], 0);
+        p.normalize(&[Doc(0), Preview, Camera], 0);
+        assert!(p.windows.is_empty() && p.layout()[1] == [Camera], "the last time it was in the pane");
+    }
+
+    #[test]
+    fn a_layout_of_an_older_version_gets_its_places() {
+        let old = r#"{"dir":"Beside","panes":[{"tabs":[{"Doc":0}],"sel":0,"weight":2.0},{"tabs":["Camera"],"sel":0,"weight":1.0}]}"#;
+        let mut p = Panes::from_json(old);
+        assert_eq!(p.panes.iter().map(|x| x.place).collect::<Vec<_>>(), [0, 1]);
+        // The camera is not open at the start: its pane goes, and comes back with it.
+        p.normalize(&[Doc(0)], 0);
+        p.normalize(&[Doc(0), Camera], 0);
+        assert_eq!(p.layout(), vec![vec![Doc(0)], vec![Camera]]);
+        assert_eq!(p.panes.iter().map(|x| x.weight).collect::<Vec<_>>(), [2.0, 1.0]);
+        // The camera on the left, and another drawing than the last time.
+        let mut p = Panes::from_json(r#"{"dir":"Beside","panes":[{"tabs":["Camera"],"weight":1.0},{"tabs":[{"Doc":3}],"weight":1.0}]}"#);
+        p.normalize(&[Doc(0)], 0);
+        p.normalize(&[Doc(0), Camera], 0);
+        assert_eq!(p.layout(), vec![vec![Camera], vec![Doc(0)]]);
     }
 
     struct Host {
