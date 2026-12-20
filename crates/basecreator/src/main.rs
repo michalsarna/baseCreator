@@ -235,6 +235,7 @@ struct App {
     ask_quit: bool,
     /// Saves the projects in the background.
     pub(crate) saver: base_ui::save_bg::Saver,
+    unseen: base_ui::unseen::Unseen,
     allow_close: bool,
     /// When the tabs that are not shown were last written.
     parked_saved_at: std::time::Instant,
@@ -356,6 +357,7 @@ impl App {
             web: base_ui::web_api::WebApi::from_saved("BaseCreator", base_ui::web_api::PORT_BASECREATOR, &|k| saved(k)),
             ask_quit: false,
             saver: Default::default(),
+            unseen: Default::default(),
             allow_close: false,
             parked_saved_at: std::time::Instant::now(),
             recovery: base_core::autosave::find_all(&data_paths().base, "basecreator"),
@@ -1040,7 +1042,24 @@ impl App {
         base_ui::dialogs::guide_window(ctx, &mut self.show_guide, &mut self.guide_filter, &guide::sections(), &["Getting started", "Pierwsze kroki"], REPO_URL, footer);
     }
 
+    /// Before every frame, and instead of it while the window is not drawn (the screen is off, the window is minimised or covered):
+    /// the web page and the saving go on then. Nothing may be shown here.
+    pub(crate) fn unseen_tick(&mut self, ctx: &egui::Context) {
+        if !self.unseen.logic(ctx, self.web.on || self.saver.busy()) {
+            return;
+        }
+        for s in self.saver.poll(ctx) {
+            self.save_done(s);
+        }
+        self.autosave_tick(ctx, false);
+        self.web_tick(ctx);
+        if self.close_requested_tick(ctx) {
+            base_ui::unseen::stay_and_ask(ctx);
+        }
+    }
+
     fn draw(&mut self, ui: &mut egui::Ui) {
+        self.unseen.drawn();
         let ctx = ui.ctx().clone();
         self.saves_tick(&ctx);
         self.autosave_tick(&ctx, false);
@@ -1300,6 +1319,10 @@ impl eframe::App for App {
         for (k, v) in self.settings_pairs() {
             storage.set_string(k, v);
         }
+    }
+
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.unseen_tick(ctx);
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {

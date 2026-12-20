@@ -70,6 +70,7 @@ pub mod save_bg;
 pub mod seasonal;
 #[cfg(target_os = "macos")]
 pub mod native_menu;
+pub mod newest;
 #[cfg(any(test, feature = "sim-tests"))]
 pub mod sim_test;
 #[cfg(feature = "tool-checks")]
@@ -87,6 +88,7 @@ pub mod tools_ui;
 pub mod two_sided;
 pub mod web_api;
 pub mod units_ui;
+pub mod unseen;
 pub mod window;
 pub mod widgets;
 pub mod zones_ui;

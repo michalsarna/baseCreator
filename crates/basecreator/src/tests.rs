@@ -823,3 +823,16 @@ fn saving_to_the_file_of_the_project_goes_on_behind() {
     assert!(a.is_dirty() && a.saver.failure() == Some("a.cre"));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// With the screen off, or the window minimised or covered, only `App::logic` is called: the work goes on there.
+#[test]
+fn the_work_goes_on_while_the_window_is_not_drawn() {
+    let ctx = egui::Context::default();
+    let mut a = App::build(&ctx, None, false);
+    a.screen = Screen::Editor;
+    a.scene.add(0, base_core::scene::Kind::Ellipse { w: 5.0, h: 5.0 }, base_core::geom::Xf::IDENTITY);
+    a.touch_rev();
+    let out = base_ui::unseen::hidden_pass(&ctx, true, |c| a.unseen_tick(c));
+    let cmds = &out.viewport_commands[&egui::ViewportId::ROOT];
+    assert!(cmds.contains(&egui::ViewportCommand::CancelClose) && a.quitting, "unsaved work is not lost: {cmds:?}");
+}

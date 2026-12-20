@@ -1,9 +1,9 @@
 //! Live picture of the machine from a URL: an MJPEG stream or a JPEG snapshot address (http / https).
 //! The worker reads the byte stream, cuts out complete JPEG pictures and decodes at most ten per second.
 use crate::camera::Frame;
+use crate::newest::{channel, Receiver, Sender};
 use std::io::Read;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{channel, Receiver};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -82,7 +82,7 @@ fn spawn_process_with(ctx: egui::Context, command: impl Fn() -> Option<(std::pat
             }
         };
         let mut last_error = String::new();
-        let mut say = |msg: String, tx: &std::sync::mpsc::Sender<Msg>, ctx: &egui::Context| {
+        let mut say = |msg: String, tx: &Sender<Msg>, ctx: &egui::Context| {
             if msg != last_error {
                 let _ = tx.send(Msg::Error(crate::link::explain_net_error(&msg)));
                 ctx.request_repaint();

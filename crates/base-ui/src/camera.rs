@@ -1,5 +1,5 @@
 //! Live camera capture. The programs build it in by default (`camera` feature).
-use std::sync::mpsc::Receiver;
+use crate::newest::Receiver;
 
 /// One captured picture: RGB bytes, row-major.
 pub struct Frame {
@@ -68,7 +68,7 @@ mod tests {
 mod imp {
     use super::*;
     use nokhwa::pixel_format::RgbFormat;
-    use std::sync::mpsc::{channel, Sender};
+    use crate::newest::{channel, Sender};
     use nokhwa::utils::{ApiBackend, CameraIndex, FrameFormat, RequestedFormat, RequestedFormatType, Resolution};
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
@@ -226,7 +226,7 @@ mod imp {
 #[cfg(not(feature = "camera"))]
 mod imp {
     use super::*;
-    use std::sync::mpsc::channel;
+    use crate::newest::channel;
 
     pub const SUPPORTED: bool = false;
 
