@@ -277,20 +277,13 @@ impl Scene {
         ids.iter().copied().filter(|id| self.shape(*id).is_some_and(|s| !s.locked)).collect()
     }
     pub fn bounds_of(&self, ids: &[u64]) -> Option<Rect> {
-        // Looking up each of many shapes goes through all of them every time.
         if ids.len() > 16 {
-            let ids: std::collections::HashSet<u64> = ids.iter().copied().collect();
-            return self.shapes.iter().filter(|s| ids.contains(&s.id)).filter_map(|s| s.bounds()).reduce(Rect::union);
+            return crate::many::bounds_of(&self.shapes, ids);
         }
         ids.iter().filter_map(|i| self.shape(*i)).filter_map(|s| s.bounds()).reduce(Rect::union)
     }
     /// Give the shapes of `list` (with the transforms they had) new transforms, in one pass; locked ones stay.
     pub fn set_transforms(&mut self, list: &[(u64, Xf)], new: impl Fn(Xf) -> Xf) {
-        let of: std::collections::HashMap<u64, Xf> = list.iter().copied().collect();
-        for s in self.shapes.iter_mut().filter(|s| !s.locked) {
-            if let Some(xf) = of.get(&s.id) {
-                s.xf = new(*xf);
-            }
-        }
+        crate::many::set_transforms(&mut self.shapes, list, new);
     }
 }

@@ -27,7 +27,7 @@ CPU=$(sysctl -n machdep.cpu.brand_string 2>/dev/null || uname -m)
 OUT=$(mktemp)
 for app in LightCreator MillCreator PenCreator; do
   echo "== $app"
-  (cd $ROOT/$app && CREATOR_PERF_FILE=$FILE cargo test -q --release -p ${app:l} perf_open -- --ignored --nocapture --test-threads=1 | grep '^PERF' | tee -a $OUT)
+  (cd $ROOT/$app && CREATOR_PERF_FILE=$FILE cargo test -q --release -p ${app:l} perf_open -- --ignored --nocapture --test-threads=1 | grep -o 'PERF.*' | tee -a $OUT)
 done
 DAY=$(date +%F)
 while IFS=$'\t' read -r _ app ver what ms detail; do
