@@ -408,10 +408,31 @@ pub fn popup<R>(ctx: &egui::Context, id: &str, title: &str, size: [f32; 2], open
 /// A short warning in the middle of the window: the bar at the top in the colour of the scheme, the lines, and one blue button
 /// across the whole bottom. True when it was closed, by the button or with Escape.
 pub fn warning(ctx: &egui::Context, id: &str, title: &str, lines: &[String], button: &str) -> bool {
+    let mut close = false;
+    bar_window(ctx, id, title, |ui| {
+        for l in lines {
+            ui.add(egui::Label::new(l).wrap());
+        }
+        ui.add_space(4.0);
+        close = ui.add_sized([ui.available_width(), 34.0], wide_button(button, BLUE)).clicked();
+    });
+    close || ctx.input(|i| i.key_pressed(egui::Key::Escape))
+}
+
+/// The blue of the buttons that go back without doing anything (*Cancel* of a warning).
+pub const BLUE: Color32 = Color32::from_rgb(0x3f, 0xa9, 0xf5);
+
+/// A button with white words on `fill`, for the bottom of a [`bar_window`].
+pub fn wide_button(text: &str, fill: Color32) -> egui::Button<'static> {
+    egui::Button::new(egui::RichText::new(text).color(Color32::WHITE).strong()).fill(fill)
+}
+
+/// A window in the middle of the window of the program, as [`warning`] has it: the bar at the top in the colour of the scheme with ⚠
+/// and `title` (the handle of the window), and under it what `body` adds.
+pub fn bar_window(ctx: &egui::Context, id: &str, title: &str, body: impl FnOnce(&mut egui::Ui)) {
     const WIDTH: f32 = 460.0;
     let style = ctx.global_style();
     let round = style.visuals.window_corner_radius;
-    let mut close = false;
     let mut moved = egui::Vec2::ZERO;
     let shown = egui::Window::new(id)
         .title_bar(false)
@@ -434,12 +455,7 @@ pub fn warning(ctx: &egui::Context, id: &str, title: &str, lines: &[String], but
             });
             egui::Frame::new().inner_margin(12).show(ui, |ui| {
                 ui.spacing_mut().item_spacing.y = 8.0;
-                for l in lines {
-                    ui.add(egui::Label::new(l).wrap());
-                }
-                ui.add_space(4.0);
-                let b = egui::Button::new(egui::RichText::new(button).color(Color32::WHITE).strong()).fill(Color32::from_rgb(0x3f, 0xa9, 0xf5));
-                close = ui.add_sized([ui.available_width(), 34.0], b).clicked();
+                body(ui);
             });
         });
     if let (Some(r), true) = (shown, moved != egui::Vec2::ZERO) {
@@ -449,7 +465,6 @@ pub fn warning(ctx: &egui::Context, id: &str, title: &str, lines: &[String], but
             ctx.memory_mut(|m| m.areas_mut().set_state(layer, state));
         }
     }
-    close || ctx.input(|i| i.key_pressed(egui::Key::Escape))
 }
 
 /// Is the pointer over a window, a menu or another layer above the panels (and no button held)? The edge of a resizable panel

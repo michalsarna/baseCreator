@@ -1,4 +1,4 @@
-//! Icons. Every picture in the interface is an SVG file from `assets/ui-icons` (Lucide, plus two drawn in the
+//! Icons. Every picture in the interface is an SVG file from `assets/ui-icons` (Lucide, plus a few drawn in the
 //! same style), embedded in the program and tinted with the colour of the current theme.
 use crate::editor::Tool;
 use egui::{Color32, Rect, Ui};

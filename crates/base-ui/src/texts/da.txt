@@ -1703,3 +1703,16 @@
 1702|Træk op eller ned for at bøje markeringen til en bue (Skift: i trin på 15°). Dobbeltklik: lige.
 1703|Lige
 1704|Buen kan ændres senere; 0° gør dem lige igen.
+1705|Vis ikke igen i denne session
+1706|Objekter uden for arbejdsområdet
+1707|Start jobbet alligevel?
+1708|De næste job i dette projekt starter uden dette spørgsmål, indtil projektet åbnes igen.
+1709|Fortsæt
+1710|Træk til venstre eller højre for at bøje markeringen til en bue fra top til bund (Shift: trin på 15°). Dobbeltklik: lige.
+1711|Bue op–ned
+1712|Bue venstre–højre
+1713|Retning
+1714|Opdel i linjer
+1715|Opdel i ord
+1716|Opdel i bogstaver
+1717|Opdelt i {} tekster.

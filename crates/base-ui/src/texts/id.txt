@@ -1703,3 +1703,16 @@
 1702|Seret ke atas atau ke bawah untuk melengkungkan pilihan menjadi busur (Shift: langkah 15°). Klik dua kali: lurus.
 1703|Lurus
 1704|Busur dapat diubah nanti; 0° membuatnya lurus kembali.
+1705|Jangan tampilkan lagi di sesi ini
+1706|Objek di luar area kerja
+1707|Tetap mulai pekerjaan?
+1708|Pekerjaan berikutnya dari proyek ini dimulai tanpa pertanyaan ini, sampai proyek dibuka lagi.
+1709|Lanjutkan
+1710|Seret ke kiri atau ke kanan untuk melengkungkan pilihan menjadi busur dari atas ke bawah (Shift: langkah 15°). Klik dua kali: lurus.
+1711|Busur atas–bawah
+1712|Busur kiri–kanan
+1713|Arah
+1714|Pisahkan menjadi baris
+1715|Pisahkan menjadi kata
+1716|Pisahkan menjadi huruf
+1717|Dipisahkan menjadi {} teks.

@@ -1703,3 +1703,16 @@
 1702|Seçimi yay biçiminde bükmek için yukarı veya aşağı sürükleyin (Shift: 15° adımlarla). Çift tıklama: düz.
 1703|Düz
 1704|Yay daha sonra değiştirilebilir; 0° onları yeniden düzleştirir.
+1705|Bu oturumda bir daha gösterme
+1706|Çalışma alanı dışındaki nesneler
+1707|İş yine de başlatılsın mı?
+1708|Bu projenin sonraki işleri, proje yeniden açılana kadar bu soru sorulmadan başlar.
+1709|Devam
+1710|Seçimi yukarıdan aşağıya uzanan bir yay şeklinde bükmek için sola veya sağa sürükleyin (Shift: 15°'lik adımlar). Çift tıklama: düz.
+1711|Yay yukarı–aşağı
+1712|Yay sol–sağ
+1713|Yön
+1714|Satırlara böl
+1715|Sözcüklere böl
+1716|Harflere böl
+1717|{} metne bölündü.

@@ -28,15 +28,22 @@ pub struct TextData {
     /// straight text, so it is saved as before.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub bend: f64,
+    /// The arc runs left–right, across the lines, instead of along them. Not written when it runs along them.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub bend_side: bool,
 }
 
 fn is_zero(v: &f64) -> bool {
     *v == 0.0
 }
 
+fn is_false(v: &bool) -> bool {
+    !*v
+}
+
 impl Default for TextData {
     fn default() -> Self {
-        TextData { text: "Text".into(), family: DEFAULT_FAMILY.into(), size: 10.0, bold: false, italic: false, spacing: 0.0, line_spacing: 1.2, align: 0, bend: 0.0 }
+        TextData { text: "Text".into(), family: DEFAULT_FAMILY.into(), size: 10.0, bold: false, italic: false, spacing: 0.0, line_spacing: 1.2, align: 0, bend: 0.0, bend_side: false }
     }
 }
 
@@ -204,19 +211,21 @@ pub fn carets(t: &TextData) -> Vec<Caret> {
         out.push(Caret { foot: Pt::new(0.0, 1.2 * size), head: Pt::new(0.0, 0.15 * size) });
     }
     if t.bend != 0.0 {
-        if let Some(bend) = straight_box(t).and_then(|(b, line)| crate::bend::Bend::new(&b, line, t.bend)) {
-            out.iter_mut().for_each(|c| *c = Caret { foot: bend.apply(c.foot), head: bend.apply(c.head) });
+        if let Some(bend) = straight_box_way(t, t.bend_side).and_then(|(b, line)| crate::bend::Bend::new(&b, line, t.bend)) {
+            let (into, back) = (crate::bend::into_side(t.bend_side), crate::bend::side_turn(t.bend_side));
+            let at = |p: Pt| back.apply(bend.apply(into.apply(p)));
+            out.iter_mut().for_each(|c| *c = Caret { foot: at(c.foot), head: at(c.head) });
         }
     }
     out
 }
 
 /// The faces a letter is looked for in, by the letter.
-type Pick<'a, 'f> = &'a dyn Fn(char) -> Option<(&'a ttf_parser::Face<'f>, ttf_parser::GlyphId)>;
+pub(crate) type Pick<'a, 'f> = &'a dyn Fn(char) -> Option<(&'a ttf_parser::Face<'f>, ttf_parser::GlyphId)>;
 
 /// Set the text: for every line its number, the height of the first baseline, where the pen is before each letter and after the last
 /// one, and the letters of the fonts.
-fn set(t: &TextData, mut line: impl FnMut(usize, f64, &[f64], Pick)) {
+pub(crate) fn set(t: &TextData, mut line: impl FnMut(usize, f64, &[f64], Pick)) {
     let Some(id) = find_face(t) else { return };
     let size = t.size.max(0.1);
     // The font of the text first, then the fonts of the program for the letters it does not have (a font of one script
@@ -283,15 +292,31 @@ fn middle_line(t: &TextData) -> f64 {
 
 /// The box and the middle line of the text before it is bent; `None` for a text without outlines.
 pub(crate) fn straight_box(t: &TextData) -> Option<(crate::geom::Rect, f64)> {
-    let straight = TextData { bend: 0.0, ..t.clone() };
+    let straight = TextData { bend: 0.0, bend_side: false, ..t.clone() };
     let b = crate::bend::box_of(&contours(&straight))?;
     Some((b, middle_line(t).clamp(b.min.y, b.max.y)))
 }
 
+/// The box and the line that keeps its length of the text before it is bent, in the frame of an arc up–down (along the lines, as
+/// [`straight_box`]) or (`side`) left–right, where the middle of the box keeps its length.
+pub(crate) fn straight_box_way(t: &TextData, side: bool) -> Option<(crate::geom::Rect, f64)> {
+    if !side {
+        return straight_box(t);
+    }
+    let into = crate::bend::into_side(true);
+    let straight = contours(&TextData { bend: 0.0, bend_side: false, ..t.clone() });
+    let b = crate::bend::box_of(&straight.iter().map(|c| c.transformed(&into)).collect::<Vec<_>>())?;
+    Some((b, (b.min.y + b.max.y) / 2.0))
+}
+
 /// The outlines of the text bent into its arc.
 fn bent(t: &TextData) -> Vec<Contour> {
-    let straight = contours(&TextData { bend: 0.0, ..t.clone() });
-    match straight_box(t).and_then(|(b, line)| crate::bend::Bend::new(&b, line, t.bend)) {
+    let straight = contours(&TextData { bend: 0.0, bend_side: false, ..t.clone() });
+    match straight_box_way(t, t.bend_side).and_then(|(b, line)| crate::bend::Bend::new(&b, line, t.bend)) {
+        Some(bend) if t.bend_side => {
+            let (into, back) = (crate::bend::into_side(true), crate::bend::side_turn(true));
+            straight.iter().map(|c| bend.contour(&c.transformed(&into)).transformed(&back)).collect()
+        }
         Some(bend) => straight.iter().map(|c| bend.contour(c)).collect(),
         None => straight.as_ref().clone(),
     }

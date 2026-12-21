@@ -1703,3 +1703,16 @@
 1702|Kéo lên hoặc xuống để uốn vùng chọn thành cung (Shift: từng bước 15°). Nhấp đúp: thẳng.
 1703|Thẳng
 1704|Có thể thay đổi cung sau; 0° làm chúng thẳng trở lại.
+1705|Không hiển thị lại trong phiên này
+1706|Đối tượng nằm ngoài vùng làm việc
+1707|Vẫn bắt đầu công việc?
+1708|Các công việc tiếp theo của dự án này sẽ bắt đầu mà không hỏi câu này, cho đến khi dự án được mở lại.
+1709|Tiếp tục
+1710|Kéo sang trái hoặc phải để uốn vùng chọn thành cung chạy từ trên xuống dưới (Shift: bước 15°). Nhấp đúp: thẳng.
+1711|Cung trên–dưới
+1712|Cung trái–phải
+1713|Hướng
+1714|Tách thành dòng
+1715|Tách thành từ
+1716|Tách thành chữ cái
+1717|Đã tách thành {} văn bản.

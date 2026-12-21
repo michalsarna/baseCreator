@@ -1703,3 +1703,16 @@
 1702|Ťahaním nahor alebo nadol ohnete výber do oblúka (Shift: po 15°). Dvojklik: rovno.
 1703|Rovno
 1704|Oblúk sa dá neskôr zmeniť; 0° ich opäť narovná.
+1705|V tejto relácii už nezobrazovať
+1706|Objekty mimo pracovnej plochy
+1707|Napriek tomu spustiť úlohu?
+1708|Ďalšie úlohy tohto projektu sa spustia bez tejto otázky, kým projekt znova neotvoríte.
+1709|Pokračovať
+1710|Ťahajte doľava alebo doprava, aby ste výber ohli do oblúka zhora nadol (Shift: kroky po 15°). Dvojklik: rovno.
+1711|Oblúk hore–dole
+1712|Oblúk vľavo–vpravo
+1713|Smer
+1714|Rozdeliť na riadky
+1715|Rozdeliť na slová
+1716|Rozdeliť na písmená
+1717|Rozdelené na {} textov.

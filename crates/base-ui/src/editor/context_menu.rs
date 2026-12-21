@@ -1,6 +1,6 @@
 //! The menu of the right mouse button on the work area, the same in every program: the standard commands of the Edit and
-//! Arrange menus, greyed out when they do not apply to the selection. A program that wants other entries draws its own
-//! `canvas_context_menu`.
+//! Arrange menus, greyed out when they do not apply to the selection, and for a selected text the ways to cut it into pieces. A
+//! program that wants other entries draws its own `canvas_context_menu`.
 use super::EditorHost;
 use crate::i18n::tr;
 use crate::menu::StdAct;
@@ -91,6 +91,7 @@ fn arrange_entries() -> Vec<Option<(StdAct, &'static str)>> {
         None,
         Some((CenterOnBed, "Centre on bed")),
         Some((CenterEachOther, "Centre on each other")),
+        Some((NestIntoArea, "Nest into the area")),
         None,
         Some((EditNodes, "Edit nodes")),
         Some((ToPath, "Convert to path")),
@@ -133,6 +134,7 @@ fn array_entries() -> Vec<Option<(StdAct, &'static str)>> {
 pub fn context_menu<H: EditorHost>(h: &mut H, ui: &mut egui::Ui, resp: &egui::Response) {
     let mut chosen: Option<StdAct> = None;
     let mut to_zone = false;
+    let mut cut: Option<base_core::text_split::Split> = None;
     resp.context_menu(|ui| {
         let sel = selection(h);
         let mut item = |ui: &mut egui::Ui, act: StdAct, label: &'static str| {
@@ -150,6 +152,13 @@ pub fn context_menu<H: EditorHost>(h: &mut H, ui: &mut egui::Ui, resp: &egui::Re
                 None => {
                     ui.separator();
                 }
+            }
+        }
+        // A text of several lines, words or letters: each of them a text of its own.
+        for (how, label, icon) in super::split_text::WAYS {
+            if super::split_text::can_split(h, how) && ui.add(egui::Button::image_and_text(icons::slot(Some(icon), theme::text()), tr(label))).clicked() {
+                cut = Some(how);
+                ui.close();
             }
         }
         ui.separator();
@@ -219,6 +228,9 @@ pub fn context_menu<H: EditorHost>(h: &mut H, ui: &mut egui::Ui, resp: &egui::Re
     if to_zone {
         add_as_zones(h);
     }
+    if let Some(how) = cut {
+        super::split_text::split_texts(h, how);
+    }
 }
 
 /// The icon of the entry "Add as no-go zone".
@@ -251,9 +263,13 @@ mod tests {
         let mut seen: Vec<StdAct> = vec![];
         for (act, label) in entries().into_iter().chain(arrange_entries()).chain(shape_op_entries()).chain(array_entries()).flatten() {
             assert!(have.contains(act.icon()), "icon of {act:?}");
-            assert!(!seen.contains(&act), "{act:?} twice");
+            // Nesting into the area is in Arrange too, where it is looked for (the wish of a user).
+            assert!(!seen.contains(&act) || act == StdAct::NestIntoArea, "{act:?} twice");
             assert!(!label.is_empty());
             seen.push(act);
+        }
+        for (_, label, icon) in super::super::split_text::WAYS {
+            assert!(have.contains(icon) && !label.is_empty(), "{icon}");
         }
         // The six alignments are all there.
         assert_eq!(seen.iter().filter(|a| matches!(a, StdAct::Align(_))).count(), 6);

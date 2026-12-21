@@ -278,8 +278,8 @@ pub trait EditorCanvas: EditorHost {
         }
 
         // Where the handle of the arc is, once for the frame; not while something is being dragged.
-        let arc_at = if self.ed().drag.is_none() { super::bend_ui::handle_at(self, o) } else { None };
-        super::bend_ui::paint(self, &painter, o, arc_at, resp.hover_pos());
+        let arc_at = if self.ed().drag.is_none() { super::bend_ui::handles(self, o) } else { Default::default() };
+        super::bend_ui::paint(self, &painter, o, &arc_at, resp.hover_pos());
 
         // The ghosts that are selected: their outline drawn strong and a dashed frame round them, in the colour of a reference.
         if !self.ed().ghost_sel.is_empty() {
@@ -409,8 +409,8 @@ pub trait EditorCanvas: EditorHost {
         match self.ed().tool {
             Tool::Select => {
                 // Double-clicking a shape opens it in the node tool, a text to type in it (not a picture); the handle of the arc makes it straight.
-                let arc = press.is_some_and(|m| super::bend_ui::hit(arc_at, m));
-                if resp.double_clicked() && arc {
+                let arc = press.and_then(|m| super::bend_ui::hit(&arc_at, m));
+                if resp.double_clicked() && arc.is_some() {
                     super::bend_ui::straight(self);
                 } else if resp.double_clicked() {
                     if let Some(m) = hpos {
@@ -436,9 +436,9 @@ pub trait EditorCanvas: EditorHost {
                 if let Some(m) = mouse {
                     if matches!(self.ed().drag, Some(Drag::Move { .. })) {
                         ui.ctx().set_cursor_icon(CursorIcon::Move);
-                    } else if super::bend_ui::hit(arc_at, m) {
-                        ui.ctx().set_cursor_icon(CursorIcon::ResizeVertical);
-                        resp.clone().on_hover_text(super::bend_ui::handle_hint());
+                    } else if let Some(side) = super::bend_ui::hit(&arc_at, m) {
+                        ui.ctx().set_cursor_icon(super::bend_ui::cursor(&arc_at, side));
+                        resp.clone().on_hover_text(super::bend_ui::handle_hint(side));
                     } else if let Some(h) = self.hit_handle(o, m) {
                         ui.ctx().set_cursor_icon(match (self.ed().rotate_mode, h) {
                             (true, 0 | 2 | 4 | 6) => CursorIcon::Alias,
@@ -456,8 +456,8 @@ pub trait EditorCanvas: EditorHost {
                 if resp.drag_started_by(PointerButton::Primary) {
                     if let Some(m) = press {
                         let w = self.s2w(o, m);
-                        if arc {
-                            super::bend_ui::grab(self, o, m);
+                        if let Some(side) = arc {
+                            super::bend_ui::grab(self, o, m, side);
                         } else if let Some(h) = self.hit_handle(o, m) {
                             let b = self.sel_bounds().unwrap();
                             let hp = handle_pts(&b);
@@ -497,7 +497,7 @@ pub trait EditorCanvas: EditorHost {
                             self.ed_mut().drag = Some(Drag::Marquee { start: w });
                         }
                     }
-                } else if resp.clicked() && arc {
+                } else if resp.clicked() && arc.is_some() {
                     // Only a drag bends; a click on the handle keeps the selection.
                 } else if resp.clicked() && hpos.is_some_and(|m| self.hit_handle(o, m).is_some()) {
                     // A click on a handle swaps between resizing and turning / slanting.

@@ -186,7 +186,10 @@ pub fn section<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) {
         ui.add(egui::DragValue::new(&mut t.line_spacing).speed(0.01).range(0.5..=5.0));
         ui.end_row();
         ui.label(tr("Arc"));
-        ui.add(egui::DragValue::new(&mut t.bend).speed(1.0).range(-360.0..=360.0).max_decimals(1).unit("°")).on_hover_text(tr(super::bend_ui::ANGLE_HINT));
+        ui.horizontal(|ui| {
+            ui.add(egui::DragValue::new(&mut t.bend).speed(1.0).range(-360.0..=360.0).max_decimals(1).unit("°")).on_hover_text(tr(super::bend_ui::ANGLE_HINT));
+            super::bend_ui::way_choice(ui, &mut t.bend_side);
+        });
         ui.end_row();
         ui.label(tr("Align"));
         ui.horizontal(|ui| {

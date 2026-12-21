@@ -1703,3 +1703,16 @@
 1702|Trageți în sus sau în jos pentru a îndoi selecția în arc (Shift: în pași de 15°). Dublu clic: drept.
 1703|Drept
 1704|Arcul poate fi schimbat mai târziu; 0° le face din nou drepte.
+1705|Nu mai afișa în această sesiune
+1706|Obiecte în afara zonei de lucru
+1707|Pornești lucrarea totuși?
+1708|Următoarele lucrări ale acestui proiect pornesc fără această întrebare, până când proiectul este deschis din nou.
+1709|Continuă
+1710|Trage la stânga sau la dreapta pentru a îndoi selecția într-un arc de sus în jos (Shift: pași de 15°). Dublu clic: drept.
+1711|Arc sus–jos
+1712|Arc stânga–dreapta
+1713|Direcție
+1714|Împarte în rânduri
+1715|Împarte în cuvinte
+1716|Împarte în litere
+1717|Împărțit în {} texte.

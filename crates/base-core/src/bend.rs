@@ -56,6 +56,11 @@ impl Bend {
         Pt::new(self.mid.x + self.radius * (x * side).atan2(y * side), self.mid.y + self.radius - x.hypot(y) * side)
     }
 
+    /// How much what lies at `p` is turned (radians): the way the arc runs there.
+    pub fn turn_at(&self, p: Pt) -> f64 {
+        (p.x - self.mid.x) / self.radius
+    }
+
     /// Where the step `v` from the point `p` goes, as long as it is small.
     fn step(&self, p: Pt, v: Pt) -> Pt {
         let (s, c) = ((p.x - self.mid.x) / self.radius).sin_cos();
@@ -112,6 +117,22 @@ fn at(a: Pt, h1: Pt, h2: Pt, b: Pt, t: f64) -> (Pt, Pt) {
     (mix([u * u * u, 3.0 * u * u * t, 3.0 * u * t * t, t * t * t]), mix([-3.0 * u * u, 3.0 * u * u - 6.0 * u * t, 6.0 * u * t - 3.0 * t * t, 3.0 * t * t]))
 }
 
+/// The turn from the frame of an arc that runs left–right into the drawing (`side`; none for one that runs up–down): the `x` of the frame
+/// runs up the drawing and its way up is to the left, so the arch bulges to the left and the handle of the arc is at the right. Written
+/// out, so that nothing straight gets a crooked last digit.
+pub fn side_turn(side: bool) -> Xf {
+    if side { Xf { a: 0.0, b: -1.0, c: 1.0, d: 0.0, e: 0.0, f: 0.0 } } else { Xf::IDENTITY }
+}
+
+/// The other way: from the drawing into the frame of an arc that runs left–right.
+pub fn into_side(side: bool) -> Xf {
+    if side { Xf { a: 0.0, b: 1.0, c: -1.0, d: 0.0, e: 0.0, f: 0.0 } } else { Xf::IDENTITY }
+}
+
+fn is_false(v: &bool) -> bool {
+    !*v
+}
+
 /// The box of outlines (their curves taken closely); `None` for none.
 pub fn box_of(cs: &[Contour]) -> Option<Rect> {
     cs.iter().filter_map(|c| c.flatten(0.02).bounds()).reduce(Rect::union)
@@ -131,6 +152,9 @@ pub struct Bent {
     pub after: Xf,
     /// A sum over the bent outlines: another one now means that they were changed by hand, and this is of no use any more.
     mark: f64,
+    /// The arc runs left–right: `frame` is in the turned frame ([`side_turn`]). Not written for one that runs up–down.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub side: bool,
 }
 
 /// See [`Bent::mark`]. A float can come back from a file with another last digit, so two marks are never compared exactly.
@@ -189,12 +213,24 @@ pub struct Frame {
     pub xf: Xf,
     /// The arc now (degrees): above 0 an arch, below 0 a smile.
     pub angle: f64,
+    /// The arc runs left–right ([`side_turn`] is the start of `xf`).
+    pub side: bool,
 }
 
 impl Frame {
     /// That of shapes without an arc, which have the box `b`.
     pub fn straight(b: Rect) -> Frame {
-        Frame { b, line: (b.min.y + b.max.y) / 2.0, xf: Xf::IDENTITY, angle: 0.0 }
+        Frame { b, line: (b.min.y + b.max.y) / 2.0, xf: Xf::IDENTITY, angle: 0.0, side: false }
+    }
+
+    /// That of shapes without an arc, which have the box `b`, for an arc up–down or (`side`) left–right.
+    pub fn straight_way(b: Rect, side: bool) -> Frame {
+        if !side {
+            return Frame::straight(b);
+        }
+        // The box turned into the frame: its corners, the way `into_side` takes them.
+        let b = Rect { min: Pt::new(-b.max.y, b.min.x), max: Pt::new(-b.min.y, b.max.x) };
+        Frame { b, line: (b.min.y + b.max.y) / 2.0, xf: side_turn(true), angle: 0.0, side: true }
     }
 
     /// How long the line is that becomes the arc, in the drawing.
@@ -235,7 +271,7 @@ fn lone_text<'a>(parts: &[&'a Shape]) -> Option<&'a Shape> {
 /// The arc all of `parts` were bent into together; `None` when they were not.
 fn common<'a>(parts: &[&'a Shape]) -> Option<&'a Bent> {
     let first = parts.first()?.bent_from()?;
-    let same = |b: &Bent| near(b.angle, first.angle) && [(b.frame.min, first.frame.min), (b.frame.max, first.frame.max)].iter().all(|(p, q)| near(p.x, q.x) && near(p.y, q.y));
+    let same = |b: &Bent| b.side == first.side && near(b.angle, first.angle) && [(b.frame.min, first.frame.min), (b.frame.max, first.frame.max)].iter().all(|(p, q)| near(p.x, q.x) && near(p.y, q.y));
     parts[1..].iter().all(|s| s.bent_from().is_some_and(same)).then_some(first)
 }
 
@@ -248,22 +284,40 @@ fn outlines(kind: &Kind, xf: &Xf) -> Vec<Contour> {
 pub fn known_frame(parts: &[&Shape]) -> Option<Frame> {
     let f = if let Some(s) = lone_text(parts) {
         let Kind::Text(t) = &s.kind else { return None };
-        let (b, line) = crate::text::straight_box(t)?;
-        Frame { b, line, xf: s.xf, angle: t.bend }
+        return text_frame(s, t, t.bend_side);
     } else {
         let b = common(parts)?;
-        Frame { b: b.frame, line: (b.frame.min.y + b.frame.max.y) / 2.0, xf: b.after.then(parts[0].xf), angle: b.angle }
+        Frame { b: b.frame, line: (b.frame.min.y + b.frame.max.y) / 2.0, xf: side_turn(b.side).then(b.after.then(parts[0].xf)), angle: b.angle, side: b.side }
     };
     (f.b.width() > 1e-6).then_some(f)
 }
 
-/// What the arc of `parts` is measured on; `None` when there is nothing to bend.
-pub fn frame_of(parts: &[&Shape]) -> Option<Frame> {
-    if lone_text(parts).is_some() || common(parts).is_some() {
-        return known_frame(parts);
+/// The frame of the arc of the text `t` (the shape `s`) running up–down or (`side`) left–right; its angle is that of the text when its
+/// arc runs that way, else 0.
+fn text_frame(s: &Shape, t: &crate::text::TextData, side: bool) -> Option<Frame> {
+    let (b, line) = crate::text::straight_box_way(t, side)?;
+    let angle = if t.bend_side == side { t.bend } else { 0.0 };
+    (b.width() > 1e-6).then_some(Frame { b, line, xf: side_turn(side).then(s.xf), angle, side })
+}
+
+/// What the arc of `parts` running up–down or (`side`) left–right is measured on; `None` when there is nothing to bend. Shapes have one
+/// arc: those bent the other way are measured as they were before it.
+pub fn frame_of(parts: &[&Shape], side: bool) -> Option<Frame> {
+    if let Some(s) = lone_text(parts) {
+        let Kind::Text(t) = &s.kind else { return None };
+        return text_frame(s, t, side);
     }
-    let b = parts.iter().filter_map(|s| box_of(&outlines(&s.kind, &s.xf))).reduce(Rect::union)?;
-    (b.width() > 1e-6).then(|| Frame::straight(b))
+    let into = into_side(side);
+    if let Some(c) = common(parts) {
+        if c.side == side {
+            return known_frame(parts);
+        }
+        let b = parts.iter().filter_map(|s| s.bent_from()).filter_map(|b| box_of(&outlines(&b.kind, &b.xf.then(into)))).reduce(Rect::union)?;
+        let since = c.after.then(parts[0].xf);
+        return (b.width() > 1e-6).then(|| Frame { b, line: (b.min.y + b.max.y) / 2.0, xf: side_turn(side).then(since), angle: 0.0, side });
+    }
+    let b = parts.iter().filter_map(|s| box_of(&outlines(&s.kind, &s.xf.then(into)))).reduce(Rect::union)?;
+    (b.width() > 1e-6).then(|| Frame { b, line: (b.min.y + b.max.y) / 2.0, xf: side_turn(side), angle: 0.0, side })
 }
 
 /// The most pixels of a bent picture.
@@ -291,20 +345,22 @@ fn picture(m: &ImageData, xf: &Xf, bend: &Bend) -> Option<(ImageData, Pt)> {
     Some((ImageData { name: m.name.clone(), px_w, px_h, gray, w, h, invert: m.invert }, b.min))
 }
 
-/// `parts` bent by `angle` as one piece (0 makes them straight again), with their ids, layers and groups. Shapes that were bent together
-/// before are bent anew from what they were. `draft`: only to be shown while the angle is being chosen, so of a picture there is just its
-/// outline (its pixels are drawn on [`picture_grid`]).
-pub fn bend_shapes(parts: &[&Shape], angle: f64, draft: bool) -> Vec<Shape> {
+/// `parts` bent by `angle` as one piece (0 makes them straight again), up–down or (`side`) left–right, with their ids, layers and groups.
+/// Shapes that were bent together before are bent anew from what they were (also the other way: they have one arc). `draft`: only to be
+/// shown while the angle is being chosen, so of a picture there is just its outline (its pixels are drawn on [`picture_grid`]).
+pub fn bend_shapes(parts: &[&Shape], angle: f64, side: bool, draft: bool) -> Vec<Shape> {
     if let Some(s) = lone_text(parts) {
         let mut s = s.clone();
         if let Kind::Text(t) = &mut s.kind {
             t.bend = angle;
+            t.bend_side = side && angle != 0.0;
         }
         return vec![s];
     }
-    let Some(f) = frame_of(parts) else { return parts.iter().map(|s| (*s).clone()).collect() };
+    let Some(f) = frame_of(parts, side) else { return parts.iter().map(|s| (*s).clone()).collect() };
     let again = common(parts).is_some();
     let bend = Bend::new(&f.b, f.line, angle);
+    let (into, back) = (into_side(side), side_turn(side));
     let one = |s: &Shape| -> Shape {
         // What it was, and what was done to it since.
         let (kind, xf, since) = match s.bent_from().filter(|_| again) {
@@ -312,15 +368,21 @@ pub fn bend_shapes(parts: &[&Shape], angle: f64, draft: bool) -> Vec<Shape> {
             None => (&s.kind, s.xf, Xf::IDENTITY),
         };
         let Some(bend) = &bend else { return Shape { kind: kind.clone(), xf: xf.then(since), bent: None, ..s.clone() } };
-        let (made, corner) = match kind {
-            Kind::Image(m) if !draft => match picture(m, &xf, bend) {
-                Some((m, p)) => (Kind::Image(m), p),
+        // Bent in the frame, and back into the drawing: a picture lies in the frame where its corner went, outlines are turned back.
+        let lxf = if side { xf.then(into) } else { xf };
+        let (made, place) = match kind {
+            Kind::Image(m) if !draft => match picture(m, &lxf, bend) {
+                Some((m, p)) => (Kind::Image(m), Xf::translate(p.x, p.y).then(back)),
                 None => return s.clone(),
             },
-            _ => (Kind::Bezier(outlines(kind, &xf).iter().map(|c| bend.contour(c)).collect()), Pt::new(0.0, 0.0)),
+            _ => {
+                let cs = outlines(kind, &lxf).iter().map(|c| bend.contour(c)).map(|c| if side { c.transformed(&back) } else { c }).collect();
+                (Kind::Bezier(cs), Xf::translate(0.0, 0.0))
+            }
         };
-        let bent = Bent { angle, frame: f.b, kind: kind.clone(), xf, after: Xf::translate(-corner.x, -corner.y), mark: mark(&made) };
-        Shape { kind: made, xf: Xf::translate(corner.x, corner.y).then(since), bent: Some(Box::new(bent)), ..s.clone() }
+        let after = if side { place.inverse().unwrap_or(Xf::IDENTITY) } else { Xf::translate(-place.e, -place.f) };
+        let bent = Bent { angle, frame: f.b, kind: kind.clone(), xf, after, mark: mark(&made), side };
+        Shape { kind: made, xf: place.then(since), bent: Some(Box::new(bent)), ..s.clone() }
     };
     parts.iter().map(|s| one(s)).collect()
 }
@@ -329,21 +391,25 @@ pub fn bend_shapes(parts: &[&Shape], angle: f64, draft: bool) -> Vec<Shape> {
 pub const GRID: (usize, usize) = (64, 12);
 
 /// Where the points of a grid over a picture (row by row, one more than the fields each way) go when the picture is bent by `angle`
-/// with the others of `parts`: the place in the drawing, and the place in the picture as it is now (0 to 1 each way).
-pub fn picture_grid(parts: &[&Shape], s: &Shape, angle: f64) -> Option<Vec<(Pt, Pt)>> {
+/// up–down or (`side`) left–right with the others of `parts`: the place in the drawing, and the place in the picture as it is now (0 to
+/// 1 each way).
+pub fn picture_grid(parts: &[&Shape], s: &Shape, angle: f64, side: bool) -> Option<Vec<(Pt, Pt)>> {
     let Kind::Image(now) = &s.kind else { return None };
-    let f = frame_of(parts)?;
+    let f = frame_of(parts, side)?;
     let was = s.bent_from().filter(|_| common(parts).is_some());
     let (kind, xf, since) = was.map_or((&s.kind, s.xf, Xf::IDENTITY), |b| (&b.kind, b.xf, b.after.then(s.xf)));
     let Kind::Image(m) = kind else { return None };
-    let (old, new) = (was.and_then(|b| Bend::new(&f.b, f.line, b.angle)), Bend::new(&f.b, f.line, angle));
+    // A point bent in the frame of its arc and back into the drawing.
+    let bent = |p: Pt, bend: Option<Bend>, way: bool| bend.map_or(p, |b| side_turn(way).apply(b.apply(into_side(way).apply(p))));
+    let old = was.map(|b| (Bend::of_box(&b.frame, b.angle), b.side));
+    let new = Bend::new(&f.b, f.line, angle);
     let back = s.xf.inverse()?;
     let mut out = Vec::with_capacity((GRID.0 + 1) * (GRID.1 + 1));
     for j in 0..=GRID.1 {
         for i in 0..=GRID.0 {
             let p = xf.apply(Pt::new(m.w * i as f64 / GRID.0 as f64, m.h * j as f64 / GRID.1 as f64));
-            let q = back.apply(since.apply(old.map_or(p, |b| b.apply(p))));
-            out.push((since.apply(new.map_or(p, |b| b.apply(p))), Pt::new(q.x / now.w, q.y / now.h)));
+            let q = back.apply(since.apply(old.map_or(p, |(b, way)| bent(p, b, way))));
+            out.push((since.apply(bent(p, new, side)), Pt::new(q.x / now.w, q.y / now.h)));
         }
     }
     Some(out)
@@ -354,7 +420,7 @@ pub fn set_negative(s: &mut Shape, negative: bool) -> bool {
     let Some(mut was) = s.bent_from().cloned() else { return false };
     let Kind::Image(m) = &mut was.kind else { return false };
     m.invert = negative;
-    let Some((now, _)) = Bend::of_box(&was.frame, was.angle).and_then(|b| picture(m, &was.xf, &b)) else { return false };
+    let Some((now, _)) = Bend::of_box(&was.frame, was.angle).and_then(|b| picture(m, &was.xf.then(into_side(was.side)), &b)) else { return false };
     s.kind = Kind::Image(now);
     was.mark = mark(&s.kind);
     s.bent = Some(Box::new(was));
@@ -393,10 +459,10 @@ mod tests {
     fn shapes_are_bent_anew_from_what_they_were() {
         let parts = [shape(1, Kind::Rect { w: 40.0, h: 10.0 }, Xf::translate(5.0, 5.0)), shape(2, Kind::Ellipse { w: 20.0, h: 10.0 }, Xf::translate(60.0, 5.0)), shape(3, Kind::Text(Default::default()), Xf::translate(90.0, 12.0))];
         let refs = |v: &[Shape]| -> Vec<Shape> { v.to_vec() };
-        let at = |v: &[Shape], a: f64| bend_shapes(&v.iter().collect::<Vec<_>>(), a, false);
+        let at = |v: &[Shape], a: f64| bend_shapes(&v.iter().collect::<Vec<_>>(), a, false, false);
         let first = at(&parts, 80.0);
         assert!(first.iter().all(|s| matches!(s.kind, Kind::Bezier(_)) && s.bent_from().is_some_and(|b| b.angle == 80.0)));
-        assert_eq!(frame_of(&first.iter().collect::<Vec<_>>()).unwrap().angle, 80.0);
+        assert_eq!(frame_of(&first.iter().collect::<Vec<_>>(), false).unwrap().angle, 80.0);
         let moved = Xf::rotate(0.4).then(Xf::translate(7.0, -3.0));
         let mut now = refs(&first);
         now.iter_mut().for_each(|s| s.xf = s.xf.then(moved));
@@ -419,7 +485,7 @@ mod tests {
             cs[0].nodes[0].p.x += 0.001;
         }
         assert!(now[0].bent_from().is_none());
-        let f = frame_of(&now.iter().collect::<Vec<_>>()).unwrap();
+        let f = frame_of(&now.iter().collect::<Vec<_>>(), false).unwrap();
         assert!(f.angle == 0.0 && f.xf == Xf::IDENTITY);
         // A text by itself stays one.
         let t = at(&parts[2..], 50.0);
@@ -432,7 +498,7 @@ mod tests {
             let (ink, none) = if invert { (255u8, 0u8) } else { (0, 255) };
             let m = ImageData { name: "a".into(), px_w: 100, px_h: 20, gray: vec![ink; 2000], w: 100.0, h: 20.0, invert };
             let s = shape(1, Kind::Image(m.clone()), Xf::translate(10.0, 10.0));
-            let bent = &bend_shapes(&[&s], 90.0, false)[0];
+            let bent = &bend_shapes(&[&s], 90.0, false, false)[0];
             let Kind::Image(b) = &bent.kind else { panic!("still a picture") };
             assert!(b.h > 30.0 && b.gray[0] != ink && b.gray.contains(&none));
             let dark = |p: Pt| {
@@ -442,17 +508,70 @@ mod tests {
             assert!(dark(Pt::new(60.0, 20.0)) > 0.99, "the middle stays");
             let bend = Bend::of_box(&rect(10.0, 10.0, 110.0, 30.0), 90.0).unwrap();
             assert!(dark(bend.apply(Pt::new(13.0, 20.0))) > 0.99 && dark(bend.apply(Pt::new(13.0, 45.0))) < 0.01);
-            assert!(matches!(&bend_shapes(&[&s], 90.0, true)[0].kind, Kind::Bezier(c) if c.len() == 1), "its outline");
+            assert!(matches!(&bend_shapes(&[&s], 90.0, false, true)[0].kind, Kind::Bezier(c) if c.len() == 1), "its outline");
             // The grid of the bent picture, bent on: the same corner of the picture comes to the new place.
-            let grid = picture_grid(&[bent], bent, 40.0).unwrap();
+            let grid = picture_grid(&[bent], bent, 40.0, false).unwrap();
             let other = Bend::of_box(&rect(10.0, 10.0, 110.0, 30.0), 40.0).unwrap().apply(Pt::new(10.0, 10.0));
             assert!((grid[0].0.x - other.x).hypot(grid[0].0.y - other.y) < 1e-6 && grid.iter().all(|(_, t)| (-1e-3..=1.001).contains(&t.x) && (-1e-3..=1.001).contains(&t.y)));
             let mut turned = bent.clone();
             assert!(set_negative(&mut turned, !invert) && turned.bent_from().is_some());
             assert!(matches!(&turned.kind, Kind::Image(t) if t.invert != invert && t.darkness_at(0.0, t.h - 0.1) < 0.01), "nothing beside it, as before");
-            let back = &bend_shapes(&[bent], 0.0, false)[0];
+            let back = &bend_shapes(&[bent], 0.0, false, false)[0];
             assert!(back.kind == s.kind && back.bent.is_none());
         }
+    }
+
+    /// The arc left–right is the arc up–down turned: the middle line keeps its length, the arch bulges to the left, and a shape has one
+    /// arc, so bending it the other way starts from what it was.
+    #[test]
+    fn an_arc_left_to_right_is_the_same_turned_and_one_arc_replaces_the_other() {
+        let r = shape(1, Kind::Rect { w: 10.0, h: 100.0 }, Xf::translate(20.0, 30.0));
+        let f = frame_of(&[&r], true).unwrap();
+        assert!(f.side && (f.up().x + 1.0).abs() < 1e-12 && f.up().y.abs() < 1e-12, "the arch goes to the left: {:?}", f.up());
+        assert!((f.length() - 100.0).abs() < 1e-9 && f.angle == 0.0);
+        let side = bend_shapes(&[&r], 90.0, true, false);
+        let b = side[0].bounds().unwrap();
+        // The middle stays, the ends go to the right and come nearer.
+        assert!((b.min.x - 20.0).abs() < 1e-3 && b.max.x > 35.0, "{b:?}");
+        assert!(b.min.y > 30.5 && b.max.y < 129.5 && ((b.min.y + b.max.y) / 2.0 - 80.0).abs() < 1e-3, "{b:?}");
+        let known = known_frame(&[&side[0]]).unwrap();
+        assert!(known.side && known.angle == 90.0 && side[0].bent_from().is_some_and(|b| b.side));
+        assert!(serde_json::to_string(&side[0]).unwrap().contains("\"side\":true"));
+        assert!(!serde_json::to_string(&bend_shapes(&[&r], 90.0, false, false)[0]).unwrap().contains("\"side\""), "up–down is saved as before");
+        // The other way: from the rectangle as it was, not from the bent one.
+        let f = frame_of(&[&side[0]], false).unwrap();
+        assert!(!f.side && f.angle == 0.0 && (f.length() - 10.0).abs() < 1e-6);
+        let other = bend_shapes(&[&side[0]], 40.0, false, false);
+        assert!(close(&other[0], &bend_shapes(&[&r], 40.0, false, false)[0]));
+        let back = &bend_shapes(&[&side[0]], 0.0, true, false)[0];
+        assert!(back.kind == r.kind && back.bent.is_none() && close(back, &r));
+        // A picture: bent left–right and straight again.
+        let m = ImageData { name: "a".into(), px_w: 20, px_h: 100, gray: vec![0; 2000], w: 20.0, h: 100.0, invert: false };
+        let p = shape(2, Kind::Image(m), Xf::translate(10.0, 10.0));
+        let bent = &bend_shapes(&[&p], 60.0, true, false)[0];
+        let Kind::Image(img) = &bent.kind else { panic!("still a picture") };
+        let dark = |q: Pt| {
+            let q = bent.xf.inverse().unwrap().apply(q);
+            img.darkness_at(q.x, q.y)
+        };
+        assert!(dark(Pt::new(20.0, 60.0)) > 0.99, "the middle stays");
+        let grid = picture_grid(&[bent], bent, 60.0, true).unwrap();
+        assert!(grid.iter().all(|(_, t)| (-1e-3..=1.001).contains(&t.x) && (-1e-3..=1.001).contains(&t.y)));
+        let mut neg = bent.clone();
+        assert!(set_negative(&mut neg, true) && neg.bent_from().is_some_and(|b| b.side));
+        assert!(bend_shapes(&[bent], 0.0, true, false)[0].kind == p.kind);
+        // A text keeps its arc among its settings, one way or the other.
+        let t = shape(3, Kind::Text(crate::text::TextData { text: "Ab\ncd".into(), ..Default::default() }), Xf::IDENTITY);
+        let tb = &bend_shapes(&[&t], 50.0, true, false)[0];
+        assert!(matches!(&tb.kind, Kind::Text(d) if d.bend == 50.0 && d.bend_side));
+        let kf = known_frame(&[tb]).unwrap();
+        assert!(kf.side && kf.angle == 50.0 && frame_of(&[tb], false).is_some_and(|f| f.angle == 0.0 && !f.side));
+        assert!(matches!(&bend_shapes(&[tb], 0.0, true, false)[0].kind, Kind::Text(d) if d.bend == 0.0 && !d.bend_side));
+        let Kind::Text(d) = &tb.kind else { unreachable!() };
+        let straight = box_of(&crate::text::contours(&crate::text::TextData { bend: 0.0, bend_side: false, ..d.clone() })).unwrap();
+        let curved = box_of(&crate::text::contours(d)).unwrap();
+        // Bent across its lines: the outer side (the left) is longer, so it grows both ways.
+        assert!(curved.width() > straight.width() + 0.2 && curved.height() > straight.height() + 0.5, "{straight:?} {curved:?}");
     }
 
     fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Rect {

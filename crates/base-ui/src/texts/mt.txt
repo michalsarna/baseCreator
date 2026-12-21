@@ -1703,3 +1703,16 @@
 1702|Iġbed 'il fuq jew 'l isfel biex tgħawweġ l-għażla f'ark (Shift: passi ta' 15°). Ikklikkja darbtejn: dritt.
 1703|Dritt
 1704|L-ark jista' jinbidel aktar tard; 0° jerġa' jagħmilhom dritti.
+1705|Turix aktar f'din is-sessjoni
+1706|Oġġetti barra ż-żona tax-xogħol
+1707|Tibda x-xogħol xorta waħda?
+1708|Ix-xogħlijiet li jmiss ta' dan il-proġett jibdew mingħajr din il-mistoqsija, sakemm il-proġett jerġa' jinfetaħ.
+1709|Kompli
+1710|Iġbed lejn ix-xellug jew il-lemin biex tgħawweġ l-għażla f'ark minn fuq għal isfel (Shift: passi ta' 15°). Klikk doppju: dritt.
+1711|Ark fuq–isfel
+1712|Ark xellug–lemin
+1713|Direzzjoni
+1714|Aqsam f'linji
+1715|Aqsam fi kliem
+1716|Aqsam f'ittri
+1717|Maqsum f'{} testi.
