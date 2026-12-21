@@ -1716,3 +1716,5 @@
 1715|Roinn ina bhfocail
 1716|Roinn ina litreacha
 1717|Roinnte ina {} téacs.
+1718|Socraíonn sé an tairseach leath bealaigh idir an cúlra agus na cruthanna.
+1719|Baineann sé na tonnta as na himlínte; fanann na coirnéil ghéara. Múchann 0 é.

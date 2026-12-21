@@ -1716,3 +1716,5 @@
 1715|Felosztás szavakra
 1716|Felosztás betűkre
 1717|{} szövegre osztva.
+1718|A küszöböt a háttér és az alakzatok közé, középre állítja.
+1719|Eltünteti a körvonalak hullámait; az éles sarkok megmaradnak. A 0 kikapcsolja.

@@ -1716,3 +1716,5 @@
 1715|Podijeli na riječi
 1716|Podijeli na slova
 1717|Podijeljeno na {} tekstova.
+1718|Postavlja prag na sredinu između pozadine i oblika.
+1719|Uklanja talase s kontura; oštri uglovi ostaju. 0 isključuje.

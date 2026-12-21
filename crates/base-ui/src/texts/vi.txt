@@ -1716,3 +1716,5 @@
 1715|Tách thành từ
 1716|Tách thành chữ cái
 1717|Đã tách thành {} văn bản.
+1718|Đặt ngưỡng ở giữa nền và các hình.
+1719|Loại bỏ gợn sóng của đường viền; góc nhọn được giữ nguyên. 0 để tắt.

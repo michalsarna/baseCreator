@@ -1716,3 +1716,5 @@
 1715|Rozdeliť na slová
 1716|Rozdeliť na písmená
 1717|Rozdelené na {} textov.
+1718|Nastaví prah do polovice medzi pozadím a tvarmi.
+1719|Odstráni zvlnenie obrysov; ostré rohy zostanú. 0 vypne.

@@ -1723,6 +1723,8 @@ pub const TABLE: &[[&str; TABLE_LANGS]] = &[
     ["Split into words", "Podziel na wyrazy", "In Wörter aufteilen", "Dividi in parole", "Jaa sanoiksi", "拆分为单词", "शब्दों में बाँटें"],
     ["Split into letters", "Podziel na litery", "In Buchstaben aufteilen", "Dividi in lettere", "Jaa kirjaimiksi", "拆分为字母", "अक्षरों में बाँटें"],
     ["Cut into {} texts.", "Utworzone pola tekstowe: {}.", "In {} Texte aufgeteilt.", "Diviso in {} testi.", "Jaettu {} tekstiksi.", "已拆分为 {} 个文本。", "{} टेक्स्ट में बाँटा गया।"],
+    ["Sets the threshold halfway between the background and the shapes.", "Ustawia próg w połowie między tłem a kształtami.", "Setzt die Schwelle auf die Mitte zwischen Hintergrund und Formen.", "Imposta la soglia a metà tra lo sfondo e le forme.", "Asettaa kynnyksen taustan ja muotojen puoliväliin.", "将阈值设在背景与形状的中间。", "थ्रेशोल्ड को पृष्ठभूमि और आकृतियों के ठीक बीच में सेट करता है।"],
+    ["Takes the ripples out of the outlines; sharp corners stay. 0 turns it off.", "Usuwa falowanie konturów; ostre rogi zostają. 0 wyłącza.", "Nimmt die Wellen aus den Konturen; scharfe Ecken bleiben. 0 schaltet es aus.", "Toglie le ondulazioni dai contorni; gli angoli vivi restano. 0 lo disattiva.", "Poistaa ääriviivojen aaltoilun; terävät kulmat säilyvät. 0 poistaa käytöstä.", "去除轮廓的波纹；尖角保留。0 表示关闭。", "रूपरेखाओं की लहरें हटाता है; नुकीले कोने बने रहते हैं। 0 इसे बंद करता है।"],
 ];
 
 pub const KEYS: &str = include_str!("texts/keys.txt");

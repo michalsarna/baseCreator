@@ -3,6 +3,12 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.9.1
+
+- **Trace image draws a smooth line**: the outline runs where the greys at an edge say it is, between the pixels, and not along their sides, so slanted and round edges have no steps any more, with fewer nodes and sharp corners left sharp.
+- **Smoothing** in the window *Trace image* takes out what ripples are left (0 turns it off), and **Auto** puts the threshold halfway between the background and the shapes.
+- **Fixed**: the preview of a big picture was traced from another picture than the result, so the two could differ.
+
 ## v3.9.0
 
 - **Two arcs at once**: the arc up–down and the arc left–right are there together, each with its own angle, handle and slider, and changing one leaves the other as it is. A double click on a handle takes away its own arc. *Properties* and the window *Bend into an arc…* show both, with ↕ and ↔.

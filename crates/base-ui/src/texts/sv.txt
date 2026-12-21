@@ -1716,3 +1716,5 @@
 1715|Dela i ord
 1716|Dela i bokstäver
 1717|Delad i {} texter.
+1718|Sätter tröskeln mitt emellan bakgrunden och formerna.
+1719|Tar bort vågorna i konturerna; skarpa hörn blir kvar. 0 stänger av.

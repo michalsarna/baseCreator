@@ -784,7 +784,7 @@ fn geometric(im: &ImageData, p: &StyleParams, out: &mut Out, stop: &dyn Fn() -> 
     }
     // The size of a polygon, and the points along the outline about that far apart.
     let size = (dark_area / n_polys as f64).sqrt();
-    let tp = crate::trace::TraceParams { threshold: 128, min_area: (size * size * 0.3 / (f.cell * f.cell)).max(4.0), tolerance: (size / f.cell / 5.0).max(1.0), smooth: false, invert: false };
+    let tp = crate::trace::TraceParams { threshold: 128, min_area: (size * size * 0.3 / (f.cell * f.cell)).max(4.0), tolerance: (size / f.cell / 5.0).max(1.0), smooth: false, smoothing: 0.0, invert: false };
     let outline: Vec<Vec<Pt>> = crate::trace::trace(&mask, &tp).iter().map(|c| c.nodes.iter().map(|n| n.p).collect::<Vec<Pt>>()).filter(|l: &Vec<Pt>| l.len() >= 3).collect();
     if outline.is_empty() {
         return;

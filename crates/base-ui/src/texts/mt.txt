@@ -1716,3 +1716,5 @@
 1715|Aqsam fi kliem
 1716|Aqsam f'ittri
 1717|Maqsum f'{} testi.
+1718|Iqiegħed il-limitu f'nofs it-triq bejn l-isfond u l-forom.
+1719|Ineħħi t-tmewwiġ mill-kontorni; il-kantunieri jaqtgħu jibqgħu. 0 jitfih.

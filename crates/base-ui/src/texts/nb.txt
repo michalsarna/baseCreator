@@ -1716,3 +1716,5 @@
 1715|Del i ord
 1716|Del i bokstaver
 1717|Delt i {} tekster.
+1718|Setter terskelen midt mellom bakgrunnen og formene.
+1719|Fjerner bølgene i konturene; skarpe hjørner blir. 0 slår det av.

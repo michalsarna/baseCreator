@@ -2,7 +2,16 @@
 use crate::bezier::{Contour, Node};
 use crate::geom::*;
 use crate::image::ImageData;
+use crate::trace_line;
 use std::collections::HashMap;
+
+pub use crate::trace_line::{auto_threshold, shrunk};
+
+/// The most pixels along the longer side of a picture that is traced; a bigger one is made smaller first.
+pub const MAX_PX: u32 = 2500;
+/// The most of [`TraceParams::smoothing`], and how many pixels wide one step of it is.
+pub const MAX_SMOOTHING: f64 = 10.0;
+const SMOOTHING_PX: f64 = 0.5;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TraceParams {
@@ -14,13 +23,22 @@ pub struct TraceParams {
     pub tolerance: f64,
     /// Fit smooth curves through the outline instead of straight segments.
     pub smooth: bool,
+    /// How much of the ripples of the line is taken out (0..=10, 0: none); its sharp corners stay.
+    pub smoothing: f64,
     /// Trace the light areas instead of the dark ones.
     pub invert: bool,
 }
 
 impl Default for TraceParams {
     fn default() -> Self {
-        TraceParams { threshold: 128, min_area: 8.0, tolerance: 1.0, smooth: true, invert: false }
+        TraceParams { threshold: 128, min_area: 8.0, tolerance: 1.0, smooth: true, smoothing: 3.0, invert: false }
+    }
+}
+
+impl TraceParams {
+    /// The same for a picture `k` times as many pixels wide: what is measured in pixels goes with it.
+    pub fn scaled(&self, k: f64) -> TraceParams {
+        TraceParams { min_area: self.min_area * k * k, tolerance: self.tolerance * k, smoothing: self.smoothing * k, ..*self }
     }
 }
 
@@ -151,49 +169,51 @@ fn simplify_closed(p: &[Pt], tol: f64) -> Vec<Pt> {
     out
 }
 
-fn to_contour(pts: &[Pt], smooth: bool, scale: (f64, f64)) -> Contour {
-    let sc = |p: Pt| Pt::new(p.x * scale.0, p.y * scale.1);
-    let mut c = Contour { nodes: pts.iter().map(|p| Node::corner(sc(*p))).collect(), closed: true };
-    if smooth {
-        let n = c.nodes.len();
-        for i in 0..n {
-            let (a, b, d) = (pts[(i + n - 1) % n], pts[i], pts[(i + 1) % n]);
-            let (v1, v2) = (Pt::new(b.x - a.x, b.y - a.y), Pt::new(d.x - b.x, d.y - b.y));
-            let (l1, l2) = ((v1.x * v1.x + v1.y * v1.y).sqrt(), (v2.x * v2.x + v2.y * v2.y).sqrt());
-            if l1 < 1e-9 || l2 < 1e-9 {
-                continue;
-            }
-            let cos = (v1.x * v2.x + v1.y * v2.y) / (l1 * l2);
-            // Keep sharp corners (turn of more than about 55 degrees) and very short segments.
-            if cos < 0.57 {
-                continue;
-            }
-            c.make_smooth(i);
-        }
-    }
-    c
-}
-
 /// Trace the image. Contours are in the image's local millimetre coordinates (y down).
 pub fn trace(im: &ImageData, p: &TraceParams) -> Vec<Contour> {
     // Work on a reduced copy for very large pictures; the outline is scaled back.
-    let work = im.downscaled(2500);
+    let work = trace_line::shrunk(im, MAX_PX);
     let (w, h) = (work.px_w as usize, work.px_h as usize);
     let flip = im.invert ^ p.invert;
-    let dark = |g: u8| (g < p.threshold) ^ flip;
-    let mask: Vec<bool> = work.gray.iter().map(|g| dark(*g)).collect();
+    // Above 0 in what is traced; the edge lies halfway between the last grey that is and the first that is not.
+    let level = |g: u8| (p.threshold as f64 - 0.5 - g as f64) * if flip { -1.0 } else { 1.0 };
+    let mask: Vec<bool> = work.gray.iter().map(|g| level(*g) > 0.0).collect();
+    let at = |x: i32, y: i32| (x >= 0 && y >= 0 && (x as usize) < w && (y as usize) < h).then(|| level(work.gray[y as usize * w + x as usize]));
     let scale = (work.w / work.px_w as f64, work.h / work.px_h as f64);
-    let mut out = vec![];
-    for lp in loops(&mask, w, h) {
-        let pts = dedupe_collinear(&lp);
-        if pts.len() < 3 || area(&pts).abs() < p.min_area {
-            continue;
-        }
-        let pts = simplify_closed(&pts, p.tolerance);
-        if pts.len() < 3 {
-            continue;
-        }
-        out.push(to_contour(&pts, p.smooth, scale));
-    }
-    out
+    use rayon::prelude::*;
+    loops(&mask, w, h)
+        .par_iter()
+        .filter_map(|lp| {
+            let steps = dedupe_collinear(lp);
+            if steps.len() < 3 || area(&steps).abs() < p.min_area {
+                return None;
+            }
+            // Asked for as it is, step by step: along the sides of the pixels.
+            if p.tolerance <= 0.0 && !p.smooth && p.smoothing <= 0.0 {
+                return Some(polygon(&steps));
+            }
+            let mut line = trace_line::between_pixels(lp, at);
+            let corners = trace_line::sharpen(&mut line);
+            let pieces = trace_line::pieces(&line, &corners, p.smoothing * SMOOTHING_PX);
+            if p.smooth {
+                // The line has no steps of the pixels left to be simplified away, so the curves keep close to it.
+                return Some(trace_line::curves(&pieces, corners.is_empty(), (p.tolerance / 4.0).max(0.05)));
+            }
+            let mut pts: Vec<Pt> = vec![];
+            for q in &pieces {
+                if corners.is_empty() {
+                    pts = simplify_closed(q, p.tolerance);
+                } else {
+                    pts.push(q[0]);
+                    dp(q, p.tolerance, &mut pts);
+                }
+            }
+            (pts.len() >= 3).then(|| polygon(&pts))
+        })
+        .map(|c| c.transformed(&Xf { a: scale.0, b: 0.0, c: 0.0, d: scale.1, e: 0.0, f: 0.0 }))
+        .collect()
+}
+
+fn polygon(pts: &[Pt]) -> Contour {
+    Contour { nodes: pts.iter().map(|p| Node::corner(*p)).collect(), closed: true }
 }
