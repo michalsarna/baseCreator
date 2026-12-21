@@ -28,22 +28,34 @@ pub struct TextData {
     /// straight text, so it is saved as before.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub bend: f64,
-    /// The arc runs left–right, across the lines, instead of along them. Not written when it runs along them.
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub bend_side: bool,
+    /// The second arc, left–right: above 0 the middle goes to the right, below 0 to the left (degrees). Not written when there is none.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub bend_across: f64,
 }
 
-fn is_zero(v: &f64) -> bool {
+impl TextData {
+    /// Both arcs of the text.
+    pub fn arcs(&self) -> crate::bend::Arcs {
+        crate::bend::Arcs { up: self.bend, side: self.bend_across }
+    }
+
+    /// The way its arcs bend the text; `None` when it is straight.
+    pub(crate) fn bends(&self) -> Option<crate::bend::Bends> {
+        if self.arcs().is_straight() {
+            return None;
+        }
+        let (b, line) = straight_box(self)?;
+        Some(crate::bend::Bends::new(&b, line, self.arcs()))
+    }
+}
+
+pub(crate) fn is_zero(v: &f64) -> bool {
     *v == 0.0
-}
-
-fn is_false(v: &bool) -> bool {
-    !*v
 }
 
 impl Default for TextData {
     fn default() -> Self {
-        TextData { text: "Text".into(), family: DEFAULT_FAMILY.into(), size: 10.0, bold: false, italic: false, spacing: 0.0, line_spacing: 1.2, align: 0, bend: 0.0, bend_side: false }
+        TextData { text: "Text".into(), family: DEFAULT_FAMILY.into(), size: 10.0, bold: false, italic: false, spacing: 0.0, line_spacing: 1.2, align: 0, bend: 0.0, bend_across: 0.0 }
     }
 }
 
@@ -210,12 +222,8 @@ pub fn carets(t: &TextData) -> Vec<Caret> {
     if out.is_empty() {
         out.push(Caret { foot: Pt::new(0.0, 1.2 * size), head: Pt::new(0.0, 0.15 * size) });
     }
-    if t.bend != 0.0 {
-        if let Some(bend) = straight_box_way(t, t.bend_side).and_then(|(b, line)| crate::bend::Bend::new(&b, line, t.bend)) {
-            let (into, back) = (crate::bend::into_side(t.bend_side), crate::bend::side_turn(t.bend_side));
-            let at = |p: Pt| back.apply(bend.apply(into.apply(p)));
-            out.iter_mut().for_each(|c| *c = Caret { foot: at(c.foot), head: at(c.head) });
-        }
+    if let Some(bends) = t.bends() {
+        out.iter_mut().for_each(|c| *c = Caret { foot: bends.apply(c.foot), head: bends.apply(c.head) });
     }
     out
 }
@@ -292,32 +300,16 @@ fn middle_line(t: &TextData) -> f64 {
 
 /// The box and the middle line of the text before it is bent; `None` for a text without outlines.
 pub(crate) fn straight_box(t: &TextData) -> Option<(crate::geom::Rect, f64)> {
-    let straight = TextData { bend: 0.0, bend_side: false, ..t.clone() };
+    let straight = TextData { bend: 0.0, bend_across: 0.0, ..t.clone() };
     let b = crate::bend::box_of(&contours(&straight))?;
     Some((b, middle_line(t).clamp(b.min.y, b.max.y)))
 }
 
-/// The box and the line that keeps its length of the text before it is bent, in the frame of an arc up–down (along the lines, as
-/// [`straight_box`]) or (`side`) left–right, where the middle of the box keeps its length.
-pub(crate) fn straight_box_way(t: &TextData, side: bool) -> Option<(crate::geom::Rect, f64)> {
-    if !side {
-        return straight_box(t);
-    }
-    let into = crate::bend::into_side(true);
-    let straight = contours(&TextData { bend: 0.0, bend_side: false, ..t.clone() });
-    let b = crate::bend::box_of(&straight.iter().map(|c| c.transformed(&into)).collect::<Vec<_>>())?;
-    Some((b, (b.min.y + b.max.y) / 2.0))
-}
-
-/// The outlines of the text bent into its arc.
+/// The outlines of the text bent into its arcs.
 fn bent(t: &TextData) -> Vec<Contour> {
-    let straight = contours(&TextData { bend: 0.0, bend_side: false, ..t.clone() });
-    match straight_box_way(t, t.bend_side).and_then(|(b, line)| crate::bend::Bend::new(&b, line, t.bend)) {
-        Some(bend) if t.bend_side => {
-            let (into, back) = (crate::bend::into_side(true), crate::bend::side_turn(true));
-            straight.iter().map(|c| bend.contour(&c.transformed(&into)).transformed(&back)).collect()
-        }
-        Some(bend) => straight.iter().map(|c| bend.contour(c)).collect(),
+    let straight = contours(&TextData { bend: 0.0, bend_across: 0.0, ..t.clone() });
+    match t.bends() {
+        Some(bends) => straight.iter().map(|c| bends.contour(c)).collect(),
         None => straight.as_ref().clone(),
     }
 }
@@ -343,7 +335,7 @@ pub fn contours(t: &TextData) -> Arc<Vec<Contour>> {
             return hit.clone();
         }
     }
-    let v = Arc::new(if t.bend == 0.0 { layout(t) } else { bent(t) });
+    let v = Arc::new(if t.arcs().is_straight() { layout(t) } else { bent(t) });
     if let Ok(mut c) = cache.lock() {
         if c.len() > 512 {
             c.clear();

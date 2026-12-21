@@ -1711,7 +1711,7 @@
 1710|Arrastra a la izquierda o a la derecha para curvar la selección en un arco de arriba abajo (Mayús: pasos de 15°). Doble clic: recto.
 1711|Arco arriba–abajo
 1712|Arco izquierda–derecha
-1713|Dirección
+1713|Por encima de 0 el centro va a la derecha, por debajo de 0 a la izquierda; 0 es recto.
 1714|Dividir en líneas
 1715|Dividir en palabras
 1716|Dividir en letras

@@ -1711,7 +1711,7 @@
 1710|Húzza balra vagy jobbra, hogy a kijelölést fentről lefelé futó ívbe hajlítsa (Shift: 15°-os lépések). Dupla kattintás: egyenes.
 1711|Ív fel–le
 1712|Ív balra–jobbra
-1713|Irány
+1713|0 felett a közepe jobbra megy, 0 alatt balra; a 0 egyenes.
 1714|Felosztás sorokra
 1715|Felosztás szavakra
 1716|Felosztás betűkre

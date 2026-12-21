@@ -1711,7 +1711,7 @@
 1710|Faites glisser vers la gauche ou la droite pour courber la sélection en un arc de haut en bas (Maj : pas de 15°). Double-clic : droit.
 1711|Arc haut–bas
 1712|Arc gauche–droite
-1713|Direction
+1713|Au-dessus de 0, le milieu va à droite, au-dessous de 0 à gauche ; 0 est droit.
 1714|Diviser en lignes
 1715|Diviser en mots
 1716|Diviser en lettres

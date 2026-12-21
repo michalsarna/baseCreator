@@ -1711,7 +1711,7 @@
 1710|Lohista vasakule või paremale, et painutada valik ülevalt alla kulgevaks kaareks (Shift: 15° sammud). Topeltklõps: sirge.
 1711|Kaar üles–alla
 1712|Kaar vasak–parem
-1713|Suund
+1713|Üle 0 liigub keskkoht paremale, alla 0 vasakule; 0 on sirge.
 1714|Jaga ridadeks
 1715|Jaga sõnadeks
 1716|Jaga tähtedeks

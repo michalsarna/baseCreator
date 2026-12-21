@@ -1711,7 +1711,7 @@
 1710|Sleep naar links of rechts om de selectie tot een boog van boven naar beneden te buigen (Shift: stappen van 15°). Dubbelklik: recht.
 1711|Boog boven–onder
 1712|Boog links–rechts
-1713|Richting
+1713|Boven 0 gaat het midden naar rechts, onder 0 naar links; 0 is recht.
 1714|Splitsen in regels
 1715|Splitsen in woorden
 1716|Splitsen in letters

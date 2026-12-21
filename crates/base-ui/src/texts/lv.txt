@@ -1711,7 +1711,7 @@
 1710|Velciet pa kreisi vai pa labi, lai izliektu atlasi lokā no augšas uz leju (Shift: 15° soļi). Dubultklikšķis: taisni.
 1711|Loks augšup–lejup
 1712|Loks pa kreisi–pa labi
-1713|Virziens
+1713|Virs 0 vidus iet pa labi, zem 0 – pa kreisi; 0 ir taisni.
 1714|Sadalīt rindās
 1715|Sadalīt vārdos
 1716|Sadalīt burtos

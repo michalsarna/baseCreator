@@ -1787,9 +1787,9 @@ fn the_selection_is_bent_into_an_arc() {
     };
     h.ed.sel = vec![t];
     open(&mut h);
-    assert_eq!(h.ed.bend.as_ref().unwrap().angle, 60.0);
+    assert_eq!(h.ed.bend.as_ref().unwrap().arcs.up, 60.0);
     draw(&mut h, vec![]);
-    h.ed.bend.as_mut().unwrap().angle = -45.0;
+    h.ed.bend.as_mut().unwrap().arcs.up = -45.0;
     draw(&mut h, vec![]);
     let seen = bend_ui::preview(&h);
     assert!(matches!(&seen[&t].kind, Kind::Text(d) if d.bend == -45.0), "still a text");
@@ -1798,7 +1798,7 @@ fn the_selection_is_bent_into_an_arc() {
     h.ed.sel = vec![a, b];
     h.group_selection();
     draw(&mut h, vec![]);
-    assert_eq!(h.ed.bend.as_ref().unwrap().angle, 60.0);
+    assert_eq!(h.ed.bend.as_ref().unwrap().arcs.up, 60.0);
     let seen = bend_ui::preview(&h);
     let (sa, sb) = (&seen[&a], &seen[&b]);
     assert!(matches!(sa.kind, Kind::Bezier(_)) && sa.group.is_some() && sa.group == sb.group);
@@ -1846,7 +1846,7 @@ fn the_handle_under_the_selection_bends_anything() {
         let key = |pos: egui::Pos2, pressed: bool| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
         let angle = |h: &Host| {
             let parts: Vec<&base_core::scene::Shape> = h.scene.shapes.iter().filter(|s| h.ed.sel.contains(&s.id)).collect();
-            base_core::bend::known_frame(&parts).map_or(0.0, |f| f.angle)
+            base_core::bend::known_frame(&parts).map_or(0.0, |f| f.arcs.up)
         };
         frame(&mut h, vec![]);
         let before = h.scene.shapes.clone();
@@ -1869,7 +1869,7 @@ fn the_handle_under_the_selection_bends_anything() {
         frame(&mut h, vec![egui::Event::PointerMoved(at)]);
         frame(&mut h, vec![key(at, true)]);
         frame(&mut h, vec![egui::Event::PointerMoved(at - egui::vec2(0.0, 40.0))]);
-        assert!(h.ed.arc_live.as_ref().is_some_and(|l| l.angle > 0.0));
+        assert!(h.ed.arc_live.as_ref().is_some_and(|l| l.arcs.up > 0.0));
         let escape = egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
         let mut out = ctx.run_ui(egui::RawInput { events: vec![escape], ..Default::default() }, |ui| super::keys::plain_keys(&mut h, ui.ctx(), true));
         out.textures_delta.clear();
@@ -1898,10 +1898,10 @@ fn the_handle_under_the_selection_bends_anything() {
     }
 }
 
-/// The handle at the right of the selection bends it left–right; the arc goes one way or the other, and the handles of a turned text
+/// The handle at the right of the selection bends it left–right, beside the arc up–down: each handle changes its own arc. The handles of a turned text
 /// turn with it, so each is dragged the way it points.
 #[test]
-fn the_handle_at_the_right_bends_left_to_right_and_the_handles_turn_with_a_text() {
+fn each_handle_has_an_arc_of_its_own_and_they_turn_with_a_text() {
     use super::canvas::EditorCanvas;
     let (mut h, a, _) = host_with_two_rects();
     h.ed.view.auto_fit = false;
@@ -1933,8 +1933,7 @@ fn the_handle_at_the_right_bends_left_to_right_and_the_handles_turn_with_a_text(
     assert!(right.x > r.max.x && (right.y - r.center().y).abs() < 0.5, "{right:?} {r:?}");
     assert_eq!(bend_ui::hit(&hs, right), Some(true));
     assert_eq!(bend_ui::hit(&hs, under), Some(false));
-    assert_eq!(bend_ui::cursor(&hs, true), egui::CursorIcon::ResizeHorizontal);
-    let arc = |h: &Host| base_core::bend::known_frame(&[h.scene.shape(a).unwrap()]).map(|f| (f.side, f.angle));
+    let arcs = |h: &Host| base_core::bend::known_frame(&[h.scene.shape(a).unwrap()]).map_or((0.0, 0.0), |f| (f.arcs.up, f.arcs.side));
     let pull = |h: &mut Host, side: bool, by: egui::Vec2| {
         let at = bend_ui::handles(h, o).at[side as usize].expect("the handle");
         frame(h, vec![egui::Event::PointerMoved(at)]);
@@ -1945,19 +1944,29 @@ fn the_handle_at_the_right_bends_left_to_right_and_the_handles_turn_with_a_text(
         frame(h, vec![key(at + by, false)]);
         frame(h, vec![]);
     };
-    // Out to the right: the middle stays and bulges towards the handle, the ends go to the left (a smile of the turned frame).
+    // Out to the right: the middle goes that way, so the ends go to the left.
     pull(&mut h, true, egui::vec2(60.0, 0.0));
-    let (side, angle) = arc(&h).expect("bent");
-    assert!(side && angle < -10.0, "{side} {angle}");
+    let (up, side) = arcs(&h);
+    assert!(up == 0.0 && side > 10.0, "{up} {side}");
     let b = h.scene.shape(a).unwrap().bounds().unwrap();
     assert!(b.min.x < -0.1 && (b.max.x - 10.0).abs() < 1e-3, "{b:?}");
-    // Up–down now: bent from the rectangle as it was, not from the bent one.
+    // Up–down as well: the first arc stays as it is.
     pull(&mut h, false, egui::vec2(0.0, -60.0));
-    let (side, angle) = arc(&h).expect("bent");
-    assert!(!side && angle > 10.0, "{side} {angle}");
-    let b = h.scene.shape(a).unwrap().bounds().unwrap();
-    // An arch of the rectangle alone: even left and right of its middle, the top of its middle where it was.
-    assert!(b.min.y.abs() < 1e-3 && ((b.min.x + b.max.x) / 2.0 - 5.0).abs() < 1e-3, "the left–right arc is gone: {b:?}");
+    let (up, both) = arcs(&h);
+    assert!(up > 10.0 && both == side, "{up} {both}");
+    // Two presses on a handle take its own arc away, the other one stays; then the rectangle is one again.
+    let twice = |h: &mut Host, side: bool| {
+        let at = bend_ui::handles(h, o).at[side as usize].unwrap();
+        for down in [true, false, true, false] {
+            frame(h, vec![egui::Event::PointerMoved(at), key(at, down)]);
+        }
+        time.set(time.get() + 1.0);
+        frame(h, vec![]);
+    };
+    twice(&mut h, false);
+    assert_eq!(arcs(&h), (0.0, side));
+    twice(&mut h, true);
+    assert!(arcs(&h) == (0.0, 0.0) && matches!(h.scene.shape(a).unwrap().kind, Kind::Rect { .. }));
     // A text turned a quarter: the handle of the arc along its lines is at its side, and dragging it out bends it.
     let t = h.scene.add(0, Kind::Text(base_core::text::TextData { text: "Text".into(), ..Default::default() }), Xf::rotate(std::f64::consts::FRAC_PI_2).then(Xf::translate(60.0, 0.0)));
     h.ed.sel = vec![t];
@@ -1966,10 +1975,9 @@ fn the_handle_at_the_right_bends_left_to_right_and_the_handles_turn_with_a_text(
     let hs = bend_ui::handles(&h, o);
     let along = hs.at[0].unwrap();
     assert!((along.y - r.center().y).abs() < 0.5 && (along.x < r.min.x || along.x > r.max.x), "{along:?} {r:?}");
-    assert_eq!(bend_ui::cursor(&hs, false), egui::CursorIcon::ResizeHorizontal);
     let out = if along.x > r.max.x { egui::vec2(50.0, 0.0) } else { egui::vec2(-50.0, 0.0) };
     pull(&mut h, false, out);
-    assert!(matches!(&h.scene.shape(t).unwrap().kind, Kind::Text(d) if d.bend < -10.0 && !d.bend_side), "a smile along its lines");
+    assert!(matches!(&h.scene.shape(t).unwrap().kind, Kind::Text(d) if d.bend.abs() > 10.0 && d.bend_across == 0.0), "bent along its lines alone");
     let r = box_on_screen(&h);
     let across = bend_ui::handles(&h, o).at[1].unwrap();
     assert!((across.x - r.center().x).abs() < 0.5 && (across.y < r.min.y || across.y > r.max.y), "the other one above or under it: {across:?} {r:?}");
@@ -2034,7 +2042,7 @@ fn the_arc_in_properties_is_made_when_it_is_let_go() {
     draw(&mut h, vec![egui::Event::PointerMoved(at)]);
     draw(&mut h, vec![key(true)]);
     draw(&mut h, vec![]);
-    let live = h.ed.arc_live.as_ref().map(|l| l.angle).expect("shown");
+    let live = h.ed.arc_live.as_ref().map(|l| l.arcs.up).expect("shown");
     assert!(live != 0.0 && h.scene.shapes.iter().all(|s| s.bent.is_none()), "not made yet");
     draw(&mut h, vec![key(false)]);
     draw(&mut h, vec![]);

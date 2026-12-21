@@ -1711,7 +1711,7 @@
 1710|Dra åt vänster eller höger för att böja markeringen till en båge uppifrån och ned (Skift: steg om 15°). Dubbelklick: rak.
 1711|Båge upp–ned
 1712|Båge vänster–höger
-1713|Riktning
+1713|Över 0 går mitten åt höger, under 0 åt vänster; 0 är rakt.
 1714|Dela i rader
 1715|Dela i ord
 1716|Dela i bokstäver

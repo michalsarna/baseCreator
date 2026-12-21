@@ -1711,7 +1711,7 @@
 1710|Trage la stânga sau la dreapta pentru a îndoi selecția într-un arc de sus în jos (Shift: pași de 15°). Dublu clic: drept.
 1711|Arc sus–jos
 1712|Arc stânga–dreapta
-1713|Direcție
+1713|Peste 0 mijlocul merge la dreapta, sub 0 la stânga; 0 este drept.
 1714|Împarte în rânduri
 1715|Împarte în cuvinte
 1716|Împarte în litere

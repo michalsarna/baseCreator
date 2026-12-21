@@ -1711,7 +1711,7 @@
 1710|Tarraing ar chlé nó ar dheis chun an roghnúchán a lúbadh ina stua ó bharr go bun (Shift: céimeanna 15°). Déchliceáil: díreach.
 1711|Stua suas–síos
 1712|Stua clé–deis
-1713|Treo
+1713|Os cionn 0 téann an lár ar dheis, faoi bhun 0 ar chlé; tá 0 díreach.
 1714|Roinn ina línte
 1715|Roinn ina bhfocail
 1716|Roinn ina litreacha

@@ -1711,7 +1711,7 @@
 1710	Drag left or right to bend the selection into an arc running from top to bottom (Shift: steps of 15°). Double-click: straight.
 1711	Arc up–down
 1712	Arc left–right
-1713	Direction
+1713	Above 0 the middle goes to the right, below 0 it goes to the left; 0 is straight.
 1714	Split into lines
 1715	Split into words
 1716	Split into letters

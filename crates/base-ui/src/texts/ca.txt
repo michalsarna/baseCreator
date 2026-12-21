@@ -1711,7 +1711,7 @@
 1710|Arrossega a l'esquerra o a la dreta per corbar la selecció en un arc de dalt a baix (Maj: passos de 15°). Doble clic: recte.
 1711|Arc amunt–avall
 1712|Arc esquerra–dreta
-1713|Direcció
+1713|Per sobre de 0 el centre va a la dreta, per sota de 0 a l'esquerra; 0 és recte.
 1714|Divideix en línies
 1715|Divideix en paraules
 1716|Divideix en lletres

@@ -1,13 +1,13 @@
 //! The arc of the selection. Everything can be bent: one shape, several, groups, pictures, up–down or left–right. Three ways to it: the
 //! handles beside the selection on the work area (under it for up–down, at its right for left–right), the *Arc* in Properties, and the
 //! window *Bend into an arc…* with the radius too. A text selected alone stays a text with an arc of its own; everything else is bent
-//! together as one piece and remembers what it was, so its arc can be changed and taken away later ([`base_core::bend::Bent`]). A
-//! selection has one arc: bent the other way, it is bent from what it was.
+//! together as one piece and remembers what it was, so its arcs can be changed and taken away later ([`base_core::bend::Bent`]). The two
+//! arcs are there side by side: changing one leaves the other as it is.
 use super::{Drag, EditorHost, Tool};
 use crate::i18n::tr;
 use crate::theme;
 use crate::units_ui::drag_len;
-use base_core::bend::{bend_shapes, frame_of, into_side, known_frame, picture_grid, side_turn, Frame, GRID};
+use base_core::bend::{bend_shapes, frame_of, known_frame, picture_grid, Arcs, Frame, GRID};
 use base_core::scene::{Kind, Shape};
 use egui::{Color32, Pos2, RichText, Stroke};
 use std::collections::{HashMap, HashSet};
@@ -15,18 +15,15 @@ use std::collections::{HashMap, HashSet};
 /// What the window holds while it is open.
 #[derive(Clone, Debug, PartialEq)]
 pub struct BendDlg {
-    pub angle: f64,
-    /// The arc runs left–right.
-    pub side: bool,
-    /// The selection the angle was set for; another one starts with its own.
+    pub arcs: Arcs,
+    /// The selection the arcs were set for; another one starts with its own.
     sel: Vec<u64>,
 }
 
-/// An arc that is only shown yet.
+/// Arcs that are only shown yet.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ArcLive {
-    pub angle: f64,
-    pub side: bool,
+    pub arcs: Arcs,
     sel: Vec<u64>,
     /// Chosen with the handle: it goes when the handle is no longer held.
     handle: bool,
@@ -34,6 +31,7 @@ pub struct ArcLive {
 
 /// What an angle means, beside the fields that set it.
 pub const ANGLE_HINT: &str = "Above 0 the middle goes up (an arch), below 0 it goes down (a smile); 0 is straight.";
+const SIDE_ANGLE_HINT: &str = "Above 0 the middle goes to the right, below 0 it goes to the left; 0 is straight.";
 /// What the handles beside the selection are for: up–down and left–right.
 const HANDLE_HINT: &str = "Drag up or down to bend the selection into an arc (Shift: steps of 15°). Double-click: straight.";
 const SIDE_HINT: &str = "Drag left or right to bend the selection into an arc running from top to bottom (Shift: steps of 15°). Double-click: straight.";
@@ -65,31 +63,30 @@ pub fn open<H: EditorHost + ?Sized>(h: &mut H) {
         h.say(tr("Select something first.").to_string());
         return;
     }
-    let now = known_frame(&parts(h)).filter(|f| f.angle != 0.0);
-    let (angle, side) = now.map_or((START, false), |f| (f.angle, f.side));
+    let arcs = known_frame(&parts(h)).map(|f| f.arcs).filter(|a| !a.is_straight()).unwrap_or(Arcs { up: START, side: 0.0 });
     let sel = h.ed().sel.clone();
-    h.ed_mut().bend = Some(BendDlg { angle, side, sel });
+    h.ed_mut().bend = Some(BendDlg { arcs, sel });
 }
 
-/// The arc being chosen (in the window, with the handle, in Properties): its angle, whether it runs left–right, and the shapes it is for.
-fn chosen<H: EditorHost + ?Sized>(h: &H) -> Option<(f64, bool, &[u64])> {
+/// The arcs being chosen (in the window, with a handle, in Properties) and the shapes they are for.
+fn chosen<H: EditorHost + ?Sized>(h: &H) -> Option<(Arcs, &[u64])> {
     let ed = h.ed();
-    ed.arc_live.as_ref().map(|l| (l.angle, l.side, &l.sel[..])).or_else(|| ed.bend.as_ref().map(|d| (d.angle, d.side, &ed.sel[..])))
+    ed.arc_live.as_ref().map(|l| (l.arcs, &l.sel[..])).or_else(|| ed.bend.as_ref().map(|d| (d.arcs, &ed.sel[..])))
 }
 
 /// The bent shapes to draw in place of the selected ones while the arc is being chosen.
 pub(crate) fn preview<H: EditorHost + ?Sized>(h: &H) -> HashMap<u64, Shape> {
-    let Some((angle, side, sel)) = chosen(h) else { return HashMap::new() };
-    bend_shapes(&parts_of(h, sel), angle, side, true).into_iter().map(|s| (s.id, s)).collect()
+    let Some((arcs, sel)) = chosen(h) else { return HashMap::new() };
+    bend_shapes(&parts_of(h, sel), arcs, true).into_iter().map(|s| (s.id, s)).collect()
 }
 
 /// The picture `s` drawn with `tex` as it will be bent, while the arc is being chosen; `None` when it is not one of those.
 pub(crate) fn picture_mesh<H: EditorHost + ?Sized>(h: &H, o: Pos2, s: &Shape, tex: egui::TextureId, tint: Color32) -> Option<egui::Mesh> {
-    let (angle, side, sel) = chosen(h)?;
+    let (arcs, sel) = chosen(h)?;
     if !sel.contains(&s.id) || s.locked {
         return None;
     }
-    let grid = picture_grid(&parts_of(h, sel), s, angle, side)?;
+    let grid = picture_grid(&parts_of(h, sel), s, arcs)?;
     let mut mesh = egui::Mesh::with_texture(tex);
     mesh.vertices = grid.iter().map(|(p, t)| egui::epaint::Vertex { pos: h.w2s(o, *p), uv: egui::pos2(t.x as f32, t.y as f32), color: tint }).collect();
     let row = GRID.0 as u32 + 1;
@@ -102,9 +99,9 @@ pub(crate) fn picture_mesh<H: EditorHost + ?Sized>(h: &H, o: Pos2, s: &Shape, te
     Some(mesh)
 }
 
-/// Bend the shapes `sel` by `angle`, up–down or (`side`) left–right: one step of undo, none when nothing changes.
-fn commit<H: EditorHost + ?Sized>(h: &mut H, sel: &[u64], angle: f64, side: bool) {
-    let made = bend_shapes(&parts_of(h, sel), angle, side, false);
+/// Bend the shapes `sel` into `arcs`: one step of undo, none when nothing changes.
+fn commit<H: EditorHost + ?Sized>(h: &mut H, sel: &[u64], arcs: Arcs) {
+    let made = bend_shapes(&parts_of(h, sel), arcs, false);
     if made.iter().all(|n| h.scene().shape(n.id) == Some(n)) {
         return;
     }
@@ -129,55 +126,36 @@ pub(crate) fn settle<H: EditorHost + ?Sized>(h: &mut H, ctx: &egui::Context) {
         }
     } else if !ctx.input(|i| i.pointer.any_down()) && !ctx.text_edit_focused() {
         if let Some(l) = h.ed_mut().arc_live.take() {
-            commit(h, &l.sel, l.angle, l.side);
+            commit(h, &l.sel, l.arcs);
         }
     }
 }
 
-/// The arc the selection has: its frame (with the angle and the way it runs). Shapes that are straight have an arc up–down of 0°.
-fn current<H: EditorHost + ?Sized>(h: &H) -> Option<Frame> {
-    frame(h, known_frame(&parts(h)).is_some_and(|f| f.side && f.angle != 0.0))
-}
-
-/// What the arc of the selection running up–down or (`side`) left–right is measured on, quick enough for every frame: the box of the
-/// selection stands for what the shapes were when they are bent the other way now.
-fn frame<H: EditorHost + ?Sized>(h: &H, side: bool) -> Option<Frame> {
+/// What the arcs of the selection are measured on, quick enough for every frame: the box of the selection when it has none.
+fn frame<H: EditorHost + ?Sized>(h: &H) -> Option<Frame> {
     let parts = parts(h);
     if parts.is_empty() || h.ed().locked {
         return None;
     }
-    if matches!(parts[..], [Shape { kind: Kind::Text(_), .. }]) {
-        return frame_of(&parts, side);
-    }
-    let known = known_frame(&parts);
-    if let Some(k) = known.filter(|k| k.side == side) {
-        return Some(k);
-    }
-    let f = h.sel_bounds().map(|b| Frame::straight_way(b, side)).filter(|f| f.b.width() > 1e-6)?;
-    // Turned as the shapes are since they were bent the other way.
-    Some(match known {
-        Some(k) => Frame { xf: side_turn(side).then(into_side(k.side)).then(k.xf), ..f },
-        None => f,
-    })
+    known_frame(&parts).or_else(|| h.sel_bounds().map(Frame::straight)).filter(|f| f.length(false).max(f.length(true)) > 1e-6)
 }
 
 // ---- the handle on the work area ----
 
 /// How far (points) the handle goes for a full circle: as far as the selection is long, but enough for a small one to be bent with care.
-fn travel(f: &Frame, zoom: f32) -> f64 {
-    (f.length() * zoom as f64).max(220.0)
+fn travel(f: &Frame, side: bool, zoom: f32) -> f64 {
+    (f.length(side) * zoom as f64).max(220.0)
 }
 
 /// The handles of the arcs of the selection on the screen: where they are (`at[0]` for the arc up–down, `at[1]` for left–right) and the
-/// way up of each arc on the screen.
+/// way the middle of an arc above 0 goes on the screen.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) struct Handles {
     pub at: [Option<Pos2>; 2],
     pub up: [egui::Vec2; 2],
 }
 
-/// Where the handles of the selection are: on the side away from where its arch goes (under the selection for up–down, at its right for
-/// left–right, turned with the shapes), or on the other side when there is no room in sight there.
+/// Where the handles of the selection are: under it for up–down, at its right for left–right (turned with the shapes), or on the other side when there is no room in sight there.
 pub(crate) fn handles<H: EditorHost + ?Sized>(h: &H, o: Pos2) -> Handles {
     let mut out = Handles::default();
     let ed = h.ed();
@@ -188,14 +166,17 @@ pub(crate) fn handles<H: EditorHost + ?Sized>(h: &H, o: Pos2) -> Handles {
     let (lo, hi) = (h.w2s(o, b.min), h.w2s(o, b.max));
     let (c, half) = (egui::Rect::from_two_pos(lo, hi).center(), (hi - lo).abs() / 2.0);
     let view = egui::Rect::from_min_size(o, egui::vec2(ed.canvas_avail.0, ed.canvas_avail.1)).shrink(HANDLE_R);
+    let Some(f) = frame(h) else { return out };
     for side in [false, true] {
-        let Some(f) = frame(h, side) else { continue };
-        let up = f.up();
+        if f.length(side) <= 1e-6 {
+            continue;
+        }
+        let up = f.up(side);
         let up = egui::vec2(up.x as f32, up.y as f32);
-        // From the middle, past the edge of the box the way down of the arc.
+        // From the middle, past the edge of the box.
         let reach = up.x.abs() * half.x + up.y.abs() * half.y + HANDLE_GAP;
-        let (away, toward) = (c - up * reach, c + up * reach);
-        out.at[side as usize] = Some(if !view.contains(away) && view.contains(toward) { toward } else { away });
+        let way = if side { up } else { -up } * reach;
+        out.at[side as usize] = Some(if !view.contains(c + way) && view.contains(c - way) { c - way } else { c + way });
         out.up[side as usize] = up;
     }
     out
@@ -218,32 +199,26 @@ pub(crate) fn hit(at: &Handles, mouse: Pos2) -> Option<bool> {
     }
 }
 
-/// The pointer over the handle `side`: an arrow the way it is dragged.
-pub(crate) fn cursor(at: &Handles, side: bool) -> egui::CursorIcon {
-    let up = at.up[side as usize];
-    if up.y.abs() >= up.x.abs() { egui::CursorIcon::ResizeVertical } else { egui::CursorIcon::ResizeHorizontal }
-}
-
 /// The handle `side` was taken at `mouse`.
 pub(crate) fn grab<H: EditorHost + ?Sized>(h: &mut H, o: Pos2, mouse: Pos2, side: bool) {
-    let (Some(at), Some(f)) = (handles(h, o).at[side as usize], frame_of(&parts(h), side)) else { return };
+    let (Some(at), Some(f)) = (handles(h, o).at[side as usize], frame_of(&parts(h))) else { return };
     let (at, grab) = (h.s2w(o, at), h.s2w(o, mouse));
     let sel = h.ed().sel.clone();
-    h.ed_mut().drag = Some(Drag::Bend { at, grab, frame: f, from: f.angle });
-    h.ed_mut().arc_live = Some(ArcLive { angle: f.angle, side, sel, handle: true });
+    h.ed_mut().drag = Some(Drag::Bend { at, grab, frame: f, side });
+    h.ed_mut().arc_live = Some(ArcLive { arcs: f.arcs, sel, handle: true });
 }
 
 /// The handle is held at `mouse`.
 pub(crate) fn drag<H: EditorHost + ?Sized>(h: &mut H, o: Pos2, mouse: Pos2, steps: bool) {
-    let Some(Drag::Bend { grab, frame, from, .. }) = h.ed().drag.clone() else { return };
-    let (up, moved) = (frame.up(), mouse - h.w2s(o, grab));
+    let Some(Drag::Bend { grab, frame, side, .. }) = h.ed().drag.clone() else { return };
+    let (up, moved) = (frame.up(side), mouse - h.w2s(o, grab));
     let way = moved.x as f64 * up.x + moved.y as f64 * up.y;
-    let mut angle = from + way / travel(&frame, h.ed().view.zoom) * 360.0;
+    let mut angle = frame.arcs.get(side) + way / travel(&frame, side, h.ed().view.zoom) * 360.0;
     angle = if steps { (angle / 15.0).round() * 15.0 } else if angle.abs() < 2.0 { 0.0 } else { (angle * 2.0).round() / 2.0 };
-    let (down, up) = frame.limits();
-    angle = angle.clamp(-up.floor(), down.floor());
+    let (least, most) = frame.limits(side);
+    angle = angle.clamp(least, most);
     if let Some(l) = &mut h.ed_mut().arc_live {
-        l.angle = angle;
+        l.arcs = frame.arcs.with(side, angle);
     }
 }
 
@@ -251,7 +226,7 @@ pub(crate) fn drag<H: EditorHost + ?Sized>(h: &mut H, o: Pos2, mouse: Pos2, step
 pub(crate) fn release<H: EditorHost + ?Sized>(h: &mut H) {
     h.ed_mut().drag = None;
     if let Some(l) = h.ed_mut().arc_live.take() {
-        commit(h, &l.sel, l.angle, l.side);
+        commit(h, &l.sel, l.arcs);
     }
 }
 
@@ -265,12 +240,13 @@ pub(crate) fn cancel<H: EditorHost + ?Sized>(h: &mut H) -> bool {
     true
 }
 
-/// The selection made straight (a double click on the handle).
-pub(crate) fn straight<H: EditorHost + ?Sized>(h: &mut H) {
+/// The arc of the handle `side` taken away (a double click on it); the other one stays.
+pub(crate) fn straight<H: EditorHost + ?Sized>(h: &mut H, side: bool) {
     h.ed_mut().drag = None;
     h.ed_mut().arc_live = None;
+    let Some(f) = known_frame(&parts(h)) else { return };
     let sel = h.ed().sel.clone();
-    commit(h, &sel, 0.0, false);
+    commit(h, &sel, f.arcs.with(side, 0.0));
 }
 
 /// The handles at `at`, and while one is held the line of the arc and its angle.
@@ -278,10 +254,10 @@ pub(crate) fn paint<H: EditorHost + ?Sized>(h: &H, painter: &egui::Painter, o: P
     let over = mouse.and_then(|m| hit(at, m));
     let ink = theme::accent();
     let held = match (&h.ed().drag, &h.ed().arc_live) {
-        (Some(Drag::Bend { at, frame, from, .. }), Some(l)) => {
-            let up = frame.up();
-            let way = ((l.angle - from) / 360.0 * travel(frame, h.ed().view.zoom)) as f32;
-            Some((h.w2s(o, *at) + egui::vec2(up.x as f32, up.y as f32) * way, *frame, l.angle))
+        (Some(Drag::Bend { at, frame, side, .. }), Some(l)) => {
+            let up = frame.up(*side);
+            let way = ((l.arcs.get(*side) - frame.arcs.get(*side)) / 360.0 * travel(frame, *side, h.ed().view.zoom)) as f32;
+            Some((h.w2s(o, *at) + egui::vec2(up.x as f32, up.y as f32) * way, Frame { arcs: l.arcs, ..*frame }, *side))
         }
         (Some(_), _) => return,
         _ => None,
@@ -294,14 +270,15 @@ pub(crate) fn paint<H: EditorHost + ?Sized>(h: &H, painter: &egui::Painter, o: P
         let arch: Vec<Pos2> = (0..=10).map(|i| (i as f32 / 10.0 * 2.0 - 1.0) * 1.05).map(|a| p + right * (a.sin() * 5.0) - up * (2.6 - a.cos() * 5.0)).collect();
         painter.add(egui::Shape::line(arch, Stroke::new(1.6, line)));
     };
-    if let Some((p, f, angle)) = held {
-        let line: Vec<Pos2> = f.arc(angle).iter().map(|q| h.w2s(o, *q)).collect();
+    if let Some((p, f, side)) = held {
+        let angle = f.arcs.get(side);
+        let line: Vec<Pos2> = f.arc(side).iter().map(|q| h.w2s(o, *q)).collect();
         painter.extend(crate::lines::dashed(painter.clip_rect(), &line, Stroke::new(1.5, ink), 7.0, 4.0));
         let text = painter.layout_no_wrap(format!("{angle}°"), egui::FontId::proportional(13.0), theme::text());
         let r = egui::Rect::from_min_size(p + egui::vec2(HANDLE_R + 8.0, -text.size().y / 2.0), text.size());
         painter.rect(r.expand2(egui::vec2(5.0, 2.0)), 3.0, theme::panel(), Stroke::new(1.0, ink), egui::StrokeKind::Middle);
         painter.galley(r.min, text, theme::text());
-        let up = f.up();
+        let up = f.up(side);
         knob(p, egui::vec2(up.x as f32, up.y as f32), true);
         return;
     }
@@ -317,13 +294,8 @@ pub(crate) fn handle_hint(side: bool) -> &'static str {
     tr(if side { SIDE_HINT } else { HANDLE_HINT })
 }
 
-/// The choice of the way an arc runs: up–down or left–right. True when it was changed.
-pub(crate) fn way_choice(ui: &mut egui::Ui, side: &mut bool) -> bool {
-    let was = *side;
-    ui.selectable_value(side, false, "↕").on_hover_text(tr("Arc up–down"));
-    ui.selectable_value(side, true, "↔").on_hover_text(tr("Arc left–right"));
-    *side != was
-}
+/// The two arcs as they are set in Properties and in the window: the sign of each, its name, and what its angle means.
+pub(crate) const WAYS: [(bool, &str, &str, &str); 2] = [(false, "↕", "Arc up–down", ANGLE_HINT), (true, "↔", "Arc left–right", SIDE_ANGLE_HINT)];
 
 // ---- Properties ----
 
@@ -333,28 +305,30 @@ pub(crate) fn section<H: EditorHost + ?Sized>(h: &mut H, ui: &mut egui::Ui) {
     if matches!(parts(h)[..], [Shape { kind: Kind::Text(_), .. }]) {
         return;
     }
-    let live = h.ed().arc_live.as_ref().map(|l| (l.angle, l.side));
-    let Some(now) = current(h) else { return };
-    let mut side = live.map_or(now.side, |l| l.1);
-    let Some(f) = frame(h, side) else { return };
-    let (down, up) = f.limits();
-    let (down, up) = (down.floor(), up.floor());
+    let live = h.ed().arc_live.as_ref().map(|l| l.arcs);
+    let Some(mut f) = frame(h) else { return };
+    f.arcs = live.unwrap_or(f.arcs);
     ui.separator();
     crate::widgets::section_title(ui, "bend-arc", &tr("Arc"));
-    let was = live.map_or(f.angle, |l| l.0);
-    let mut angle = was;
-    let mut turned = false;
-    ui.horizontal(|ui| {
-        ui.spacing_mut().slider_width = (ui.available_width() - 170.0).clamp(60.0, 220.0);
-        ui.add(egui::Slider::new(&mut angle, -up..=down).step_by(1.0).suffix("°")).on_hover_text(tr(ANGLE_HINT));
-        if ui.add_enabled(was != 0.0, egui::Button::new("0°")).on_hover_text(tr("Straight")).clicked() {
-            angle = 0.0;
+    let mut arcs = f.arcs;
+    for (side, sign, name, hint) in WAYS {
+        let ((least, most), was) = (f.limits(side), f.arcs.get(side));
+        let mut angle = was;
+        ui.horizontal(|ui| {
+            ui.label(sign).on_hover_text(tr(name));
+            ui.spacing_mut().slider_width = (ui.available_width() - 130.0).clamp(60.0, 220.0);
+            ui.add(egui::Slider::new(&mut angle, least..=most).step_by(1.0).suffix("°")).on_hover_text(format!("{}\n{}", tr(name), tr(hint)));
+            if ui.add_enabled(was != 0.0, egui::Button::new("0°")).on_hover_text(tr("Straight")).clicked() {
+                angle = 0.0;
+            }
+        });
+        if angle != was {
+            arcs = arcs.with(side, angle);
         }
-        turned = way_choice(ui, &mut side);
-    });
-    if angle != was || turned {
+    }
+    if arcs != f.arcs {
         let sel = h.ed().sel.clone();
-        h.ed_mut().arc_live = Some(ArcLive { angle, side, sel, handle: false });
+        h.ed_mut().arc_live = Some(ArcLive { arcs, sel, handle: false });
     }
 }
 
@@ -384,43 +358,42 @@ pub fn window<H: EditorHost + ?Sized>(h: &mut H, ctx: &egui::Context) {
         let Some(now) = h.ed().bend.clone() else { return };
         d = now;
     }
-    let Some(f) = frame(h, d.side) else {
+    let Some(mut f) = frame(h) else {
         h.ed_mut().bend = None;
         return;
     };
-    let (length, (down, up)) = (f.length(), f.limits());
     let units = h.units();
     let text_alone = matches!(parts(h)[..], [Shape { kind: Kind::Text(_), .. }]);
     let (mut stays, mut go) = (true, false);
     let title = tr("Bend into an arc…").trim_end_matches('…');
     let (id, pos) = place(h);
-    crate::window::popup_at(ctx, id, title, [360.0, 220.0], Some(pos), &mut stays, |_| {}, |ui| {
-        let (down, up) = (down.floor(), up.floor());
-        d.angle = d.angle.clamp(-up, down);
+    crate::window::popup_at(ctx, id, title, [360.0, 260.0], Some(pos), &mut stays, |_| {}, |ui| {
         egui::Grid::new("bend_grid").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-            ui.label(tr("Direction"));
-            ui.horizontal(|ui| way_choice(ui, &mut d.side));
-            ui.end_row();
-            ui.label(tr("Angle"));
-            ui.spacing_mut().slider_width = 190.0;
-            ui.add(egui::Slider::new(&mut d.angle, -up..=down).step_by(1.0).suffix("°")).on_hover_text(tr(ANGLE_HINT));
-            ui.end_row();
-            ui.label(tr("Radius"));
-            // The smallest radius is that of the largest angle.
-            let least = length / if d.angle < 0.0 { up } else { down }.max(1.0).to_radians();
-            let mut r = if d.angle.abs() < 0.05 { 0.0 } else { length / d.angle.abs().to_radians() };
-            let was = r;
-            if d.angle.abs() < 0.05 {
-                ui.label("∞");
-            } else {
-                drag_len(ui, units, &mut r, 0.5, Some((least, 1.0e6)));
+            for (side, _, name, hint) in WAYS {
+                f.arcs = d.arcs;
+                let ((least, most), length) = (f.limits(side), f.length(side));
+                let mut angle = d.arcs.get(side).clamp(least, most);
+                ui.label(tr(name));
+                ui.spacing_mut().slider_width = 170.0;
+                ui.add(egui::Slider::new(&mut angle, least..=most).step_by(1.0).suffix("°")).on_hover_text(tr(hint));
+                ui.end_row();
+                ui.label(tr("Radius"));
+                // The smallest radius is that of the largest angle.
+                let small = length / if angle < 0.0 { -least } else { most }.max(1.0).to_radians();
+                if angle.abs() < 0.05 {
+                    ui.label("∞");
+                } else {
+                    let mut r = length / angle.abs().to_radians();
+                    let was = r;
+                    drag_len(ui, units, &mut r, 0.5, Some((small, 1.0e6)));
+                    if (r - was).abs() > 1e-9 {
+                        angle = (length / r).to_degrees().copysign(angle);
+                    }
+                }
+                ui.end_row();
+                d.arcs = d.arcs.with(side, angle);
             }
-            if (r - was).abs() > 1e-9 {
-                d.angle = (length / r).to_degrees().copysign(d.angle);
-            }
-            ui.end_row();
         });
-        ui.label(RichText::new(tr(ANGLE_HINT)).color(theme::text_dim()));
         let what = if text_alone { tr("The text stays a text: its words, its font and its arc can be changed in Properties.") } else { tr("The selected shapes are bent together as one piece and become curves.") };
         ui.label(RichText::new(what).color(theme::text_dim()));
         if !text_alone {
@@ -432,7 +405,7 @@ pub fn window<H: EditorHost + ?Sized>(h: &mut H, ctx: &egui::Context) {
     if go {
         h.ed_mut().bend = None;
         let sel = h.ed().sel.clone();
-        commit(h, &sel, d.angle, d.side);
+        commit(h, &sel, d.arcs);
     } else {
         h.ed_mut().bend = stays.then_some(d);
     }

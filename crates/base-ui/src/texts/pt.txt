@@ -1711,7 +1711,7 @@
 1710|Arraste para a esquerda ou para a direita para curvar a seleção num arco de cima para baixo (Shift: passos de 15°). Duplo clique: reto.
 1711|Arco cima–baixo
 1712|Arco esquerda–direita
-1713|Direção
+1713|Acima de 0 o meio vai para a direita, abaixo de 0 para a esquerda; 0 é reto.
 1714|Dividir em linhas
 1715|Dividir em palavras
 1716|Dividir em letras
