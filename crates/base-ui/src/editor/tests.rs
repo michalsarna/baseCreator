@@ -1898,6 +1898,124 @@ fn the_handle_under_the_selection_bends_anything() {
     }
 }
 
+/// The handle at the right of the selection bends it left–right; the arc goes one way or the other, and the handles of a turned text
+/// turn with it, so each is dragged the way it points.
+#[test]
+fn the_handle_at_the_right_bends_left_to_right_and_the_handles_turn_with_a_text() {
+    use super::canvas::EditorCanvas;
+    let (mut h, a, _) = host_with_two_rects();
+    h.ed.view.auto_fit = false;
+    h.ed.view.need_fit = false;
+    h.ed.view.zoom = 4.0;
+    h.ed.view.pan = egui::vec2(200.0, 200.0);
+    h.ed.sel = vec![a];
+    let ctx = egui::Context::default();
+    let time = std::cell::Cell::new(0.0);
+    let frame = |h: &mut Host, events: Vec<egui::Event>| {
+        time.set(time.get() + 0.05);
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 700.0))), time: Some(time.get()), events, ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| {
+            egui::CentralPanel::default().show(ui, |ui| h.canvas(ui));
+        });
+        out.textures_delta.clear();
+    };
+    let key = |pos: egui::Pos2, pressed: bool| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    frame(&mut h, vec![]);
+    let o = h.ed.canvas_origin;
+    let box_on_screen = |h: &Host| {
+        let b = h.sel_bounds().unwrap();
+        egui::Rect::from_two_pos(h.w2s(o, b.min), h.w2s(o, b.max))
+    };
+    let r = box_on_screen(&h);
+    let hs = bend_ui::handles(&h, o);
+    let (under, right) = (hs.at[0].unwrap(), hs.at[1].unwrap());
+    assert!(under.y > r.max.y && (under.x - r.center().x).abs() < 0.5, "{under:?} {r:?}");
+    assert!(right.x > r.max.x && (right.y - r.center().y).abs() < 0.5, "{right:?} {r:?}");
+    assert_eq!(bend_ui::hit(&hs, right), Some(true));
+    assert_eq!(bend_ui::hit(&hs, under), Some(false));
+    assert_eq!(bend_ui::cursor(&hs, true), egui::CursorIcon::ResizeHorizontal);
+    let arc = |h: &Host| base_core::bend::known_frame(&[h.scene.shape(a).unwrap()]).map(|f| (f.side, f.angle));
+    let pull = |h: &mut Host, side: bool, by: egui::Vec2| {
+        let at = bend_ui::handles(h, o).at[side as usize].expect("the handle");
+        frame(h, vec![egui::Event::PointerMoved(at)]);
+        frame(h, vec![key(at, true)]);
+        for i in 1..=5 {
+            frame(h, vec![egui::Event::PointerMoved(at + by * (i as f32 / 5.0))]);
+        }
+        frame(h, vec![key(at + by, false)]);
+        frame(h, vec![]);
+    };
+    // Out to the right: the middle stays and bulges towards the handle, the ends go to the left (a smile of the turned frame).
+    pull(&mut h, true, egui::vec2(60.0, 0.0));
+    let (side, angle) = arc(&h).expect("bent");
+    assert!(side && angle < -10.0, "{side} {angle}");
+    let b = h.scene.shape(a).unwrap().bounds().unwrap();
+    assert!(b.min.x < -0.1 && (b.max.x - 10.0).abs() < 1e-3, "{b:?}");
+    // Up–down now: bent from the rectangle as it was, not from the bent one.
+    pull(&mut h, false, egui::vec2(0.0, -60.0));
+    let (side, angle) = arc(&h).expect("bent");
+    assert!(!side && angle > 10.0, "{side} {angle}");
+    let b = h.scene.shape(a).unwrap().bounds().unwrap();
+    // An arch of the rectangle alone: even left and right of its middle, the top of its middle where it was.
+    assert!(b.min.y.abs() < 1e-3 && ((b.min.x + b.max.x) / 2.0 - 5.0).abs() < 1e-3, "the left–right arc is gone: {b:?}");
+    // A text turned a quarter: the handle of the arc along its lines is at its side, and dragging it out bends it.
+    let t = h.scene.add(0, Kind::Text(base_core::text::TextData { text: "Text".into(), ..Default::default() }), Xf::rotate(std::f64::consts::FRAC_PI_2).then(Xf::translate(60.0, 0.0)));
+    h.ed.sel = vec![t];
+    frame(&mut h, vec![]);
+    let r = box_on_screen(&h);
+    let hs = bend_ui::handles(&h, o);
+    let along = hs.at[0].unwrap();
+    assert!((along.y - r.center().y).abs() < 0.5 && (along.x < r.min.x || along.x > r.max.x), "{along:?} {r:?}");
+    assert_eq!(bend_ui::cursor(&hs, false), egui::CursorIcon::ResizeHorizontal);
+    let out = if along.x > r.max.x { egui::vec2(50.0, 0.0) } else { egui::vec2(-50.0, 0.0) };
+    pull(&mut h, false, out);
+    assert!(matches!(&h.scene.shape(t).unwrap().kind, Kind::Text(d) if d.bend < -10.0 && !d.bend_side), "a smile along its lines");
+    let r = box_on_screen(&h);
+    let across = bend_ui::handles(&h, o).at[1].unwrap();
+    assert!((across.x - r.center().x).abs() < 0.5 && (across.y < r.min.y || across.y > r.max.y), "the other one above or under it: {across:?} {r:?}");
+}
+
+/// A text cut into its lines, words or letters: the pieces are texts in its place, its group and its layer, made in one step.
+#[test]
+fn a_text_is_cut_into_its_lines_words_and_letters() {
+    use super::split_text::{can_split, split_texts};
+    use base_core::text_split::Split;
+    let (mut h, a, b) = host_with_two_rects();
+    let t = h.scene.add(1, Kind::Text(base_core::text::TextData { text: "To jest tekst\nktóry jest wielolinijkowy".into(), ..Default::default() }), Xf::rotate(0.3).then(Xf::translate(5.0, 40.0)));
+    let c = h.scene.add(0, Kind::Rect { w: 5.0, h: 5.0 }, Xf::IDENTITY);
+    h.ed.sel = vec![a, t];
+    h.group_selection();
+    let group = h.scene.shape(t).unwrap().group;
+    assert!(group.is_some());
+    // The text alone, picked inside its group.
+    h.ed.sel = vec![t];
+    let whole = h.scene.shape(t).unwrap().clone();
+    let outline = |s: &[&base_core::scene::Shape]| s.iter().filter_map(|s| s.bounds()).reduce(base_core::geom::Rect::union).unwrap();
+    let before = outline(&[&whole]);
+    let undo = h.undo.len();
+    assert!(can_split(&h, Split::Lines) && can_split(&h, Split::Words) && can_split(&h, Split::Letters));
+    split_texts(&mut h, Split::Words);
+    assert_eq!(h.undo.len(), undo + 1, "one step");
+    assert_eq!(h.ed.sel.len(), 6);
+    let pieces: Vec<&base_core::scene::Shape> = h.ed.sel.iter().map(|id| h.scene.shape(*id).unwrap()).collect();
+    assert!(pieces.iter().all(|p| p.layer == 1 && p.group == group && matches!(&p.kind, Kind::Text(d) if !d.text.contains(' '))));
+    assert!(h.scene.shape(t).is_none());
+    let after = outline(&pieces);
+    assert!(before.min.dist(after.min) < 1e-3 && before.max.dist(after.max) < 1e-3, "{before:?} {after:?}");
+    // In the place of the text in the order of drawing: after the rectangles a and b, before c.
+    let order: Vec<u64> = h.scene.shapes.iter().map(|s| s.id).collect();
+    assert_eq!(&order[..2], &[a, b]);
+    assert_eq!(*order.last().unwrap(), c);
+    // One word cannot be cut into words, but into letters.
+    h.ed.sel = vec![h.ed.sel[0]];
+    assert!(!can_split(&h, Split::Words) && !can_split(&h, Split::Lines) && can_split(&h, Split::Letters));
+    split_texts(&mut h, Split::Letters);
+    assert_eq!(h.ed.sel.len(), 2, "To");
+    // A rectangle or a locked text: nothing to cut.
+    h.ed.sel = vec![c];
+    assert!(!can_split(&h, Split::Letters));
+}
+
 /// The arc in Properties is shown while the mouse button is down and made when it is up.
 #[test]
 fn the_arc_in_properties_is_made_when_it_is_let_go() {

@@ -1703,3 +1703,16 @@
 1702|Dragðu upp eða niður til að beygja valið í boga (Shift: í 15° skrefum). Tvísmella: beint.
 1703|Beint
 1704|Boganum má breyta síðar; 0° gerir þau bein aftur.
+1705|Ekki sýna aftur í þessari lotu
+1706|Hlutir utan vinnusvæðisins
+1707|Hefja verkið samt?
+1708|Næstu verk þessa verkefnis hefjast án þessarar spurningar, þar til verkefnið er opnað aftur.
+1709|Halda áfram
+1710|Dragðu til vinstri eða hægri til að beygja valið í boga ofan frá og niður (Shift: 15° skref). Tvísmella: beint.
+1711|Bogi upp–niður
+1712|Bogi vinstri–hægri
+1713|Stefna
+1714|Skipta í línur
+1715|Skipta í orð
+1716|Skipta í stafi
+1717|Skipt í {} texta.

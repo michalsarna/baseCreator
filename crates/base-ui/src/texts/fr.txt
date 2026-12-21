@@ -1703,3 +1703,16 @@
 1702|Glissez vers le haut ou le bas pour courber la sélection en arc (Maj : par pas de 15°). Double-clic : droit.
 1703|Droit
 1704|L'arc peut être modifié plus tard ; 0° les redresse.
+1705|Ne plus afficher pendant cette session
+1706|Objets hors de la zone de travail
+1707|Lancer le travail quand même ?
+1708|Les prochains travaux de ce projet démarrent sans cette question, jusqu'à ce que le projet soit rouvert.
+1709|Continuer
+1710|Faites glisser vers la gauche ou la droite pour courber la sélection en un arc de haut en bas (Maj : pas de 15°). Double-clic : droit.
+1711|Arc haut–bas
+1712|Arc gauche–droite
+1713|Direction
+1714|Diviser en lignes
+1715|Diviser en mots
+1716|Diviser en lettres
+1717|Divisé en {} textes.

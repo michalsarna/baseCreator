@@ -1703,3 +1703,16 @@
 1702|Povlecite navzgor ali navzdol, da izbor upognete v lok (Shift: po 15°). Dvoklik: ravno.
 1703|Ravno
 1704|Lok lahko pozneje spremenite; 0° jih znova zravna.
+1705|Ne prikaži več v tej seji
+1706|Predmeti zunaj delovnega območja
+1707|Vseeno zaženem opravilo?
+1708|Naslednja opravila tega projekta se začnejo brez tega vprašanja, dokler projekta znova ne odprete.
+1709|Nadaljuj
+1710|Povlecite levo ali desno, da upognete izbor v lok od zgoraj navzdol (Shift: koraki po 15°). Dvoklik: ravno.
+1711|Lok gor–dol
+1712|Lok levo–desno
+1713|Smer
+1714|Razdeli v vrstice
+1715|Razdeli v besede
+1716|Razdeli v črke
+1717|Razdeljeno v {} besedil.

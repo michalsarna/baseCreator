@@ -71,6 +71,7 @@ pub mod snap;
 pub mod style_trace;
 pub mod svg;
 pub mod text;
+pub mod text_split;
 pub mod file_icon;
 pub mod thumbnail;
 pub mod trace;

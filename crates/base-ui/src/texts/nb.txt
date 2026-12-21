@@ -1703,3 +1703,16 @@
 1702|Dra opp eller ned for å bøye utvalget til en bue (Shift: i trinn på 15°). Dobbeltklikk: rett.
 1703|Rett
 1704|Buen kan endres senere; 0° gjør dem rette igjen.
+1705|Ikke vis igjen i denne økten
+1706|Objekter utenfor arbeidsområdet
+1707|Starte jobben likevel?
+1708|De neste jobbene i dette prosjektet starter uten dette spørsmålet, til prosjektet åpnes på nytt.
+1709|Fortsett
+1710|Dra til venstre eller høyre for å bøye utvalget til en bue fra topp til bunn (Shift: trinn på 15°). Dobbeltklikk: rett.
+1711|Bue opp–ned
+1712|Bue venstre–høyre
+1713|Retning
+1714|Del i linjer
+1715|Del i ord
+1716|Del i bokstaver
+1717|Delt i {} tekster.

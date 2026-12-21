@@ -1703,3 +1703,16 @@
 1702|Dra uppåt eller nedåt för att böja markeringen till en båge (Skift: i steg om 15°). Dubbelklicka: rakt.
 1703|Rakt
 1704|Bågen kan ändras senare; 0° gör dem raka igen.
+1705|Visa inte igen under den här sessionen
+1706|Objekt utanför arbetsområdet
+1707|Starta jobbet ändå?
+1708|Nästa jobb i det här projektet startar utan den här frågan, tills projektet öppnas igen.
+1709|Fortsätt
+1710|Dra åt vänster eller höger för att böja markeringen till en båge uppifrån och ned (Skift: steg om 15°). Dubbelklick: rak.
+1711|Båge upp–ned
+1712|Båge vänster–höger
+1713|Riktning
+1714|Dela i rader
+1715|Dela i ord
+1716|Dela i bokstäver
+1717|Delad i {} texter.

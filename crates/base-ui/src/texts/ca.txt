@@ -1703,3 +1703,16 @@
 1702|Arrossegueu amunt o avall per corbar la selecció en un arc (Maj: en passos de 15°). Doble clic: recte.
 1703|Recte
 1704|L'arc es pot canviar més tard; 0° les torna a fer rectes.
+1705|No ho tornis a mostrar en aquesta sessió
+1706|Objectes fora de l'àrea de treball
+1707|Vols iniciar la feina igualment?
+1708|Les properes feines d'aquest projecte comencen sense aquesta pregunta, fins que el projecte es torni a obrir.
+1709|Continua
+1710|Arrossega a l'esquerra o a la dreta per corbar la selecció en un arc de dalt a baix (Maj: passos de 15°). Doble clic: recte.
+1711|Arc amunt–avall
+1712|Arc esquerra–dreta
+1713|Direcció
+1714|Divideix en línies
+1715|Divideix en paraules
+1716|Divideix en lletres
+1717|Dividit en {} textos.

@@ -1703,3 +1703,16 @@
 1702|Povucite gore ili dolje da savijete odabir u luk (Shift: u koracima od 15°). Dvostruki klik: ravno.
 1703|Ravno
 1704|Luk se može promijeniti kasnije; 0° ih ponovo ispravlja.
+1705|Ne prikazuj više u ovoj sesiji
+1706|Objekti izvan radnog područja
+1707|Ipak pokrenuti posao?
+1708|Sljedeći poslovi ovog projekta pokreću se bez ovog pitanja, dok se projekat ponovo ne otvori.
+1709|Nastavi
+1710|Povucite lijevo ili desno da savijete odabir u luk odozgo prema dolje (Shift: koraci od 15°). Dvostruki klik: ravno.
+1711|Luk gore–dolje
+1712|Luk lijevo–desno
+1713|Smjer
+1714|Podijeli na redove
+1715|Podijeli na riječi
+1716|Podijeli na slova
+1717|Podijeljeno na {} tekstova.

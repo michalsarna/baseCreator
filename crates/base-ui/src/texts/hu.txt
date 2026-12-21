@@ -1703,3 +1703,16 @@
 1702|Húzza felfelé vagy lefelé a kijelölés ívbe hajlításához (Shift: 15°-os lépésekben). Dupla kattintás: egyenes.
 1703|Egyenes
 1704|Az ív később módosítható; 0° esetén újra egyenesek lesznek.
+1705|Ne jelenjen meg többé ebben a munkamenetben
+1706|A munkaterületen kívüli objektumok
+1707|Mégis elindítja a munkát?
+1708|A projekt következő munkái e kérdés nélkül indulnak, amíg a projektet újra meg nem nyitja.
+1709|Folytatás
+1710|Húzza balra vagy jobbra, hogy a kijelölést fentről lefelé futó ívbe hajlítsa (Shift: 15°-os lépések). Dupla kattintás: egyenes.
+1711|Ív fel–le
+1712|Ív balra–jobbra
+1713|Irány
+1714|Felosztás sorokra
+1715|Felosztás szavakra
+1716|Felosztás betűkre
+1717|{} szövegre osztva.

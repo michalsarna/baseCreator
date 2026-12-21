@@ -3,6 +3,12 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.8.9
+
+- **An arc left or right too**: beside the round handle under the selection there is one at its right side. Drag it out or in to bend the selection into an arc running from top to bottom, with the middle going right or left. *Properties* and the window *Bend into an arc…* choose the way with ↕ and ↔. A selection has one arc: bent the other way, it is bent from what it was. The handles turn with a turned text, so each is dragged the way it points.
+- **A text cut into pieces**: a right click on a text offers *Split into lines*, *Split into words* and *Split into letters*. Each line, word or letter becomes a text of its own, in the same place, with the same font, layer and group; spaces and line ends are left out. The letters of a bent text follow its arc.
+- **Nest into the area is in Arrange too**, in the menu of the right button, besides *Arrays and nesting*.
+
 ## v3.8.8
 
 - **A closed tab comes back to its place**: the product preview opens again in the pane (or the window) it was closed in, also when that pane went away with it, and the pane has its size again. The program remembers this after it is closed too; *View → Single view* forgets it. In LightCreator, MillCreator and PenCreator the same goes for the preview, the G-code and the camera.

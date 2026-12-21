@@ -1703,3 +1703,16 @@
 1702|Tarraing suas nó síos chun an roghnúchán a lúbadh ina stua (Shift: céimeanna 15°). Déchliceáil: díreach.
 1703|Díreach
 1704|Is féidir an stua a athrú níos déanaí; déanann 0° díreach arís iad.
+1705|Ná taispeáin arís sa seisiún seo
+1706|Réada lasmuigh den limistéar oibre
+1707|An bhfuil tú ag iarraidh an jab a thosú mar sin féin?
+1708|Tosaíonn na chéad jabanna eile den tionscadal seo gan an cheist seo, go dtí go n-osclaítear an tionscadal arís.
+1709|Lean ar aghaidh
+1710|Tarraing ar chlé nó ar dheis chun an roghnúchán a lúbadh ina stua ó bharr go bun (Shift: céimeanna 15°). Déchliceáil: díreach.
+1711|Stua suas–síos
+1712|Stua clé–deis
+1713|Treo
+1714|Roinn ina línte
+1715|Roinn ina bhfocail
+1716|Roinn ina litreacha
+1717|Roinnte ina {} téacs.

@@ -1703,3 +1703,16 @@
 1702|Vilkite aukštyn arba žemyn, kad pažymėjimą sulenktumėte į lanką (Shift: 15° žingsniais). Dukart spustelėkite: tiesu.
 1703|Tiesu
 1704|Lanką galima pakeisti vėliau; 0° vėl jas ištiesina.
+1705|Daugiau nerodyti šioje sesijoje
+1706|Objektai už darbo srities ribų
+1707|Vis tiek pradėti darbą?
+1708|Kiti šio projekto darbai prasidės be šio klausimo, kol projektas nebus atidarytas iš naujo.
+1709|Tęsti
+1710|Vilkite kairėn arba dešinėn, kad išlenktumėte pasirinkimą lanku iš viršaus į apačią (Shift: 15° žingsniai). Dukart spustelėkite: tiesiai.
+1711|Lankas aukštyn–žemyn
+1712|Lankas kairėn–dešinėn
+1713|Kryptis
+1714|Skaidyti į eilutes
+1715|Skaidyti į žodžius
+1716|Skaidyti į raides
+1717|Suskaidyta į {} tekstus.

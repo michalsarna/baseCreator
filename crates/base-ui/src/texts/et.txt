@@ -1703,3 +1703,16 @@
 1702|Lohistage üles või alla, et painutada valik kaareks (Shift: 15° sammuga). Topeltklõps: sirge.
 1703|Sirge
 1704|Kaart saab hiljem muuta; 0° teeb need jälle sirgeks.
+1705|Ära näita selle seansi jooksul enam
+1706|Objektid väljaspool tööala
+1707|Kas alustada tööd ikkagi?
+1708|Selle projekti järgmised tööd algavad ilma selle küsimuseta, kuni projekt uuesti avatakse.
+1709|Jätka
+1710|Lohista vasakule või paremale, et painutada valik ülevalt alla kulgevaks kaareks (Shift: 15° sammud). Topeltklõps: sirge.
+1711|Kaar üles–alla
+1712|Kaar vasak–parem
+1713|Suund
+1714|Jaga ridadeks
+1715|Jaga sõnadeks
+1716|Jaga tähtedeks
+1717|Jagatud {} tekstiks.

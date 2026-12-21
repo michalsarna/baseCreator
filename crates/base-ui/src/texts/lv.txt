@@ -1703,3 +1703,16 @@
 1702|Velciet uz augšu vai uz leju, lai atlasi izliektu lokā (Shift: pa 15°). Dubultklikšķis: taisni.
 1703|Taisni
 1704|Loku vēlāk var mainīt; 0° tās atkal iztaisno.
+1705|Šajā sesijā vairs nerādīt
+1706|Objekti ārpus darba laukuma
+1707|Tomēr sākt darbu?
+1708|Nākamie šī projekta darbi sāksies bez šī jautājuma, līdz projekts tiks atvērts no jauna.
+1709|Turpināt
+1710|Velciet pa kreisi vai pa labi, lai izliektu atlasi lokā no augšas uz leju (Shift: 15° soļi). Dubultklikšķis: taisni.
+1711|Loks augšup–lejup
+1712|Loks pa kreisi–pa labi
+1713|Virziens
+1714|Sadalīt rindās
+1715|Sadalīt vārdos
+1716|Sadalīt burtos
+1717|Sadalīts {} tekstos.

@@ -1703,3 +1703,16 @@
 1702|Arrastre hacia arriba o hacia abajo para curvar la selección en un arco (Mayús: en pasos de 15°). Doble clic: recto.
 1703|Recto
 1704|El arco se puede cambiar más tarde; 0° las vuelve a poner rectas.
+1705|No volver a mostrar en esta sesión
+1706|Objetos fuera del área de trabajo
+1707|¿Iniciar el trabajo de todos modos?
+1708|Los próximos trabajos de este proyecto empiezan sin esta pregunta, hasta que el proyecto se abra de nuevo.
+1709|Continuar
+1710|Arrastra a la izquierda o a la derecha para curvar la selección en un arco de arriba abajo (Mayús: pasos de 15°). Doble clic: recto.
+1711|Arco arriba–abajo
+1712|Arco izquierda–derecha
+1713|Dirección
+1714|Dividir en líneas
+1715|Dividir en palabras
+1716|Dividir en letras
+1717|Dividido en {} textos.

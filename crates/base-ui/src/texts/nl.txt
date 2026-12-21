@@ -1703,3 +1703,16 @@
 1702|Sleep omhoog of omlaag om de selectie tot een boog te buigen (Shift: in stappen van 15°). Dubbelklik: recht.
 1703|Recht
 1704|De boog kan later worden gewijzigd; 0° maakt ze weer recht.
+1705|Niet meer tonen in deze sessie
+1706|Objecten buiten het werkgebied
+1707|De taak toch starten?
+1708|De volgende taken van dit project starten zonder deze vraag, tot het project opnieuw wordt geopend.
+1709|Doorgaan
+1710|Sleep naar links of rechts om de selectie tot een boog van boven naar beneden te buigen (Shift: stappen van 15°). Dubbelklik: recht.
+1711|Boog boven–onder
+1712|Boog links–rechts
+1713|Richting
+1714|Splitsen in regels
+1715|Splitsen in woorden
+1716|Splitsen in letters
+1717|Gesplitst in {} teksten.

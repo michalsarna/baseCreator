@@ -24,6 +24,7 @@ pub mod work_axes;
 pub mod nest_area;
 pub mod group_tree;
 pub mod bend_ui;
+pub mod split_text;
 
 pub use bars::{arrange_bar, dims_button, palette_button_size, tool_button, tool_palette};
 pub(crate) use bars::disable_without_drawing;
@@ -400,6 +401,8 @@ pub struct EditorState {
     pub background_seq: u64,
     /// The picture of a project that was opened, to be shown in the next frame.
     pub background_pending: Option<base_core::overlay_data::OverlayData>,
+    /// What of the notes on objects beside the work area is not shown again for this project in this session.
+    pub outside_quiet: crate::area_note::Quiet,
     pub join_tol: f64,
     pub show_round: bool,
     pub offset_dist: f64,
@@ -469,11 +472,12 @@ pub struct DocView {
     pub background: Option<Background>,
     pub background_live: bool,
     pub background_pending: Option<base_core::overlay_data::OverlayData>,
+    pub outside_quiet: crate::area_note::Quiet,
 }
 
 impl Default for DocView {
     fn default() -> Self {
-        DocView { sel: vec![], node_sel: vec![], active_seg: None, active_layer: 0, view: View { zoom: 2.0, pan: egui::vec2(40.0, 40.0), need_fit: true, auto_fit: true }, background: None, background_live: false, background_pending: None }
+        DocView { sel: vec![], node_sel: vec![], active_seg: None, active_layer: 0, view: View { zoom: 2.0, pan: egui::vec2(40.0, 40.0), need_fit: true, auto_fit: true }, background: None, background_live: false, background_pending: None, outside_quiet: Default::default() }
     }
 }
 
@@ -490,6 +494,8 @@ impl EditorState {
         std::mem::swap(&mut self.background, &mut other.background);
         std::mem::swap(&mut self.background_live, &mut other.background_live);
         std::mem::swap(&mut self.background_pending, &mut other.background_pending);
+        std::mem::swap(&mut self.outside_quiet, &mut other.outside_quiet);
+        crate::area_note::forget();
         self.background_seq = 0;
         self.drag = None;
         self.pen_pts.clear();
@@ -546,6 +552,7 @@ impl EditorState {
             background_live: false,
             background_seq: 0,
             background_pending: None,
+            outside_quiet: Default::default(),
             join_tol: 0.1,
             show_round: false,
             offset_dist: -1.0,

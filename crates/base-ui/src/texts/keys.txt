@@ -1703,3 +1703,16 @@
 1702	Drag up or down to bend the selection into an arc (Shift: steps of 15°). Double-click: straight.
 1703	Straight
 1704	The arc can be changed later; 0° makes them straight again.
+1705	Do not show again in this session
+1706	Objects outside the work area
+1707	Start the job anyway?
+1708	The next jobs of this project start without this question, until the project is opened again.
+1709	Continue
+1710	Drag left or right to bend the selection into an arc running from top to bottom (Shift: steps of 15°). Double-click: straight.
+1711	Arc up–down
+1712	Arc left–right
+1713	Direction
+1714	Split into lines
+1715	Split into words
+1716	Split into letters
+1717	Cut into {} texts.
