@@ -1716,3 +1716,5 @@
 1715|Splitsen in woorden
 1716|Splitsen in letters
 1717|Gesplitst in {} teksten.
+1718|Zet de drempel halverwege tussen de achtergrond en de vormen.
+1719|Haalt de rimpels uit de contouren; scherpe hoeken blijven. 0 zet het uit.

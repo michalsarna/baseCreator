@@ -1716,3 +1716,5 @@
 1715|Dividir en palabras
 1716|Dividir en letras
 1717|Dividido en {} textos.
+1718|Pone el umbral a medio camino entre el fondo y las formas.
+1719|Quita las ondulaciones de los contornos; las esquinas vivas se mantienen. 0 lo desactiva.

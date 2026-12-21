@@ -1716,3 +1716,5 @@
 1715|Sözcüklere böl
 1716|Harflere böl
 1717|{} metne bölündü.
+1718|Eşiği arka plan ile şekillerin tam ortasına ayarlar.
+1719|Dış çizgilerdeki dalgaları giderir; keskin köşeler kalır. 0 kapatır.

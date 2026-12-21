@@ -75,6 +75,7 @@ pub mod text_split;
 pub mod file_icon;
 pub mod thumbnail;
 pub mod trace;
+mod trace_line;
 pub mod ugsd;
 pub mod zones;
 pub mod units;

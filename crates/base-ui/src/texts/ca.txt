@@ -1716,3 +1716,5 @@
 1715|Divideix en paraules
 1716|Divideix en lletres
 1717|Dividit en {} textos.
+1718|Posa el llindar a mig camí entre el fons i les formes.
+1719|Treu les ondulacions dels contorns; les cantonades vives es mantenen. 0 ho desactiva.

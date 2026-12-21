@@ -1716,3 +1716,5 @@
 1715|Împarte în cuvinte
 1716|Împarte în litere
 1717|Împărțit în {} texte.
+1718|Pune pragul la jumătatea distanței dintre fundal și forme.
+1719|Elimină ondulațiile contururilor; colțurile ascuțite rămân. 0 o dezactivează.

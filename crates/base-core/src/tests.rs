@@ -70,7 +70,7 @@ fn offset_shrinks_and_grows() {
 #[test]
 fn trace_finds_outline_and_hole() {
     let im = square_with_hole();
-    let cs = trace::trace(&im, &trace::TraceParams { smooth: false, tolerance: 0.0, ..Default::default() });
+    let cs = trace::trace(&im, &trace::TraceParams { smooth: false, smoothing: 0.0, tolerance: 0.0, ..Default::default() });
     assert_eq!(cs.len(), 2, "outline and hole");
     let areas: Vec<f64> = cs.iter().map(|c| c.flatten(0.01).area().abs()).collect();
     let (big, small) = (areas.iter().cloned().fold(0.0, f64::max), areas.iter().cloned().fold(f64::MAX, f64::min));

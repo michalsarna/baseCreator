@@ -44,7 +44,7 @@ Wszystko to jest w menu **Rozmieść**:
 
 **Zamień na obraz…** (zaznaczone kształty, bez obrazów) robi z nich jeden obraz. Okno pokazuje podgląd, rozdzielczość (DPI) i rozmiar obrazu, to, czy zamknięte kształty są wypełnione, i grubość linii. **Usuń potem obiekty** usuwa kształty, gdy obraz jest gotowy; **Ukryj obiekty** pomija ich obrysy tylko w podglądzie. Obraz trafia w miejsce kształtów, na warstwę bez innych kształtów (warstwę kształtów, gdy są usuwane, warstwę z obrazami albo pustą).
 
-**Ukryj obraz** w oknach **Wektoryzacja obrazu** i **Obrysuj w stylu** pokazuje w podglądzie sam wynik, bez obrazu pod spodem.
+**Ukryj obraz** w oknach **Wektoryzacja obrazu** i **Obrysuj w stylu** pokazuje w podglądzie sam wynik, bez obrazu pod spodem. W oknie **Wektoryzacja obrazu** przycisk **Auto** pod **Progiem** ustawia próg w połowie między tłem a kształtami, a **Wygładzenie** (0–10) usuwa falowanie konturów i zostawia ostre rogi; 0 je wyłącza. Kontur biegnie między pikselami, tam gdzie wskazują go odcienie szarości na brzegu. Aby dostać kontur dokładnie po bokach pikseli, ustaw **Upraszczanie** i **Wygładzenie** na 0 i odznacz **Gładkie krzywe**.
 
 **Rozmieść → Obrysuj w stylu…** rysuje obraz na nowo liniami w jednym z 21 stylów (wężyki, spirala, puentylizm, kreskowanie, linie przepływu, jedna ciągła linia…): zobacz [Obrysuj w stylu](Obrys-w-stylu).
 

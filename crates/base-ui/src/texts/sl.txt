@@ -1716,3 +1716,5 @@
 1715|Razdeli v besede
 1716|Razdeli v črke
 1717|Razdeljeno v {} besedil.
+1718|Nastavi prag na sredino med ozadjem in oblikami.
+1719|Odstrani valovanje obrisov; ostri vogali ostanejo. 0 izklopi.

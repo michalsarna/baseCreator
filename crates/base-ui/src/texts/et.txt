@@ -1716,3 +1716,5 @@
 1715|Jaga sõnadeks
 1716|Jaga tähtedeks
 1717|Jagatud {} tekstiks.
+1718|Seab läve tausta ja kujundite vahele keskele.
+1719|Eemaldab kontuuridelt lainetuse; teravad nurgad jäävad. 0 lülitab välja.

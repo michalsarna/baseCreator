@@ -1716,3 +1716,5 @@
 1715|Skipta í orð
 1716|Skipta í stafi
 1717|Skipt í {} texta.
+1718|Setur þröskuldinn mitt á milli bakgrunns og forma.
+1719|Fjarlægir gárur úr útlínum; skörp horn haldast. 0 slekkur á því.

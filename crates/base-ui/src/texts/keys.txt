@@ -1716,3 +1716,5 @@
 1715	Split into words
 1716	Split into letters
 1717	Cut into {} texts.
+1718	Sets the threshold halfway between the background and the shapes.
+1719	Takes the ripples out of the outlines; sharp corners stay. 0 turns it off.

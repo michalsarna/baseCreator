@@ -9,7 +9,7 @@ use crate::icons;
 use base_core::geom::{Pt, Xf};
 use base_core::image::{Adjust, ImageData};
 use base_core::scene::Kind;
-use base_core::trace::{trace, TraceParams};
+use base_core::trace::{auto_threshold, shrunk, trace, TraceParams, MAX_PX, MAX_SMOOTHING};
 use egui::{Color32, RichText, Stroke};
 
 const PREVIEW_PX: u32 = 800;
@@ -244,6 +244,8 @@ pub struct TraceDlg {
     pub shape: u64,
     pub params: TraceParams,
     pub delete_original: bool,
+    /// The pixels along the longer side of the picture as it is traced, which the settings are measured in.
+    px: u32,
     thumb: ImageData,
     tex: Option<egui::TextureHandle>,
     preview: Vec<Vec<Pt>>,
@@ -373,7 +375,7 @@ pub trait EditorImages: EditorHost {
     fn open_trace(&mut self) {
         let Some(id) = self.ed().sel.first().copied() else { return };
         if let Some(Kind::Image(im)) = self.scene().shape(id).map(|s| s.kind.clone()) {
-            self.ed_mut().trace_dlg = Some(TraceDlg { shape: id, params: TraceParams::default(), delete_original: false, thumb: im.downscaled(1200), tex: None, preview: vec![], shown: None, view: PictureView::default(), hide_picture: false });
+            self.ed_mut().trace_dlg = Some(TraceDlg { shape: id, params: TraceParams::default(), delete_original: false, px: im.px_w.max(im.px_h).min(MAX_PX), thumb: shrunk(&im, 1200), tex: None, preview: vec![], shown: None, view: PictureView::default(), hide_picture: false });
         }
     }
 
@@ -479,7 +481,8 @@ pub trait EditorImages: EditorHost {
             return;
         }
         if d.shown != Some(d.params) {
-            let flat: Vec<Vec<Pt>> = trace(&d.thumb, &d.params).iter().map(|c| c.flatten(0.2).pts).collect();
+            let k = d.thumb.px_w.max(d.thumb.px_h) as f64 / d.px as f64;
+            let flat: Vec<Vec<Pt>> = trace(&d.thumb, &d.params.scaled(k)).iter().map(|c| c.flatten((d.thumb.w / d.thumb.px_w as f64 * 0.1).min(0.2)).pts).collect();
             d.preview = flat;
             let px: Vec<u8> = if d.thumb.invert { d.thumb.gray.iter().map(|g| 255 - g).collect() } else { d.thumb.gray.clone() };
             let img = egui::ColorImage::from_gray([d.thumb.px_w as usize, d.thumb.px_h as usize], &px);
@@ -525,6 +528,12 @@ pub trait EditorImages: EditorHost {
                             let mut th = d.params.threshold as i32;
                             ui.label(tr("Threshold"));
                             ui.add(egui::Slider::new(&mut th, 1..=254));
+                            ui.end_row();
+                            // Under the slider: beside it a long label in some languages would push it out of the window.
+                            ui.label("");
+                            if ui.add(egui::Button::new(tr("Auto")).min_size(egui::vec2(ui.spacing().slider_width, 0.0))).on_hover_text(tr("Sets the threshold halfway between the background and the shapes.")).clicked() {
+                                th = auto_threshold(&d.thumb) as i32;
+                            }
                             d.params.threshold = th as u8;
                             ui.end_row();
                             ui.label(tr("Ignore small areas"));
@@ -532,6 +541,9 @@ pub trait EditorImages: EditorHost {
                             ui.end_row();
                             ui.label(tr("Simplify"));
                             ui.add(egui::Slider::new(&mut d.params.tolerance, 0.0..=5.0));
+                            ui.end_row();
+                            ui.label(tr("Smoothing"));
+                            ui.add(egui::Slider::new(&mut d.params.smoothing, 0.0..=MAX_SMOOTHING).step_by(0.5).max_decimals(1)).on_hover_text(tr("Takes the ripples out of the outlines; sharp corners stay. 0 turns it off."));
                             ui.end_row();
                         });
                         ui.checkbox(&mut d.params.smooth, tr("Smooth curves"));

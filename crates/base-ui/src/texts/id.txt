@@ -1716,3 +1716,5 @@
 1715|Pisahkan menjadi kata
 1716|Pisahkan menjadi huruf
 1717|Dipisahkan menjadi {} teks.
+1718|Mengatur ambang di tengah antara latar belakang dan bentuk.
+1719|Menghilangkan riak pada garis luar; sudut tajam tetap. 0 mematikannya.

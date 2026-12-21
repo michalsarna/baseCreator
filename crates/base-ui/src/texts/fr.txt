@@ -1716,3 +1716,5 @@
 1715|Diviser en mots
 1716|Diviser en lettres
 1717|Divisé en {} textes.
+1718|Place le seuil à mi-chemin entre le fond et les formes.
+1719|Supprime les ondulations des contours ; les angles vifs restent. 0 le désactive.

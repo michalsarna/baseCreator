@@ -1716,3 +1716,5 @@
 1715|Sadalīt vārdos
 1716|Sadalīt burtos
 1717|Sadalīts {} tekstos.
+1718|Iestata slieksni pa vidu starp fonu un formām.
+1719|Noņem kontūru viļņojumu; asie stūri paliek. 0 to izslēdz.

@@ -1716,3 +1716,5 @@
 1715|Opdel i ord
 1716|Opdel i bogstaver
 1717|Opdelt i {} tekster.
+1718|Sætter tærsklen midt mellem baggrunden og formerne.
+1719|Fjerner bølgerne i konturerne; skarpe hjørner bliver. 0 slår det fra.

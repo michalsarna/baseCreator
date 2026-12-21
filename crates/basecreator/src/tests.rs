@@ -836,3 +836,53 @@ fn the_work_goes_on_while_the_window_is_not_drawn() {
     let cmds = &out.viewport_commands[&egui::ViewportId::ROOT];
     assert!(cmds.contains(&egui::ViewportCommand::CancelClose) && a.quitting, "unsaved work is not lost: {cmds:?}");
 }
+
+/// The window *Trace image*: Auto puts the threshold between the grey of the shapes and the paper, and the outline is a smooth one.
+#[test]
+fn the_trace_window_finds_the_threshold_and_draws_a_smooth_line() {
+    use base_ui::editor::EditorImages;
+    use egui_kittest::kittest::Queryable;
+    let mut h = egui_kittest::Harness::builder().with_accessibility_check(false).with_size([1280.0, 800.0]).build_ui_state(
+        |ui, state: &mut Option<App>| {
+            let a = state.get_or_insert_with(|| App::build(ui.ctx(), None, false));
+            a.draw(ui);
+        },
+        None,
+    );
+    h.run_steps(2);
+    // Two grey bands along a curve, their edges drawn soft.
+    let curve = |x: f64| 100.0 - 80.0 * (x / 160.0).powf(0.75);
+    let gray = (0..160 * 120)
+        .map(|i| {
+            let (x, y) = ((i % 160) as f64, (i / 160) as f64);
+            let dark = (0..16).filter(|k| { let d = y + (k / 4) as f64 / 4.0 + 0.125 - curve(x + (k % 4) as f64 / 4.0 + 0.125); (0.0..11.0).contains(&d) || (15.0..18.0).contains(&d) }).count();
+            (245.0 - 46.0 * dark as f64 / 16.0).round() as u8
+        })
+        .collect();
+    {
+        let a = h.state_mut().as_mut().unwrap();
+        a.new_tab();
+        let im = base_core::image::ImageData { name: "bands".into(), px_w: 160, px_h: 120, gray, w: 160.0, h: 120.0, invert: false };
+        let id = a.scene.add(0, Kind::Image(im), base_core::geom::Xf::IDENTITY);
+        a.ed.sel = vec![id];
+        a.open_trace();
+    }
+    h.run_steps(4);
+    // "Auto" is on no other button of the window.
+    h.get_by_label("Auto").click();
+    h.run_steps(4);
+    let d = h.state().as_ref().unwrap().ed.trace_dlg.as_ref().unwrap();
+    assert!((219..=225).contains(&d.params.threshold), "{}", d.params.threshold);
+    if let Ok(dir) = std::env::var("BC_SHOT_DIR") {
+        h.render().unwrap().save(format!("{dir}/trace.png")).unwrap();
+    }
+    h.get_by_label("Trace").click();
+    h.run_steps(4);
+    let a = h.state().as_ref().unwrap();
+    assert!(a.ed.trace_dlg.is_none());
+    let Some(Kind::Bezier(cs)) = a.scene.shapes.last().map(|s| &s.kind) else { panic!("no outlines") };
+    assert_eq!(cs.len(), 2);
+    // Along the upper edge of the upper band.
+    let off = cs.iter().flat_map(|c| c.flatten(0.02).pts).filter(|p| (10.0..150.0).contains(&p.x) && (p.y - curve(p.x)).abs() < 3.0).map(|p| (p.y - curve(p.x)).abs()).fold(0.0, f64::max);
+    assert!(off < 0.4, "{off}");
+}

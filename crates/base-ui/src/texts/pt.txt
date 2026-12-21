@@ -1716,3 +1716,5 @@
 1715|Dividir em palavras
 1716|Dividir em letras
 1717|Dividido em {} textos.
+1718|Põe o limiar a meio caminho entre o fundo e as formas.
+1719|Tira as ondulações dos contornos; os cantos vivos ficam. 0 desliga.

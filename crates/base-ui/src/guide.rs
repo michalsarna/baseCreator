@@ -80,7 +80,7 @@ const EN: Shared = Shared {
         title: "Text, pictures and import",
         lines: &[
             "Text tool: click on the work area and type there, where the cursor blinks; the Properties tab has the font, size, style and spacing. A double click on a text opens it again, Esc ends the typing, and a text without letters goes with the next tool. Convert to curves turns text into editable shapes. A right click on a text offers Split into lines, Split into words and Split into letters: each piece becomes a text of its own where it was (spaces and line ends are left out).",
-            "File > Import brings in pictures, SVG, Illustrator / PDF / EPS / VectorCraft, DXF, LightBurn projects and UGS designs. File > Export writes SVG and PLT / DXF. A picture opens a window with rotate, flip, brightness, contrast, gamma, auto levels, negative and size; Arrange > Adjust image… changes it later, and Arrange > Trace image… turns it into outlines. Negative image is also in Properties of a selected picture.",
+            "File > Import brings in pictures, SVG, Illustrator / PDF / EPS / VectorCraft, DXF, LightBurn projects and UGS designs. File > Export writes SVG and PLT / DXF. A picture opens a window with rotate, flip, brightness, contrast, gamma, auto levels, negative and size; Arrange > Adjust image… changes it later, and Arrange > Trace image… turns it into outlines. There, Auto finds the threshold and Smoothing takes the ripples out of the outlines. Negative image is also in Properties of a selected picture.",
             "View > Overlay from… puts a photo under the drawing, or the live picture of the camera when the device has one; drag its four corners onto the material. View > Show camera overlay shows or hides it. It is saved with the project.",
         ],
     },
@@ -88,7 +88,7 @@ const EN: Shared = Shared {
         title: "Text, pictures and import",
         lines: &[
             "Text tool: click on the work area and type there, where the cursor blinks; the Properties tab has the font, size, style and spacing. A double click on a text opens it again, Esc ends the typing, and a text without letters goes with the next tool. Convert to curves turns text into editable shapes. A right click on a text offers Split into lines, Split into words and Split into letters: each piece becomes a text of its own where it was (spaces and line ends are left out).",
-            "File > Import brings in pictures, SVG, Illustrator / PDF / EPS / VectorCraft, DXF, LightBurn projects and UGS designs. File > Export writes SVG and PLT / DXF. A picture opens a window with rotate, flip, brightness, contrast, gamma, auto levels, negative and size; Arrange > Adjust image… changes it later, and Arrange > Trace image… turns it into outlines. Negative image is also in Properties of a selected picture.",
+            "File > Import brings in pictures, SVG, Illustrator / PDF / EPS / VectorCraft, DXF, LightBurn projects and UGS designs. File > Export writes SVG and PLT / DXF. A picture opens a window with rotate, flip, brightness, contrast, gamma, auto levels, negative and size; Arrange > Adjust image… changes it later, and Arrange > Trace image… turns it into outlines. There, Auto finds the threshold and Smoothing takes the ripples out of the outlines. Negative image is also in Properties of a selected picture.",
             "View > Background picture… puts a photo or a plan under the drawing; drag its four corners onto the corners of the page. It is saved with the project.",
         ],
     },
@@ -151,7 +151,7 @@ const PL: Shared = Shared {
         title: "Tekst, obrazy i import",
         lines: &[
             "Narzędzie tekstu: kliknij na obszarze roboczym i pisz tam, gdzie miga kursor; czcionka, rozmiar, styl i odstępy są na karcie Właściwości. Podwójne kliknięcie otwiera tekst ponownie, Esc kończy pisanie, a tekst bez liter znika po wybraniu innego narzędzia. Zamień na krzywe robi z tekstu edytowalne kształty. Prawy przycisk na tekście daje Podziel na linie, Podziel na wyrazy i Podziel na litery: każda część staje się osobnym polem tekstowym w tym samym miejscu (spacje i końce linii są pomijane).",
-            "Plik > Importuj wczytuje obrazy, SVG, Illustrator / PDF / EPS / VectorCraft, DXF, projekty LightBurn i projekty UGS. Plik > Eksportuj zapisuje SVG i PLT / DXF. Obraz otwiera okno z obrotem, odbiciem, jasnością, kontrastem, gammą, automatycznymi poziomami, negatywem i rozmiarem; dostosowanie i trasowanie obrazu są później w menu Rozmieść. Obraz negatywowy jest też we Właściwościach zaznaczonego obrazu.",
+            "Plik > Importuj wczytuje obrazy, SVG, Illustrator / PDF / EPS / VectorCraft, DXF, projekty LightBurn i projekty UGS. Plik > Eksportuj zapisuje SVG i PLT / DXF. Obraz otwiera okno z obrotem, odbiciem, jasnością, kontrastem, gammą, automatycznymi poziomami, negatywem i rozmiarem; dostosowanie i trasowanie obrazu są później w menu Rozmieść. W oknie wektoryzacji Auto dobiera próg, a Wygładzenie usuwa falowanie konturów. Obraz negatywowy jest też we Właściwościach zaznaczonego obrazu.",
             "Widok > Nakładka z… kładzie pod rysunkiem zdjęcie albo obraz na żywo z kamery, gdy urządzenie ją ma; przeciągnij jego cztery narożniki na materiał. Widok > Pokaż nakładkę z kamery pokazuje ją lub ukrywa. Jest zapisywana w projekcie.",
         ],
     },
@@ -159,7 +159,7 @@ const PL: Shared = Shared {
         title: "Tekst, obrazy i import",
         lines: &[
             "Narzędzie tekstu: kliknij na obszarze roboczym i pisz tam, gdzie miga kursor; czcionka, rozmiar, styl i odstępy są na karcie Właściwości. Podwójne kliknięcie otwiera tekst ponownie, Esc kończy pisanie, a tekst bez liter znika po wybraniu innego narzędzia. Zamień na krzywe robi z tekstu edytowalne kształty. Prawy przycisk na tekście daje Podziel na linie, Podziel na wyrazy i Podziel na litery: każda część staje się osobnym polem tekstowym w tym samym miejscu (spacje i końce linii są pomijane).",
-            "Plik > Importuj wczytuje obrazy, SVG, Illustrator / PDF / EPS / VectorCraft, DXF, projekty LightBurn i projekty UGS. Plik > Eksportuj zapisuje SVG i PLT / DXF. Obraz otwiera okno z obrotem, odbiciem, jasnością, kontrastem, gammą, automatycznymi poziomami, negatywem i rozmiarem; dostosowanie i trasowanie obrazu są później w menu Rozmieść. Obraz negatywowy jest też we Właściwościach zaznaczonego obrazu.",
+            "Plik > Importuj wczytuje obrazy, SVG, Illustrator / PDF / EPS / VectorCraft, DXF, projekty LightBurn i projekty UGS. Plik > Eksportuj zapisuje SVG i PLT / DXF. Obraz otwiera okno z obrotem, odbiciem, jasnością, kontrastem, gammą, automatycznymi poziomami, negatywem i rozmiarem; dostosowanie i trasowanie obrazu są później w menu Rozmieść. W oknie wektoryzacji Auto dobiera próg, a Wygładzenie usuwa falowanie konturów. Obraz negatywowy jest też we Właściwościach zaznaczonego obrazu.",
             "Widok > Obraz w tle… kładzie zdjęcie albo plan pod rysunkiem; przeciągnij jego cztery narożniki na narożniki strony. Jest zapisywany w projekcie.",
         ],
     },

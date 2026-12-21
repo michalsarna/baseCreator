@@ -44,7 +44,7 @@ All of these are in the **Arrange** menu:
 
 **Convert to image…** (shapes selected, no picture among them) turns them into one picture. The window shows the preview, the resolution (DPI) and the size of the picture, whether the closed shapes are filled and how wide the lines are. **Delete the objects afterwards** removes the shapes once the picture is made; **Hide the objects** leaves their outlines out of the preview only. The picture is placed where the shapes were, on a layer that holds no other shapes (the layer of the shapes when they are deleted, a layer with pictures, or an empty one).
 
-**Hide the picture** in the windows **Trace image** and **Style trace** shows the result alone in the preview, without the picture under it.
+**Hide the picture** in the windows **Trace image** and **Style trace** shows the result alone in the preview, without the picture under it. In the window **Trace image**, **Auto** under **Threshold** puts the threshold halfway between the background and the shapes, and **Smoothing** (0–10) takes the ripples out of the outlines while sharp corners stay; 0 turns it off. The outline runs between the pixels, where the greys at an edge say it is. For an outline along the very sides of the pixels set **Simplify** and **Smoothing** to 0 and clear **Smooth curves**.
 
 **Arrange → Style trace…** draws a picture again as lines in one of 21 styles (squiggles, a spiral, stippling, hatching, flow lines, one continuous line…): see [Style Trace](Style-Trace).
 
