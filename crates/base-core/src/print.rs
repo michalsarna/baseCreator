@@ -198,8 +198,9 @@ pub fn pdf(src: &PrintSource, o: &PrintOptions) -> Result<Vec<u8>, String> {
     for &li in &src.order {
         let c = colour(src, li);
         let fills = src.layers.get(li).is_some_and(|l| l.filled);
-        for &i in idx.iter().filter(|&&i| src.shapes[i].layer == li) {
-            let s = &src.shapes[i];
+        let mut shapes: Vec<(&Shape, Vec<Polyline>)> = idx.iter().filter(|&&i| src.shapes[i].layer == li).map(|&i| (&src.shapes[i], src.shapes[i].polys())).collect();
+        for part in crate::fill_parts::parts(&shapes) {
+            let s = shapes[part[0]].0;
             if let Kind::Image(img) = &s.kind {
                 let Some(g) = small_gray(img) else { continue };
                 let (p00, p10, p01) = (plan.pt(s.xf.apply(Pt::new(0.0, img.h))), plan.pt(s.xf.apply(Pt::new(img.w, img.h))), plan.pt(s.xf.apply(Pt::new(0.0, 0.0))));
@@ -207,7 +208,7 @@ pub fn pdf(src: &PrintSource, o: &PrintOptions) -> Result<Vec<u8>, String> {
                 images.push(g);
                 continue;
             }
-            let polys = s.polys();
+            let polys: Vec<Polyline> = part.iter().flat_map(|i| std::mem::take(&mut shapes[*i].1)).collect();
             let mut path = String::new();
             for p in polys.iter().filter(|p| p.pts.len() >= 2) {
                 for (k, q) in p.pts.iter().enumerate() {
@@ -325,6 +326,19 @@ mod tests {
         let all = PrintOptions { visible_only: false, ..Default::default() };
         assert_eq!(included(&d, &all), vec![0, 1, 2]);
         assert_eq!(outside_area(&d, &all), 2);
+    }
+
+    #[test]
+    fn a_hole_of_a_group_is_not_filled() {
+        let mut shapes = vec![rect(1, 0, 10.0, 10.0, 50.0, 30.0), rect(2, 0, 20.0, 15.0, 10.0, 10.0)];
+        let fills = |shapes: &[Shape]| {
+            let mut d = source(shapes, "x");
+            d.layers[0].filled = true;
+            String::from_utf8_lossy(&pdf(&d, &PrintOptions::default()).unwrap()).matches("f*").count()
+        };
+        assert_eq!(fills(&shapes), 2);
+        shapes.iter_mut().for_each(|s| s.group = Some(1));
+        assert_eq!(fills(&shapes), 1, "one path with the hole in it");
     }
 
     #[test]

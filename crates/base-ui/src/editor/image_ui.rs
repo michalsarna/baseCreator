@@ -585,8 +585,11 @@ pub trait EditorImages: EditorHost {
             self.scene_mut().shapes.retain(|s| s.id != d.shape || s.locked);
         }
         let n = contours.len();
-        let id = self.scene_mut().add(shape.layer, Kind::Bezier(contours), Xf::IDENTITY);
-        self.ed_mut().sel = vec![id];
+        // Every closed line is an object of its own; a group keeps them together.
+        let ids: Vec<u64> = contours.into_iter().map(|c| self.scene_mut().add(shape.layer, Kind::Bezier(vec![c]), Xf::IDENTITY)).collect();
+        let units: Vec<_> = ids.iter().map(|id| base_core::groups::Unit { group: None, ids: vec![*id] }).collect();
+        let _ = self.scene_mut().group_units(&units);
+        self.ed_mut().sel = ids;
         self.say(trf("Traced {} outlines", &[&n]));
     }
 }

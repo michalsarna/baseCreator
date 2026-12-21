@@ -18,6 +18,7 @@ pub mod drag_knife;
 pub mod knife_lib;
 pub mod dxf;
 pub mod eps;
+pub mod fill_parts;
 pub mod fillet;
 pub mod gcode_out;
 pub mod gcode_split;
