@@ -375,6 +375,10 @@ fn body(ui: &mut Ui, m: &mut dyn ControlTarget, st: &mut ControlUi, c: &ControlC
     let mut say = None;
     // At a pause of the job (a change of the bit) the machine is free to be moved, probed and zeroed.
     let busy = m.busy();
+    if busy {
+        // A position that is being typed when a job starts is not set in the middle of it.
+        st.edit = None;
+    }
     let (wpos, mpos) = (m.wpos(), m.mpos());
     // ---- state ----
     ui.horizontal_wrapped(|ui| {
@@ -421,7 +425,7 @@ fn body(ui: &mut Ui, m: &mut dyn ControlTarget, st: &mut ControlUi, c: &ControlC
                 m.set_position(&[(*axis, 0.0)]);
             }
             ui.label(RichText::new(*name).strong().size(24.0));
-            if !c.zeroing {
+            if !c.zeroing || busy {
                 ui.label(RichText::new(fmt_pos(wpos[i])).font(egui::FontId::monospace(24.0)));
             } else if st.edit.as_ref().is_some_and(|e| e.0 == i) {
                 let (_, text) = st.edit.as_mut().unwrap();
@@ -484,7 +488,7 @@ fn body(ui: &mut Ui, m: &mut dyn ControlTarget, st: &mut ControlUi, c: &ControlC
 
     // ---- the coordinate system ----
     if c.zeroing {
-    ui.horizontal_wrapped(|ui| {
+    ui.add_enabled_ui(!busy, |ui| ui.horizontal_wrapped(|ui| {
         ui.label(RichText::new(tr("Coordinates")).color(theme::text_dim()));
         let names = ["G54", "G55", "G56", "G57", "G58", "G59"];
         let mut wcs = m.wcs().clamp(1, 6) as usize - 1;
@@ -495,7 +499,7 @@ fn body(ui: &mut Ui, m: &mut dyn ControlTarget, st: &mut ControlUi, c: &ControlC
                 }
             }
         });
-    });
+    }));
     }
     let pins = m.pins();
     if !pins.is_empty() {
@@ -529,10 +533,13 @@ fn body(ui: &mut Ui, m: &mut dyn ControlTarget, st: &mut ControlUi, c: &ControlC
             }
         });
     };
-    pick(ui, "XY", &mut st.xy_text, &xy_steps);
-    if c.z_axis {
-        pick(ui, "Z", &mut st.z_text, &z_steps);
-    }
+    // The settings of the jog buttons are off together with the buttons.
+    ui.add_enabled_ui(!busy, |ui| {
+        pick(ui, "XY", &mut st.xy_text, &xy_steps);
+        if c.z_axis {
+            pick(ui, "Z", &mut st.z_text, &z_steps);
+        }
+    });
     let step_xy = parse_step(&st.xy_text).unwrap_or(1.0);
     let step_z = parse_step(&st.z_text).unwrap_or(1.0);
     section_break(ui);
@@ -593,14 +600,14 @@ fn body(ui: &mut Ui, m: &mut dyn ControlTarget, st: &mut ControlUi, c: &ControlC
         m.cancel_jog();
     }
     ui.add_space(4.0);
-    ui.horizontal_wrapped(|ui| {
+    ui.add_enabled_ui(!busy, |ui| ui.horizontal_wrapped(|ui| {
         if c.hold_to_move {
             tip(ui.checkbox(&mut st.continuous, tr("Hold to move")), &tr("Instead of one step per click, the tool moves while the button is held down"));
         }
         let mut kb = m.keyboard_jog();
         tip(ui.checkbox(&mut kb, tr("Keyboard")), &tr("Arrow keys move X and Y, Page Up and Page Down move Z, by the step chosen above. Off by default: the arrows also move the selected shapes."));
         m.set_keyboard_jog(kb);
-    });
+    }));
     if m.keyboard_jog() && !ui.ctx().egui_wants_keyboard_input() {
         let (dx, dy, dz) = ui.input(|i| {
             let k = |key| i.key_pressed(key) as i8;
@@ -616,7 +623,7 @@ fn body(ui: &mut Ui, m: &mut dyn ControlTarget, st: &mut ControlUi, c: &ControlC
     section_break(ui);
     heading(ui, &tr("Speed"));
     ui.add_space(2.0);
-    ui.horizontal_wrapped(|ui| {
+    ui.add_enabled_ui(!busy, |ui| ui.horizontal_wrapped(|ui| {
         ui.label(RichText::new("XY").strong());
         ui.add(egui::DragValue::new(&mut feed_xy).range(1.0..=100_000.0).speed(50.0).unit(" mm/min"));
         if c.z_axis {
@@ -624,7 +631,7 @@ fn body(ui: &mut Ui, m: &mut dyn ControlTarget, st: &mut ControlUi, c: &ControlC
             ui.label(RichText::new("Z").strong());
             ui.add(egui::DragValue::new(&mut feed_z).range(1.0..=100_000.0).speed(10.0).unit(" mm/min"));
         }
-    });
+    }));
     if feed_xy != cfg.0 {
         st.feed_xy = Some(feed_xy);
     }

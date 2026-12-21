@@ -892,3 +892,37 @@ fn the_trace_window_finds_the_threshold_and_draws_a_smooth_line() {
     let off = cs.iter().flat_map(|c| c.flatten(0.02).pts).filter(|p| (10.0..150.0).contains(&p.x) && (p.y - curve(p.x)).abs() < 3.0).map(|p| (p.y - curve(p.x)).abs()).fold(0.0, f64::max);
     assert!(off < 0.4, "{off}");
 }
+
+/// While a job runs the settings beside the jog buttons are off together with the buttons, and nothing in the panel can set the
+/// position or the coordinate system. (The panel is the one of the programs that drive a machine.)
+#[test]
+fn the_settings_of_the_jog_buttons_are_off_while_a_job_runs() {
+    use base_ui::control_ui::{panel, ControlCtx, ControlUi};
+    use base_ui::machine_ctl::Machine;
+    use egui_kittest::kittest::{NodeT, Queryable};
+    let control = base_core::control::Control::default();
+    let mut h = egui_kittest::Harness::builder().with_accessibility_check(false).with_size([460.0, 1000.0]).build_ui_state(
+        |ui, state: &mut Option<(Machine, ControlUi)>| {
+            let (m, st) = state.get_or_insert_with(|| { let _fonts_and_colours = App::build(ui.ctx(), None, false); let mut m = Machine::new(ui.ctx()); m.connected = true; m.wpos = [107.4, 32.875, 1.0]; (m, ControlUi::default()) });
+            let c = ControlCtx { control: &control, safe_z: 5.0, tool_diameter: 3.0, job_box: None, probe: false, travel: [300.0, 200.0, 40.0], spindle: None, zeroing: true, z_axis: true, hold_to_move: true };
+            panel(ui, m, st, &c);
+        },
+        None,
+    );
+    for running in [false, true, false] {
+        h.run_steps(2);
+        h.state_mut().as_mut().unwrap().0.progress = if running { (3, 10) } else { (0, 0) };
+        h.run_steps(3);
+        for name in ["Hold to move", "Keyboard"] {
+            assert_eq!(h.get_by_label(name).accesskit_node().is_disabled(), running, "{name}");
+        }
+        for n in h.query_all_by_label("10") {
+            assert_eq!(n.accesskit_node().is_disabled(), running, "a step");
+        }
+        // The position opens for typing only without a job.
+        assert_eq!(h.query_by_role_and_label(egui::accesskit::Role::Button, "107.400").is_some(), !running);
+        if let Ok(dir) = std::env::var("BC_SHOT_DIR") {
+            h.render().unwrap().save(format!("{dir}/jog-{running}.png")).unwrap();
+        }
+    }
+}
