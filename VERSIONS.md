@@ -3,6 +3,12 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.9.0
+
+- **Two arcs at once**: the arc up–down and the arc left–right are there together, each with its own angle, handle and slider, and changing one leaves the other as it is. A double click on a handle takes away its own arc. *Properties* and the window *Bend into an arc…* show both, with ↕ and ↔.
+- **Bent along its short side, a drawing keeps its shape**: a short text or a column of letters is not squeezed to nothing or blown up any more, and it can be bent much further than before.
+- **Fixed**: a text bent the other way by the same angle went on being drawn as before; text put on a path follows it without an arc left–right of its own.
+
 ## v3.8.9
 
 - **An arc left or right too**: beside the round handle under the selection there is one at its right side. Drag it out or in to bend the selection into an arc running from top to bottom, with the middle going right or left. *Properties* and the window *Bend into an arc…* choose the way with ↕ and ↔. A selection has one arc: bent the other way, it is bent from what it was. The handles turn with a turned text, so each is dragged the way it points.

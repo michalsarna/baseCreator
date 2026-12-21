@@ -408,10 +408,10 @@ pub trait EditorCanvas: EditorHost {
         if !overlay_busy {
         match self.ed().tool {
             Tool::Select => {
-                // Double-clicking a shape opens it in the node tool, a text to type in it (not a picture); the handle of the arc makes it straight.
+                // Double-clicking a shape opens it in the node tool, a text to type in it (not a picture); the handle of an arc takes that arc away.
                 let arc = press.and_then(|m| super::bend_ui::hit(&arc_at, m));
-                if resp.double_clicked() && arc.is_some() {
-                    super::bend_ui::straight(self);
+                if let Some(side) = arc.filter(|_| resp.double_clicked()) {
+                    super::bend_ui::straight(self, side);
                 } else if resp.double_clicked() {
                     if let Some(m) = hpos {
                         let w = self.s2w(o, m);
@@ -437,7 +437,7 @@ pub trait EditorCanvas: EditorHost {
                     if matches!(self.ed().drag, Some(Drag::Move { .. })) {
                         ui.ctx().set_cursor_icon(CursorIcon::Move);
                     } else if let Some(side) = super::bend_ui::hit(&arc_at, m) {
-                        ui.ctx().set_cursor_icon(super::bend_ui::cursor(&arc_at, side));
+                        ui.ctx().set_cursor_icon(CursorIcon::Grab);
                         resp.clone().on_hover_text(super::bend_ui::handle_hint(side));
                     } else if let Some(h) = self.hit_handle(o, m) {
                         ui.ctx().set_cursor_icon(match (self.ed().rotate_mode, h) {

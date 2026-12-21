@@ -1711,7 +1711,7 @@
 1710|Povucite lijevo ili desno da savijete odabir u luk odozgo prema dolje (Shift: koraci od 15°). Dvostruki klik: ravno.
 1711|Luk gore–dolje
 1712|Luk lijevo–desno
-1713|Smjer
+1713|Iznad 0 sredina ide udesno, ispod 0 ulijevo; 0 je ravno.
 1714|Podijeli na retke
 1715|Podijeli na riječi
 1716|Podijeli na slova

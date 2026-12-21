@@ -1,5 +1,4 @@
 //! A text cut into pieces: its lines, its words or its letters, each a text of its own where it stood. Spaces and line ends are left out.
-use crate::bend::{into_side, side_turn, Bend};
 use crate::geom::{Pt, Xf};
 use crate::text::TextData;
 
@@ -47,18 +46,17 @@ pub fn split(t: &TextData, how: Split) -> Vec<(TextData, Xf)> {
             Split::Letters => (0..cs.len()).filter(|i| !cs[*i].is_whitespace()).for_each(|i| add(i, i + 1)),
         }
     });
-    let bend = (t.bend != 0.0).then(|| crate::text::straight_box_way(t, t.bend_side).and_then(|(b, line)| Bend::new(&b, line, t.bend))).flatten();
-    let (into, back) = (into_side(t.bend_side), side_turn(t.bend_side));
+    let bends = t.bends();
     runs.into_iter()
         .map(|(li, a, b, x0, x1)| {
-            let piece = TextData { text: lines[li][a..b].iter().collect(), bend: 0.0, bend_side: false, ..t.clone() };
+            let piece = TextData { text: lines[li][a..b].iter().collect(), bend: 0.0, bend_across: 0.0, ..t.clone() };
             let top = li as f64 * t.line_spacing * size;
             let mut xf = Xf::translate(x0, top);
-            if let Some(bend) = &bend {
+            if let Some(bends) = &bends {
                 // The middle of the piece on its baseline goes where the arc takes it, and the piece turns with the arc there.
                 let mid = Pt::new((x0 + x1) / 2.0, top + ascent);
-                let there = back.apply(bend.apply(into.apply(mid)));
-                xf = xf.then(Xf::rotate_about(bend.turn_at(into.apply(mid)), mid)).then(Xf::translate(there.x - mid.x, there.y - mid.y));
+                let there = bends.apply(mid);
+                xf = xf.then(Xf::rotate_about(bends.turn_at(mid), mid)).then(Xf::translate(there.x - mid.x, there.y - mid.y));
             }
             (piece, xf)
         })
@@ -114,9 +112,8 @@ mod tests {
 
     #[test]
     fn the_letters_of_a_bent_text_follow_its_arc() {
-        // Across the lines (left–right) the letters far from the middle are stretched, which a straight letter cannot be: a narrow text.
-        for (bend, side, text, n) in [(120.0, false, "Wesołych\nŚwiąt", 13), (-90.0, false, "Wesołych\nŚwiąt", 13), (70.0, true, "W\ne\ns\no\nł\ny", 6)] {
-            let t = TextData { text: text.into(), bend, bend_side: side, ..Default::default() };
+        for (bend, side, text, n) in [(120.0, false, "Wesołych\nŚwiąt", 13), (-90.0, false, "Wesołych\nŚwiąt", 13), (70.0, true, "W\ne\ns\no\nł\ny", 6), (60.0, true, "Wesołych", 8)] {
+            let t = TextData { text: text.into(), bend: if side { 0.0 } else { bend }, bend_across: if side { bend } else { 0.0 }, ..Default::default() };
             let pieces = split(&t, Split::Letters);
             assert_eq!(pieces.len(), n);
             // Each letter near the bent one: the middle of its box within a fraction of the size.
@@ -126,7 +123,9 @@ mod tests {
             for (a, b) in [(all.min, made.min), (all.max, made.max)] {
                 assert!(a.dist(b) < 0.25 * t.size, "{bend} {side}: {all:?} {made:?}");
             }
-            assert!(pieces.iter().any(|(_, xf)| xf.a < 0.99), "turned with the arc");
+            // Along one line an arc left–right turns next to nothing.
+            assert!(!side || text.contains('\n') || pieces.iter().all(|(_, xf)| xf.a > 0.9));
+            assert!((side && !text.contains('\n')) || pieces.iter().any(|(_, xf)| xf.a < 0.99), "turned with the arc");
         }
     }
 }

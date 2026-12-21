@@ -1711,7 +1711,7 @@
 1710|Kéo sang trái hoặc phải để uốn vùng chọn thành cung chạy từ trên xuống dưới (Shift: bước 15°). Nhấp đúp: thẳng.
 1711|Cung trên–dưới
 1712|Cung trái–phải
-1713|Hướng
+1713|Trên 0 phần giữa sang phải, dưới 0 sang trái; 0 là thẳng.
 1714|Tách thành dòng
 1715|Tách thành từ
 1716|Tách thành chữ cái

@@ -1711,7 +1711,7 @@
 1710|Seret ke kiri atau ke kanan untuk melengkungkan pilihan menjadi busur dari atas ke bawah (Shift: langkah 15°). Klik dua kali: lurus.
 1711|Busur atas–bawah
 1712|Busur kiri–kanan
-1713|Arah
+1713|Di atas 0 bagian tengah ke kanan, di bawah 0 ke kiri; 0 lurus.
 1714|Pisahkan menjadi baris
 1715|Pisahkan menjadi kata
 1716|Pisahkan menjadi huruf

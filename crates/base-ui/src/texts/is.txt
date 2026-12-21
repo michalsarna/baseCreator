@@ -1711,7 +1711,7 @@
 1710|Dragðu til vinstri eða hægri til að beygja valið í boga ofan frá og niður (Shift: 15° skref). Tvísmella: beint.
 1711|Bogi upp–niður
 1712|Bogi vinstri–hægri
-1713|Stefna
+1713|Yfir 0 fer miðjan til hægri, undir 0 til vinstri; 0 er beint.
 1714|Skipta í línur
 1715|Skipta í orð
 1716|Skipta í stafi

@@ -1711,7 +1711,7 @@
 1710|Seçimi yukarıdan aşağıya uzanan bir yay şeklinde bükmek için sola veya sağa sürükleyin (Shift: 15°'lik adımlar). Çift tıklama: düz.
 1711|Yay yukarı–aşağı
 1712|Yay sol–sağ
-1713|Yön
+1713|0'ın üstünde orta kısım sağa, 0'ın altında sola gider; 0 düzdür.
 1714|Satırlara böl
 1715|Sözcüklere böl
 1716|Harflere böl

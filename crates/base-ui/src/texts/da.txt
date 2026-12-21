@@ -1711,7 +1711,7 @@
 1710|Træk til venstre eller højre for at bøje markeringen til en bue fra top til bund (Shift: trin på 15°). Dobbeltklik: lige.
 1711|Bue op–ned
 1712|Bue venstre–højre
-1713|Retning
+1713|Over 0 går midten til højre, under 0 til venstre; 0 er lige.
 1714|Opdel i linjer
 1715|Opdel i ord
 1716|Opdel i bogstaver

@@ -1711,7 +1711,7 @@
 1710|Vilkite kairėn arba dešinėn, kad išlenktumėte pasirinkimą lanku iš viršaus į apačią (Shift: 15° žingsniai). Dukart spustelėkite: tiesiai.
 1711|Lankas aukštyn–žemyn
 1712|Lankas kairėn–dešinėn
-1713|Kryptis
+1713|Virš 0 vidurys eina dešinėn, žemiau 0 – kairėn; 0 yra tiesu.
 1714|Skaidyti į eilutes
 1715|Skaidyti į žodžius
 1716|Skaidyti į raides

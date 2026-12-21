@@ -1711,7 +1711,7 @@
 1710|Iġbed lejn ix-xellug jew il-lemin biex tgħawweġ l-għażla f'ark minn fuq għal isfel (Shift: passi ta' 15°). Klikk doppju: dritt.
 1711|Ark fuq–isfel
 1712|Ark xellug–lemin
-1713|Direzzjoni
+1713|Fuq 0 in-nofs imur lejn il-lemin, taħt 0 lejn ix-xellug; 0 huwa dritt.
 1714|Aqsam f'linji
 1715|Aqsam fi kliem
 1716|Aqsam f'ittri

@@ -1711,7 +1711,7 @@
 1710|Povlecite levo ali desno, da upognete izbor v lok od zgoraj navzdol (Shift: koraki po 15°). Dvoklik: ravno.
 1711|Lok gor–dol
 1712|Lok levo–desno
-1713|Smer
+1713|Nad 0 gre sredina v desno, pod 0 v levo; 0 je ravno.
 1714|Razdeli v vrstice
 1715|Razdeli v besede
 1716|Razdeli v črke

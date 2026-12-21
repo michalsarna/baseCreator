@@ -1711,7 +1711,7 @@
 1710|Táhněte doleva nebo doprava, abyste výběr ohnuli do oblouku shora dolů (Shift: kroky po 15°). Dvojklik: rovně.
 1711|Oblouk nahoru–dolů
 1712|Oblouk vlevo–vpravo
-1713|Směr
+1713|Nad 0 jde střed doprava, pod 0 doleva; 0 je rovně.
 1714|Rozdělit na řádky
 1715|Rozdělit na slova
 1716|Rozdělit na písmena

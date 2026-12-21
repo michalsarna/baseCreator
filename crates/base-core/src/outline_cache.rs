@@ -80,7 +80,7 @@ fn key(k: &Kind) -> Option<(u64, usize)> {
             for ch in t.text.bytes().chain([0]).chain(t.family.bytes()) {
                 a = (a ^ ch as u64).wrapping_mul(K).rotate_left(29);
             }
-            for v in [t.size, t.spacing, t.line_spacing, t.bend, t.bold as u8 as f64, t.italic as u8 as f64, t.align as f64] {
+            for v in [t.size, t.spacing, t.line_spacing, t.bend, t.bend_across, t.bold as u8 as f64, t.italic as u8 as f64, t.align as f64] {
                 b = mix(b, v);
             }
             n = 1 << 40;
@@ -163,6 +163,14 @@ mod tests {
         }
         if let Kind::Text(t) = &mut sc.shape_mut(ids[2]).unwrap().kind {
             t.text.push('i');
+        }
+        same(&sc);
+        // Bent, and with the same angle the other way: another outline each time.
+        for arcs in [(40.0, 0.0), (0.0, 40.0), (40.0, 40.0), (40.0, -40.0)] {
+            if let Kind::Text(t) = &mut sc.shape_mut(ids[2]).unwrap().kind {
+                (t.bend, t.bend_across) = arcs;
+            }
+            same(&sc);
         }
         sc.shape_mut(ids[1]).unwrap().kind = Kind::Ellipse { w: 12.0, h: 7.5 };
         same(&sc);

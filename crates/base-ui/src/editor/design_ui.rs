@@ -206,10 +206,10 @@ pub trait EditorDesign: EditorHost {
         let mut made = vec![];
         for id in texts {
             let Some(s) = self.scene().shape(id) else { continue };
-            // The text follows the path and not the arc it has.
+            // The text follows the path and not the arcs it has.
             let mut straight = s.clone();
             if let Kind::Text(t) = &mut straight.kind {
-                t.bend = 0.0;
+                (t.bend, t.bend_across) = (0.0, 0.0);
             }
             let (layer, polys) = (s.layer, straight.polys());
             let Some(b) = design::box_of(&polys) else { continue };

@@ -1711,7 +1711,7 @@
 1710|Dra til venstre eller høyre for å bøye utvalget til en bue fra topp til bunn (Shift: trinn på 15°). Dobbeltklikk: rett.
 1711|Bue opp–ned
 1712|Bue venstre–høyre
-1713|Retning
+1713|Over 0 går midten til høyre, under 0 til venstre; 0 er rett.
 1714|Del i linjer
 1715|Del i ord
 1716|Del i bokstaver

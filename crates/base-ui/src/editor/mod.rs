@@ -181,7 +181,7 @@ pub enum Drag {
     HandleMove { node: NodeRef, out: bool },
     NodeMarquee { start: Pt },
     /// The arc of the selection: `at` is where its handle was taken, `from` the arc then.
-    Bend { at: Pt, grab: Pt, frame: base_core::bend::Frame, from: f64 },
+    Bend { at: Pt, grab: Pt, frame: base_core::bend::Frame, side: bool },
 }
 
 /// 8 resize handles: TL, T, TR, R, BR, B, BL, L.

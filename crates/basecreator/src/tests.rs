@@ -763,7 +763,7 @@ fn a_text_is_bent_into_an_arc_in_the_window() {
         let id = a.scene.add(1, Kind::Text(base_core::text::TextData { text: "Wesołych Świąt".into(), size: 25.0, ..Default::default() }), Xf::translate(50.0, 60.0));
         a.ed.sel = vec![id];
         base_ui::editor::bend_ui::open(a);
-        a.ed.bend.as_mut().unwrap().angle = -70.0;
+        a.ed.bend.as_mut().unwrap().arcs.up = -70.0;
         id
     };
     h.run_steps(4);
