@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.9.3
+
+- For LightCreator, MillCreator and PenCreator: while a job runs, the settings beside the jog buttons (the step, *Hold to move*, *Keyboard*, the speed) are off together with the buttons. The work position cannot be typed and the coordinate system (G54…G59) cannot be changed in the middle of a job any more. At a pause for a change of the bit or pen all of them work.
+
 ## v3.9.2
 
 - **Trace image makes a group**: every closed line is an object of its own, and a group keeps them together (one line alone stays a single object). *Ungroup* sets them free.
