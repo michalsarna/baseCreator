@@ -3,6 +3,11 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.9.2
+
+- **Trace image makes a group**: every closed line is an object of its own, and a group keeps them together (one line alone stays a single object). *Ungroup* sets them free.
+- A hole that is an object of its own in a group stays a hole where shapes are filled or changed one by one: *Convert to image*, the print, the product preview, the offset, and the shape operations with something beside the group. New: `base_core::fill_parts`.
+
 ## v3.9.1
 
 - **Trace image draws a smooth line**: the outline runs where the greys at an edge say it is, between the pixels, and not along their sides, so slanted and round edges have no steps any more, with fewer nodes and sharp corners left sharp.

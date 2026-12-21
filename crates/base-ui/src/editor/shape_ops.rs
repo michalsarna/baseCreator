@@ -80,11 +80,15 @@ pub trait EditorShapeOps: EditorHost {
             self.say(tr("Select at least two shapes (not images).").to_string());
             return;
         }
-        let mut acc = self.scene().shape(ids[0]).map(|s| s.polys()).unwrap_or_default();
-        for id in &ids[1..] {
-            let next = self.scene().shape(*id).map(|s| s.polys()).unwrap_or_default();
-            acc = ops::boolean(&acc, &next, op);
+        // A group counts as one thing beside the others (its holes stay holes); the objects of a group alone work on one another.
+        let units: Vec<Vec<u64>> = super::commands::selection_units(self).into_iter().map(|u| u.ids.into_iter().filter(|id| ids.contains(id)).collect::<Vec<_>>()).filter(|u| !u.is_empty()).collect();
+        let things = if units.len() > 1 { units } else { ids.iter().map(|id| vec![*id]).collect() };
+        let mut acc: Option<Vec<base_core::geom::Polyline>> = None;
+        for t in &things {
+            let next = base_core::fill_parts::outlines(t.iter().filter_map(|id| self.scene().shape(*id))).into_iter().reduce(|a, b| ops::boolean(&a, &b, BoolOp::Union)).unwrap_or_default();
+            acc = Some(match acc { Some(a) => ops::boolean(&a, &next, op), None => next });
         }
+        let acc = acc.unwrap_or_default();
         if acc.is_empty() {
             self.say(tr("The result is empty.").to_string());
             return;
@@ -263,14 +267,13 @@ pub trait EditorShapeOps: EditorHost {
         // A nesting area is neither offset nor taken away.
         let ids: Vec<u64> = self.ed().sel.iter().copied().filter(|id| self.scene().shape(*id).is_some_and(|s| !s.nest_area)).collect();
         let mut created: Vec<(usize, Vec<base_core::geom::Polyline>)> = vec![];
-        for id in &ids {
-            let Some(s) = self.scene().shape(*id) else { continue };
-            if s.is_image() {
-                continue;
-            }
-            let res = ops::offset(&s.polys(), d);
+        let mut shapes: Vec<_> = ids.iter().filter_map(|id| self.scene().shape(*id)).filter(|s| !s.is_image()).map(|s| (s, s.polys())).collect();
+        // A hole that is an object of its own in a group gets smaller when its outline grows.
+        for part in base_core::fill_parts::parts(&shapes) {
+            let polys: Vec<_> = part.iter().flat_map(|i| std::mem::take(&mut shapes[*i].1)).collect();
+            let res = ops::offset(&polys, d);
             if !res.is_empty() {
-                created.push((s.layer, res));
+                created.push((shapes[part[0]].0.layer, res));
             }
         }
         if created.is_empty() {

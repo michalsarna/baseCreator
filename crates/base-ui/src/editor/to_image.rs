@@ -38,7 +38,7 @@ pub struct Raster {
 pub struct ToImageDlg {
     pub ids: Vec<u64>,
     /// The outlines of each shape, in millimetres, as they are on the page (each shape is filled on its own, so shapes that
-    /// overlap do not cut holes in one another).
+    /// overlap do not cut holes in one another; a hole that is an object of the same group goes with its outline, `fill_parts`).
     polys: Vec<Vec<Polyline>>,
     /// The corner and the size of the shapes (with half a line round them).
     origin: (f64, f64),
@@ -240,7 +240,7 @@ pub fn open<H: EditorHost + ?Sized>(h: &mut H) {
         return;
     }
     let ids: Vec<u64> = h.ed().sel.iter().copied().filter(|id| h.scene().shape(*id).is_some_and(|s| !s.nest_area)).collect();
-    let polys: Vec<Vec<Polyline>> = ids.iter().filter_map(|id| h.scene().shape(*id)).map(|s| s.polys()).collect();
+    let polys: Vec<Vec<Polyline>> = base_core::fill_parts::outlines(ids.iter().filter_map(|id| h.scene().shape(*id)));
     match ToImageDlg::new(ids, polys) {
         Some(d) => h.ed_mut().to_image_dlg = Some(d),
         None => h.say(tr("The shapes have no size").to_string()),

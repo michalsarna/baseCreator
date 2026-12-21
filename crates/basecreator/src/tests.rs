@@ -880,8 +880,14 @@ fn the_trace_window_finds_the_threshold_and_draws_a_smooth_line() {
     h.run_steps(4);
     let a = h.state().as_ref().unwrap();
     assert!(a.ed.trace_dlg.is_none());
-    let Some(Kind::Bezier(cs)) = a.scene.shapes.last().map(|s| &s.kind) else { panic!("no outlines") };
-    assert_eq!(cs.len(), 2);
+    // Each closed line is an object of its own, and they are one group, which is selected.
+    let made = &a.scene.shapes[1..];
+    assert!(made.len() == 2 && made[0].group.is_some() && made[0].group == made[1].group);
+    assert_eq!(a.ed.sel, made.iter().map(|s| s.id).collect::<Vec<_>>());
+    let cs: Vec<_> = made.iter().map(|s| { let Kind::Bezier(c) = &s.kind else { panic!("no outline") }; assert_eq!(c.len(), 1); c[0].clone() }).collect();
+    if let Ok(dir) = std::env::var("BC_SHOT_DIR") {
+        h.render().unwrap().save(format!("{dir}/traced.png")).unwrap();
+    }
     // Along the upper edge of the upper band.
     let off = cs.iter().flat_map(|c| c.flatten(0.02).pts).filter(|p| (10.0..150.0).contains(&p.x) && (p.y - curve(p.x)).abs() < 3.0).map(|p| (p.y - curve(p.x)).abs()).fold(0.0, f64::max);
     assert!(off < 0.4, "{off}");

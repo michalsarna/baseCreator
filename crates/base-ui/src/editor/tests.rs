@@ -2168,3 +2168,44 @@ fn the_highest_zoom_draws_a_round_circle_and_picks_it() {
     out.textures_delta.clear();
     assert!(out.shapes.len() < 5_000, "{} shapes", out.shapes.len());
 }
+
+/// The outline of an O and its hole are two objects of a group after tracing; what fills or offsets them keeps the hole.
+#[test]
+fn a_traced_hole_stays_a_hole_in_the_group() {
+    use base_core::ops::BoolOp;
+    let traced = || {
+        let mut h = Host::default();
+        let gray = (0..60 * 60).map(|i| { let r = ((i % 60) as f64 - 29.5).hypot((i / 60) as f64 - 29.5); if (12.0..24.0).contains(&r) { 0 } else { 255 } }).collect();
+        let im = base_core::image::ImageData { name: "o".into(), px_w: 60, px_h: 60, gray, w: 60.0, h: 60.0, invert: false };
+        let id = h.scene.add(0, Kind::Image(im), Xf::IDENTITY);
+        h.ed.sel = vec![id];
+        h.open_trace();
+        let d = h.ed.trace_dlg.take().unwrap();
+        h.apply_trace(&d);
+        h.scene.shapes.retain(|s| s.id != id);
+        assert_eq!(h.scene.shapes.len(), 2);
+        assert!(h.scene.shapes[0].group.is_some() && h.scene.shapes[0].group == h.scene.shapes[1].group && h.ed.sel.len() == 2);
+        h
+    };
+    let area = |h: &Host| base_core::ops::normalize(&h.scene.shapes.iter().flat_map(|s| s.polys()).collect::<Vec<_>>()).iter().map(|p| p.area()).sum::<f64>().abs();
+    let ring = |a: f64, b: f64| std::f64::consts::PI * (a * a - b * b);
+    // Offset: the ring gets wider on both sides.
+    let mut h = traced();
+    let was = area(&h);
+    assert!((was - ring(24.0, 12.0)).abs() < 25.0, "{was}");
+    h.offset_selected(2.0, false);
+    assert_eq!(h.scene.shapes.len(), 1);
+    assert!((area(&h) - ring(26.0, 10.0)).abs() < 35.0, "{}", area(&h));
+    // Beside another shape the group is one thing with its hole.
+    let mut h = traced();
+    let far = h.scene.add(0, Kind::Rect { w: 5.0, h: 5.0 }, Xf::translate(100.0, 100.0));
+    h.ed.sel.push(far);
+    h.bool_op(BoolOp::Union);
+    assert!(h.scene.shapes.len() == 1 && (area(&h) - was - 25.0).abs() < 1.0, "{}", area(&h));
+    // As a picture the middle is white.
+    let mut h = traced();
+    super::to_image::open(&mut h);
+    let im = h.ed.to_image_dlg.as_ref().unwrap().result();
+    let at = |x: f64, y: f64| im.gray[(y * im.px_h as f64) as usize * im.px_w as usize + (x * im.px_w as f64) as usize];
+    assert_eq!((at(0.5, 0.5), at(0.1, 0.5)), (255, 0));
+}

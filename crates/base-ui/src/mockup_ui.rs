@@ -186,7 +186,9 @@ fn object_picture(scene: &Scene, obj: &Obj, max_side: f64) -> Option<(egui::Colo
     let mut paint = tiny_skia::Paint::default();
     paint.set_color_rgba8(255, 255, 255, 255);
     paint.anti_alias = true;
-    for s in obj.ids.iter().filter_map(|id| scene.shape(*id)) {
+    let mut shapes: Vec<(&base_core::scene::Shape, Vec<Polyline>)> = obj.ids.iter().filter_map(|id| scene.shape(*id)).map(|s| (s, s.polys())).collect();
+    for part in base_core::fill_parts::parts(&shapes) {
+        let s = shapes[part[0]].0;
         if let Kind::Image(im) = &s.kind {
             if im.px_w == 0 || im.px_h == 0 || im.gray.len() < (im.px_w * im.px_h) as usize {
                 continue;
@@ -200,7 +202,7 @@ fn object_picture(scene: &Scene, obj: &Obj, max_side: f64) -> Option<(egui::Colo
             pm.draw_pixmap(0, 0, src.as_ref(), &tiny_skia::PixmapPaint { quality: tiny_skia::FilterQuality::Bilinear, ..Default::default() }, ts(&xf), None);
             continue;
         }
-        let polys = s.polys();
+        let polys: Vec<Polyline> = part.iter().flat_map(|i| std::mem::take(&mut shapes[*i].1)).collect();
         if let Some(path) = path_of(&polys, true) {
             pm.fill_path(&path, &paint, tiny_skia::FillRule::EvenOdd, ts(&to_px), None);
         }
@@ -899,5 +901,13 @@ mod tests {
         assert!(at(52.5, 60.0) > 200, "ring");
         assert!(at(60.0, 60.0) < 30, "hole");
         assert!(at(covers.min.x + 0.2, covers.min.y + 0.2) < 30, "outside");
+        // The hole as an object of its own in a group (a traced picture) is a hole all the same.
+        let Kind::Bezier(cs) = scene.shapes[0].kind.clone() else { unreachable!() };
+        let mut two = Scene::default();
+        let units: Vec<_> = cs.into_iter().map(|c| base_core::groups::Unit { group: None, ids: vec![two.add(0, Kind::Bezier(vec![c]), Xf::translate(50.0, 50.0))] }).collect();
+        two.group_units(&units).unwrap();
+        let (same, _) = object_picture(&two, &mockup::objects(&two)[0], 2048.0).unwrap();
+        assert_eq!(same.pixels().len(), img.pixels().len());
+        assert!(same == img);
     }
 }
