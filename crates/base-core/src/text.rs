@@ -1,6 +1,7 @@
 //! Text to outlines: glyph shapes from system fonts (plus a bundled fallback) as editable Bézier contours.
 //! Layout is simple left-to-right with advance widths; complex scripts (Devanagari, Arabic) are not shaped.
 use crate::bezier::{Contour, Node};
+use crate::fake_style::{Fake, BOLD, SLANT};
 use crate::geom::Pt;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -229,28 +230,40 @@ pub fn carets(t: &TextData) -> Vec<Caret> {
 }
 
 /// The faces a letter is looked for in, by the letter.
-pub(crate) type Pick<'a, 'f> = &'a dyn Fn(char) -> Option<(&'a ttf_parser::Face<'f>, ttf_parser::GlyphId)>;
+/// With the face, what it has to be given: bold or italic made from the outlines when it has no such face of its own.
+pub(crate) type Pick<'a, 'f> = &'a dyn Fn(char) -> Option<(&'a ttf_parser::Face<'f>, ttf_parser::GlyphId, Fake)>;
+
+/// Bold and italic that `face` of `family` lacks for `t`: bold when the family has nothing heavier than its face for a text that is
+/// not bold (Arial Black has one face, so it would look the same), italic when the face stands upright.
+fn fake_of(t: &TextData, family: &str, face: fontdb::ID) -> Fake {
+    let upright = db().face(face).is_some_and(|f| f.style == fontdb::Style::Normal);
+    Fake { bold: t.bold && face_of(family, false, t.italic) == Some(face), italic: t.italic && upright }
+}
 
 /// Set the text: for every line its number, the height of the first baseline, where the pen is before each letter and after the last
 /// one, and the letters of the fonts.
 pub(crate) fn set(t: &TextData, mut line: impl FnMut(usize, f64, &[f64], Pick)) {
     let Some(id) = find_face(t) else { return };
     let size = t.size.max(0.1);
+    let first = if face_of(&t.family, t.bold, t.italic) == Some(id) { t.family.as_str() } else { DEFAULT_FAMILY };
+    let mut fakes = vec![fake_of(t, first, id)];
     // The font of the text first, then the fonts of the program for the letters it does not have (a font of one script
     // without Latin letters, a font of signs): a text never comes out empty because of its font.
     let mut ids = vec![id];
     for f in FALLBACK_FAMILIES {
         if let Some(fid) = face_of(f, t.bold, t.italic).filter(|fid| !ids.contains(fid)) {
             ids.push(fid);
+            fakes.push(fake_of(t, f, fid));
         }
     }
-    let data: Vec<_> = ids.iter().filter_map(|&i| face_data(i)).collect();
-    let faces: Vec<ttf_parser::Face> = data.iter().filter_map(|(d, i)| ttf_parser::Face::parse((**d).as_ref(), *i).ok()).collect();
-    let Some(main) = faces.first() else { return };
+    let data: Vec<_> = ids.iter().zip(&fakes).filter_map(|(&i, k)| face_data(i).map(|d| (d, *k))).collect();
+    let faces: Vec<(ttf_parser::Face, Fake)> = data.iter().filter_map(|((d, i), k)| ttf_parser::Face::parse((**d).as_ref(), *i).ok().map(|f| (f, *k))).collect();
+    let Some((main, _)) = faces.first() else { return };
     // The face and the glyph of each letter; a letter no font has takes the room of a narrow space.
-    let pick = |c: char| faces.iter().find_map(|f| glyph_of(f, c).map(|g| (f, g)));
+    let pick = |c: char| faces.iter().find_map(|(f, k)| glyph_of(f, c).map(|g| (f, g, *k)));
     let scale = |f: &ttf_parser::Face| size / f.units_per_em().max(1) as f64;
-    let advance_of = |c: char| pick(c).and_then(|(f, g)| f.glyph_hor_advance(g).map(|a| a as f64 * scale(f))).unwrap_or(size * 0.3);
+    // A letter made bold takes as much more room as it got thicker.
+    let advance_of = |c: char| pick(c).and_then(|(f, g, k)| f.glyph_hor_advance(g).map(|a| a as f64 * scale(f) + if k.bold { BOLD * size } else { 0.0 })).unwrap_or(size * 0.3);
     let lines: Vec<&str> = t.text.split('\n').collect();
     let widths: Vec<f64> = lines.iter().map(|l| l.chars().map(|c| advance_of(c) + t.spacing * size).sum::<f64>()).collect();
     let max_w = widths.iter().cloned().fold(0.0, f64::max);
@@ -278,10 +291,18 @@ fn layout(t: &TextData) -> Vec<Contour> {
     set(t, |li, ascent, pens, pick| {
         let baseline = ascent + li as f64 * t.line_spacing * size;
         for (c, pen) in lines[li].chars().zip(pens) {
-            if let Some((f, g)) = pick(c) {
-                let mut col = Collector { contours: vec![], cur: vec![], last: Pt::default(), ox: *pen, oy: baseline, s: size / f.units_per_em().max(1) as f64 };
+            if let Some((f, g, k)) = pick(c) {
+                // A letter made bold grows by half of its extra room on each side, so it starts that much further right.
+                let ox = *pen + if k.bold { BOLD * size / 2.0 } else { 0.0 };
+                let mut col = Collector { contours: vec![], cur: vec![], last: Pt::default(), ox, oy: baseline, s: size / f.units_per_em().max(1) as f64 };
                 if f.outline_glyph(g, &mut col).is_some() {
                     col.end(false);
+                    if k.bold {
+                        col.contours = crate::fake_style::embolden(&col.contours, BOLD * size / 2.0, size * 0.002);
+                    }
+                    if k.italic {
+                        crate::fake_style::slant(&mut col.contours, baseline, SLANT);
+                    }
                     out.extend(col.contours);
                 }
             }
@@ -348,6 +369,35 @@ pub fn contours(t: &TextData) -> Arc<Vec<Contour>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The box of the outlines of a text: left, top, right, bottom.
+    fn bounds(t: &TextData) -> (f64, f64, f64, f64) {
+        let pts: Vec<Pt> = contours(t).iter().flat_map(|c| c.nodes.iter().map(|n| n.p)).collect();
+        pts.iter().fold((f64::MAX, f64::MAX, f64::MIN, f64::MIN), |(a, b, c, d), p| (a.min(p.x), b.min(p.y), c.max(p.x), d.max(p.y)))
+    }
+
+    #[test]
+    fn bold_and_italic_work_in_a_font_of_one_face() {
+        // The mono font of the program has one face: bold and italic are made from its outlines.
+        let plain = TextData { text: "l".into(), family: "Noto Sans Mono".into(), size: 10.0, ..Default::default() };
+        let bold = TextData { bold: true, ..plain.clone() };
+        let italic = TextData { italic: true, ..plain.clone() };
+        let (p, b, i) = (bounds(&plain), bounds(&bold), bounds(&italic));
+        assert!(b.2 - b.0 > p.2 - p.0 + 0.2, "bold is thicker: {p:?} {b:?}");
+        let top_left = |t: &TextData| {
+            let top = bounds(t).1;
+            contours(t).iter().flat_map(|c| c.nodes.iter().map(|n| n.p)).filter(|p| p.y < top + 0.3).map(|p| p.x).fold(f64::MAX, f64::min)
+        };
+        assert!(top_left(&italic) > top_left(&plain) + 1.0, "the top leans right: {} {}", top_left(&plain), top_left(&italic));
+        assert!((i.3 - p.3).abs() < 1e-6, "the foot stays on the line");
+        assert!(set_width(&bold) > set_width(&plain), "a bold text takes more room");
+    }
+
+    fn set_width(t: &TextData) -> f64 {
+        let mut w = 0.0;
+        set(t, |_, _, pens, _| w = pens.last().copied().unwrap_or(0.0));
+        w
+    }
 
     fn outline(family: &str, text: &str) -> Vec<usize> {
         contours(&TextData { text: text.into(), family: family.into(), ..Default::default() }).iter().map(|c| c.nodes.len()).collect()
