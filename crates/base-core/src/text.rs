@@ -298,7 +298,7 @@ fn layout(t: &TextData) -> Vec<Contour> {
                 if f.outline_glyph(g, &mut col).is_some() {
                     col.end(false);
                     if k.bold {
-                        crate::fake_style::embolden(&mut col.contours, BOLD * size / 2.0);
+                        col.contours = crate::fake_style::embolden(&col.contours, BOLD * size / 2.0, size * 0.002);
                     }
                     if k.italic {
                         crate::fake_style::slant(&mut col.contours, baseline, SLANT);

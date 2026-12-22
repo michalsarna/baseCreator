@@ -5,7 +5,7 @@ a tag can be made only for LightCreator, MillCreator and PenCreator. Here is wha
 
 ## v3.9.5
 
-- **Bold and italic in every font**: a font without a bold or an italic face of its own (Arial Black, a font of one face) gets its letters made thicker or slanted by 12°, as in other programs; before, *Bold* and *Italic* changed nothing in it. A bold letter takes as much more room as it got thicker. New: `base_core::fake_style`.
+- **Bold and italic in every font**: a font without a bold or an italic face of its own (Arial Black, a font of one face) gets its letters made thicker or slanted by 12°, as in other programs; before, *Bold* and *Italic* changed nothing in it. A bold letter takes as much more room as it got thicker. Its outline is made of short straight lines, and a notch narrower than the extra thickness closes, as in a real bold. New: `base_core::fake_style`.
 
 ## v3.9.4
 
