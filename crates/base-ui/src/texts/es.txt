@@ -1718,3 +1718,21 @@
 1717|Dividido en {} textos.
 1718|Pone el umbral a medio camino entre el fondo y las formas.
 1719|Quita las ondulaciones de los contornos; las esquinas vivas se mantienen. 0 lo desactiva.
+1720|Seleccionar
+1721|Marca una parte de la imagen: arrastre sobre ella. Las demás herramientas pintan entonces solo dentro; se puede cortar, copiar o recortar.
+1722|Selección
+1723|Las herramientas pintan solo dentro de la selección.
+1724|Arrastre sobre la imagen con Seleccionar para marcar una parte.
+1725|Cortar
+1726|Corta la parte seleccionada al portapapeles y deja blanco en su lugar.
+1727|Copia la parte seleccionada al portapapeles.
+1728|Pegar como imagen nueva
+1729|Pone la imagen del portapapeles en la página como imagen propia; una parte copiada aquí queda donde estaba.
+1730|Recortar a la selección
+1731|Conserva solo la parte seleccionada; Aplicar cambia la imagen de la página.
+1732|Deseleccionar
+1733|Primero seleccione una parte de la imagen
+1734|Copiado al portapapeles
+1735|El portapapeles no tiene ninguna imagen
+1736|Pegada como imagen nueva en la página
+1737|Cortado al portapapeles

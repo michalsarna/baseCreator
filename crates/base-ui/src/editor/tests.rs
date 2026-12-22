@@ -128,6 +128,9 @@ impl EditorHost for Host {
     fn clipboard_image(&self) -> Option<crate::clip_image::ClipImage> {
         self.clip_img.clone()
     }
+    fn set_clipboard_image(&mut self, img: crate::clip_image::ClipImage) {
+        self.clip_img = Some(img);
+    }
     fn units(&self) -> base_core::units::Units {
         base_core::units::Units::Mm
     }
@@ -2208,4 +2211,106 @@ fn a_traced_hole_stays_a_hole_in_the_group() {
     let im = h.ed.to_image_dlg.as_ref().unwrap().result();
     let at = |x: f64, y: f64| im.gray[(y * im.px_h as f64) as usize * im.px_w as usize + (x * im.px_w as f64) as usize];
     assert_eq!((at(0.5, 0.5), at(0.1, 0.5)), (255, 0));
+}
+
+/// A picture of 10 × 10 pixels, 2 mm each, at (10, 20) on layer 3, open in the photo editor.
+fn photo_host() -> (Host, u64) {
+    let mut h = Host::default();
+    let gray = (0..100).map(|i| (i * 2) as u8).collect();
+    let im = base_core::image::ImageData { name: "p.png".into(), px_w: 10, px_h: 10, gray, w: 20.0, h: 20.0, invert: false };
+    let pic = h.scene.add(3, Kind::Image(im), Xf::translate(10.0, 20.0));
+    h.ed.sel = vec![pic];
+    crate::editor::photo_edit::open(&mut h);
+    assert!(h.ed.photo_dlg.is_some());
+    (h, pic)
+}
+
+fn picture(h: &Host, id: u64) -> (base_core::image::ImageData, Xf, usize) {
+    let s = h.scene.shape(id).unwrap();
+    match &s.kind {
+        Kind::Image(im) => (im.clone(), s.xf, s.layer),
+        _ => panic!("not a picture"),
+    }
+}
+
+#[test]
+fn a_part_copied_in_the_photo_editor_is_pasted_as_a_new_picture_where_it_was() {
+    use crate::editor::photo_edit::{take_clip, ClipCmd};
+    let (mut h, pic) = photo_host();
+    h.ed.photo_dlg.as_mut().unwrap().canvas.select((2.0, 3.0), (6.0, 8.0));
+    // Copy of the menu (Ctrl+C): the picture goes to the clipboard, not the shapes of the drawing.
+    h.copy();
+    let clip = h.clip_img.clone().expect("the part is in the clipboard");
+    assert_eq!((clip.w, clip.h), (4, 5));
+    assert_eq!(clip.rgba[0], (3 * 10 + 2) as u8 * 2, "its first pixel");
+    assert!(h.ed.clipboard.is_empty(), "no shapes were copied");
+    let before = h.scene.shapes.len();
+    h.paste();
+    assert_eq!(h.scene.shapes.len(), before + 1);
+    let new = h.scene.shapes.last().unwrap().id;
+    let (im, xf, layer) = picture(&h, new);
+    assert_eq!((im.px_w, im.px_h, im.w, im.h, layer), (4, 5, 8.0, 10.0, 3));
+    assert_eq!(xf, Xf::translate(14.0, 26.0), "where the part lies on the page");
+    assert_eq!(h.ed.sel, vec![new]);
+    assert!(h.ed.photo_dlg.is_some(), "the editor stays open");
+    // The picture being edited has not changed.
+    assert_eq!(picture(&h, pic).0.px_w, 10);
+    // Cut: the part goes to the clipboard and white is left.
+    std::thread::sleep(std::time::Duration::from_millis(450));
+    take_clip(&mut h, ClipCmd::Cut);
+    let d = h.ed.photo_dlg.as_ref().unwrap();
+    assert_eq!(d.canvas.gray[3 * 10 + 2], 255);
+    assert_eq!(d.canvas.gray[0], 0, "outside the selection");
+}
+
+#[test]
+fn a_picture_from_elsewhere_is_pasted_at_the_corner_of_the_edited_one() {
+    let (mut h, _) = photo_host();
+    h.clip_img = Some(clip(3, 2, 0));
+    h.paste();
+    let new = h.scene.shapes.last().unwrap().id;
+    let (im, xf, _) = picture(&h, new);
+    assert_eq!((im.px_w, im.px_h, im.w, im.h), (3, 2, 6.0, 4.0), "as many millimetres to a pixel as the edited picture");
+    assert_eq!(xf, Xf::translate(10.0, 20.0));
+    assert!(im.gray.iter().all(|g| *g == 0));
+    // Nothing in the clipboard: a note, nothing pasted.
+    let (mut h, _) = photo_host();
+    h.clip_img = None;
+    let n = h.scene.shapes.len();
+    h.paste();
+    assert_eq!(h.scene.shapes.len(), n);
+}
+
+#[test]
+fn a_cropped_picture_keeps_its_place_on_the_page() {
+    use crate::editor::photo_edit::{apply, take_clip, ClipCmd};
+    let (mut h, pic) = photo_host();
+    h.ed.photo_dlg.as_mut().unwrap().canvas.select((2.0, 3.0), (6.0, 8.0));
+    take_clip(&mut h, ClipCmd::Crop);
+    let mut d = h.ed.photo_dlg.take().unwrap();
+    assert!(apply(&mut h, &mut d));
+    let (im, xf, _) = picture(&h, pic);
+    assert_eq!((im.px_w, im.px_h, im.w, im.h), (4, 5, 8.0, 10.0));
+    assert_eq!(xf, Xf::translate(14.0, 26.0));
+    assert_eq!(im.gray[0], 64, "the pixel (2, 3)");
+    // One step of undo of the drawing brings the whole picture back.
+    assert_eq!(h.undo.len(), 1);
+    assert!(matches!(&h.undo[0].shape(pic).unwrap().kind, Kind::Image(im) if im.px_w == 10));
+}
+
+#[test]
+fn the_keys_of_the_drawing_reach_the_photo_editor_while_it_is_open() {
+    let (mut h, pic) = photo_host();
+    h.ed.photo_dlg.as_mut().unwrap().canvas.select((0.0, 0.0), (2.0, 2.0));
+    let ctx = egui::Context::default();
+    let key = |k: egui::Key| egui::Event::Key { key: k, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
+    let mut out = ctx.run_ui(egui::RawInput { events: vec![key(egui::Key::Delete), key(egui::Key::ArrowRight)], ..Default::default() }, |ui| crate::editor::plain_keys(&mut h, ui.ctx(), true));
+    out.textures_delta.clear();
+    assert!(h.scene.shape(pic).is_some(), "Delete did not take the picture away");
+    assert_eq!(picture(&h, pic).1, Xf::translate(10.0, 20.0), "the arrow did not move it");
+    let d = h.ed.photo_dlg.as_ref().unwrap();
+    assert_eq!(d.canvas.gray[0], 255, "Delete made the selection white");
+    // Select all of the menu selects the whole picture, not the shapes.
+    h.select_all();
+    assert_eq!(h.ed.photo_dlg.as_ref().unwrap().canvas.sel, Some([0, 0, 10, 10]));
 }

@@ -1718,3 +1718,21 @@
 1717|Gesplitst in {} teksten.
 1718|Zet de drempel halverwege tussen de achtergrond en de vormen.
 1719|Haalt de rimpels uit de contouren; scherpe hoeken blijven. 0 zet het uit.
+1720|Selecteren
+1721|Markeert een deel van het beeld: sleep eroverheen. De andere gereedschappen schilderen dan alleen daarbinnen; het kan geknipt, gekopieerd of bijgesneden worden.
+1722|Selectie
+1723|De gereedschappen schilderen alleen binnen de selectie.
+1724|Sleep met Selecteren over het beeld om een deel te markeren.
+1725|Knippen
+1726|Knipt het geselecteerde deel naar het klembord en laat er wit achter.
+1727|Kopieert het geselecteerde deel naar het klembord.
+1728|Plakken als nieuw beeld
+1729|Zet het beeld van het klembord als eigen beeld op de pagina; een hier gekopieerd deel komt waar het was.
+1730|Bijsnijden tot selectie
+1731|Houdt alleen het geselecteerde deel; Toepassen verandert het beeld op de pagina.
+1732|Selectie opheffen
+1733|Selecteer eerst een deel van het beeld
+1734|Gekopieerd naar het klembord
+1735|Het klembord bevat geen beeld
+1736|Geplakt als nieuw beeld op de pagina
+1737|Geknipt naar het klembord

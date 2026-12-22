@@ -1718,3 +1718,21 @@
 1717|Skipt í {} texta.
 1718|Setur þröskuldinn mitt á milli bakgrunns og forma.
 1719|Fjarlægir gárur úr útlínum; skörp horn haldast. 0 slekkur á því.
+1720|Velja
+1721|Merkir hluta myndarinnar: dragðu yfir hann. Hin verkfærin mála þá aðeins innan hans; hægt er að klippa, afrita eða skera hann.
+1722|Val
+1723|Verkfærin mála aðeins innan valsins.
+1724|Dragðu yfir myndina með Velja til að merkja hluta hennar.
+1725|Klippa
+1726|Klippir valda hlutann á klippiborðið og skilur eftir hvítt í hans stað.
+1727|Afritar valda hlutann á klippiborðið.
+1728|Líma sem nýja mynd
+1729|Setur mynd klippiborðsins á síðuna sem sérstaka mynd; hluti sem var afritaður hér lendir þar sem hann var.
+1730|Skera að vali
+1731|Heldur aðeins valda hlutanum; Virkja breytir myndinni á síðunni.
+1732|Afvelja
+1733|Veldu fyrst hluta myndarinnar
+1734|Afritað á klippiborðið
+1735|Engin mynd er á klippiborðinu
+1736|Límt sem ný mynd á síðuna
+1737|Klippt á klippiborðið

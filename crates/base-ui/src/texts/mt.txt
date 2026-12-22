@@ -1718,3 +1718,21 @@
 1717|Maqsum f'{} testi.
 1718|Iqiegħed il-limitu f'nofs it-triq bejn l-isfond u l-forom.
 1719|Ineħħi t-tmewwiġ mill-kontorni; il-kantunieri jaqtgħu jibqgħu. 0 jitfih.
+1720|Agħżel
+1721|Jimmarka parti mill-istampa: kaxkar fuqha. L-għodod l-oħra mbagħad jpinġu biss ġewwa fiha; tista' tinqata', tiġi kkupjata jew maqtugħa.
+1722|Għażla
+1723|L-għodod jpinġu biss ġewwa l-għażla.
+1724|Kaxkar fuq l-istampa b'Agħżel biex timmarka parti minnha.
+1725|Aqta'
+1726|Jaqta' l-parti magħżula fil-clipboard u jħalli l-abjad postha.
+1727|Jikkopja l-parti magħżula fil-clipboard.
+1728|Waħħal bħala stampa ġdida
+1729|Ipoġġi l-istampa tal-clipboard fuq il-paġna bħala stampa għaliha; parti kkupjata hawn tinżel fejn kienet.
+1730|Aqta' skont l-għażla
+1731|Iżomm biss il-parti magħżula; Applika jibdel l-istampa fuq il-paġna.
+1732|Neħħi l-għażla
+1733|L-ewwel agħżel parti mill-istampa
+1734|Ikkupjat fil-clipboard
+1735|Il-clipboard m'għandux stampa
+1736|Imwaħħla bħala stampa ġdida fuq il-paġna
+1737|Maqtugħ fil-clipboard

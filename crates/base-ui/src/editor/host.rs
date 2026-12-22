@@ -76,6 +76,10 @@ pub trait EditorHost: Sized {
     fn clipboard_image(&self) -> Option<crate::clip_image::ClipImage> {
         crate::clip_image::read()
     }
+    /// Put a picture into the clipboard of the system (the tests keep it themselves).
+    fn set_clipboard_image(&mut self, img: crate::clip_image::ClipImage) {
+        crate::clip_image::write(img)
+    }
     /// The units the machine works in (its G-code is in them). The dimensions show them beside the units of the program when one is
     /// metric and the other imperial.
     fn machine_units(&self) -> base_core::units::Units {

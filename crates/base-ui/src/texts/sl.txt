@@ -1718,3 +1718,21 @@
 1717|Razdeljeno v {} besedil.
 1718|Nastavi prag na sredino med ozadjem in oblikami.
 1719|Odstrani valovanje obrisov; ostri vogali ostanejo. 0 izklopi.
+1720|Izberi
+1721|Označi del slike: povlecite čez njega. Druga orodja nato slikajo le znotraj; lahko ga izrežete, kopirate ali obrežete.
+1722|Izbor
+1723|Orodja slikajo le znotraj izbora.
+1724|Povlecite čez sliko z orodjem Izberi, da označite njen del.
+1725|Izreži
+1726|Izreže izbrani del v odložišče in na njegovem mestu pusti belo.
+1727|Kopira izbrani del v odložišče.
+1728|Prilepi kot novo sliko
+1729|Postavi sliko iz odložišča na stran kot samostojno sliko; del, kopiran tukaj, pristane tam, kjer je bil.
+1730|Obreži na izbor
+1731|Ohrani le izbrani del; Uporabi spremeni sliko na strani.
+1732|Prekliči izbor
+1733|Najprej izberite del slike
+1734|Kopirano v odložišče
+1735|V odložišču ni slike
+1736|Prilepljeno kot nova slika na strani
+1737|Izrezano v odložišče

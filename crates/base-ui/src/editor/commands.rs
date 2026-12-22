@@ -40,6 +40,10 @@ pub trait EditorCommands: EditorHost {
     }
 
     fn copy(&mut self) {
+        // While the photo editor is open, its selection is copied.
+        if super::photo_edit::take_clip(self, super::photo_edit::ClipCmd::Copy) {
+            return;
+        }
         if self.ed().locked {
             return self.say(crate::protect_ui::locked_message());
         }
@@ -54,6 +58,9 @@ pub trait EditorCommands: EditorHost {
     /// Paste the shapes copied in the program or, when a picture came into the clipboard of the system after them (or there are
     /// none), open the import window with that picture.
     fn paste(&mut self) {
+        if super::photo_edit::take_clip(self, super::photo_edit::ClipCmd::Paste) {
+            return;
+        }
         if self.ed().locked {
             return self.say(crate::protect_ui::locked_message());
         }
@@ -83,6 +90,9 @@ pub trait EditorCommands: EditorHost {
 
     /// Open the import window with a pasted picture (RGBA pixels), its longer side half of the shorter side of the work area.
     fn paste_picture(&mut self, w: u32, h: u32, rgba: &[u8]) {
+        if super::photo_edit::take_clip(self, super::photo_edit::ClipCmd::Paste) {
+            return;
+        }
         if self.ed().locked {
             return self.say(crate::protect_ui::locked_message());
         }
@@ -103,6 +113,9 @@ pub trait EditorCommands: EditorHost {
     }
 
     fn select_all(&mut self) {
+        if super::photo_edit::take_clip(self, super::photo_edit::ClipCmd::SelectAll) {
+            return;
+        }
         let vis: Vec<u64> = self.scene().shapes.iter().filter(|s| self.layer_visible(s.layer)).map(|s| s.id).collect();
         self.ed_mut().sel = vis;
     }
