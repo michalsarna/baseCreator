@@ -1718,3 +1718,21 @@
 1717|Rozděleno na {} textů.
 1718|Nastaví práh do poloviny mezi pozadím a tvary.
 1719|Odstraní zvlnění obrysů; ostré rohy zůstanou. 0 vypne.
+1720|Vybrat oblast
+1721|Označí část obrázku: táhněte přes ni. Ostatní nástroje pak malují jen uvnitř; lze ji vyjmout, zkopírovat nebo oříznout.
+1722|Výběr oblasti
+1723|Nástroje malují jen uvnitř výběru.
+1724|Táhněte přes obrázek nástrojem Vybrat oblast a označte jeho část.
+1725|Vyjmout
+1726|Vyjme vybranou část do schránky a na jejím místě nechá bílou.
+1727|Zkopíruje vybranou část do schránky.
+1728|Vložit jako nový obrázek
+1729|Položí obrázek ze schránky na stránku jako samostatný obrázek; část zkopírovaná zde se objeví tam, kde byla.
+1730|Oříznout podle výběru
+1731|Ponechá jen vybranou část; Použít změní obrázek na stránce.
+1732|Zrušit výběr
+1733|Nejprve vyberte část obrázku
+1734|Zkopírováno do schránky
+1735|Ve schránce není obrázek
+1736|Vloženo jako nový obrázek na stránku
+1737|Vyjmuto do schránky

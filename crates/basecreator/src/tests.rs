@@ -926,3 +926,90 @@ fn the_settings_of_the_jog_buttons_are_off_while_a_job_runs() {
         }
     }
 }
+
+/// The selection of the photo editor through the real window: a drag selects, Copy and Paste as a new picture make a picture of
+/// that part where it lay, and Crop to selection with Apply leaves only that part, in its place.
+#[test]
+fn a_part_of_a_picture_is_selected_copied_pasted_and_cropped_in_the_window() {
+    let mut h = egui_kittest::Harness::builder().with_accessibility_check(false).with_size([1400.0, 900.0]).build_ui_state(
+        |ui, state: &mut Option<App>| {
+            let a = state.get_or_insert_with(|| App::build(ui.ctx(), None, false));
+            a.draw(ui);
+        },
+        None,
+    );
+    h.run_steps(2);
+    // A picture of 200 × 200 pixels, a dark square in its middle, 0.5 mm a pixel, at (30, 40).
+    let pic = {
+        let a = h.state_mut().as_mut().unwrap();
+        a.new_tab();
+        let gray = (0..200 * 200).map(|i| { let (x, y) = (i % 200, i / 200); if (60..140).contains(&x) && (60..140).contains(&y) { 30 } else { 230 } }).collect();
+        let im = base_core::image::ImageData { name: "square.png".into(), px_w: 200, px_h: 200, gray, w: 100.0, h: 100.0, invert: false };
+        let id = a.scene.add(0, Kind::Image(im), Xf::translate(30.0, 40.0));
+        a.ed.sel = vec![id];
+        base_ui::editor::photo_edit::open(a);
+        a.ed.photo_dlg.as_mut().unwrap().tool = base_ui::editor::photo_edit::PhotoTool::Select;
+        id
+    };
+    h.run_steps(3);
+    // A drag across the middle of the picture (the right part of the window).
+    let win = h.ctx.memory(|m| m.area_rect(egui::Id::unique(Some("w_photo_editor")))).expect("the window is open");
+    let mid = egui::pos2(win.left() + 250.0 + (win.width() - 250.0) / 2.0, win.center().y);
+    let (from, to) = (mid - egui::vec2(60.0, 50.0), mid + egui::vec2(60.0, 50.0));
+    h.event(egui::Event::PointerMoved(from));
+    h.event(egui::Event::PointerButton { pos: from, button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE });
+    h.run_steps(1);
+    for k in 1..=5 {
+        h.event(egui::Event::PointerMoved(from + (to - from) * k as f32 / 5.0));
+        h.run_steps(1);
+    }
+    h.event(egui::Event::PointerButton { pos: to, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE });
+    h.run_steps(2);
+    let sel = h.state().as_ref().unwrap().ed.photo_dlg.as_ref().unwrap().canvas.sel.expect("the drag selected a part");
+    assert!(sel[0] > 20 && sel[2] < 180 && sel[2] - sel[0] > 20 && sel[3] - sel[1] > 20, "{sel:?}");
+    if let Ok(dir) = std::env::var("BC_SHOT_DIR") {
+        h.render().unwrap().save(format!("{dir}/photo-select.png")).unwrap();
+        // The column in languages with longer words.
+        let was = base_ui::i18n::lang();
+        for (l, name) in [(base_ui::i18n::Lang::Pl, "pl"), (base_ui::i18n::Lang::Hu, "hu"), (base_ui::i18n::Lang::Fi, "fi")] {
+            base_ui::i18n::set_lang(l);
+            h.run_steps(3);
+            h.render().unwrap().save(format!("{dir}/photo-select-{name}.png")).unwrap();
+        }
+        base_ui::i18n::set_lang(was);
+        h.run_steps(3);
+    }
+    let click = |h: &mut egui_kittest::Harness<'static, Option<App>>, label: &'static str| {
+        let at = base_ui::i18n::Lang::ALL.iter().find_map(|l| egui_kittest::kittest::Queryable::query_all_by_label(&*h, base_ui::i18n::tr_in(*l, label)).map(|n| n.rect().center()).next()).unwrap_or_else(|| panic!("no button {label}"));
+        h.event(egui::Event::PointerMoved(at));
+        for pressed in [true, false] {
+            h.event(egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE });
+            h.run_steps(2);
+        }
+    };
+    // Copy (to the clipboard of the tests, not the system's), then a new picture of the part.
+    let n = h.state().as_ref().unwrap().scene.shapes.len();
+    click(&mut h, "Copy");
+    click(&mut h, "Paste as a new picture");
+    let a = h.state().as_ref().unwrap();
+    assert_eq!(a.scene.shapes.len(), n + 1, "{}", a.status);
+    let new = a.scene.shapes.last().unwrap();
+    let (w, hh) = ((sel[2] - sel[0]) as f64 * 0.5, (sel[3] - sel[1]) as f64 * 0.5);
+    match &new.kind {
+        Kind::Image(im) => assert_eq!((im.w, im.h), (w, hh)),
+        _ => panic!("not a picture"),
+    }
+    let at = new.xf;
+    assert_eq!(at, Xf::translate(30.0 + sel[0] as f64 * 0.5, 40.0 + sel[1] as f64 * 0.5));
+    // Crop, then Apply.
+    click(&mut h, "Crop to selection");
+    click(&mut h, "Apply");
+    let a = h.state().as_ref().unwrap();
+    assert!(a.ed.photo_dlg.is_none(), "Apply closed the editor");
+    let s = a.scene.shape(pic).unwrap();
+    match &s.kind {
+        Kind::Image(im) => assert_eq!((im.px_w as usize, im.px_h as usize, im.w, im.h), (sel[2] - sel[0], sel[3] - sel[1], w, hh)),
+        _ => panic!("not a picture"),
+    }
+    assert_eq!(s.xf, at, "the cropped picture stays where its part was");
+}

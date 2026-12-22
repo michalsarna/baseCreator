@@ -1718,3 +1718,21 @@
 1717|Dipisahkan menjadi {} teks.
 1718|Mengatur ambang di tengah antara latar belakang dan bentuk.
 1719|Menghilangkan riak pada garis luar; sudut tajam tetap. 0 mematikannya.
+1720|Pilih area
+1721|Menandai bagian gambar: seret di atasnya. Alat lain lalu hanya melukis di dalamnya; bagian itu dapat dipotong, disalin, atau dipangkas.
+1722|Seleksi
+1723|Alat hanya melukis di dalam seleksi.
+1724|Seret di atas gambar dengan Pilih area untuk menandai sebagiannya.
+1725|Potong
+1726|Memotong bagian terpilih ke papan klip dan meninggalkan putih di tempatnya.
+1727|Menyalin bagian terpilih ke papan klip.
+1728|Tempel sebagai gambar baru
+1729|Menaruh gambar dari papan klip di halaman sebagai gambar tersendiri; bagian yang disalin di sini mendarat di tempat asalnya.
+1730|Pangkas ke seleksi
+1731|Hanya menyimpan bagian terpilih; Terapkan mengubah gambar di halaman.
+1732|Batalkan pilihan
+1733|Pilih dulu bagian gambar
+1734|Disalin ke papan klip
+1735|Papan klip tidak berisi gambar
+1736|Ditempel sebagai gambar baru di halaman
+1737|Dipotong ke papan klip

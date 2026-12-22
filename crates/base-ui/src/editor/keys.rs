@@ -25,6 +25,10 @@ pub fn plain_keys<H: EditorHost>(h: &mut H, ctx: &egui::Context, arrows: bool) {
     if h.ed().locked {
         return;
     }
+    // The photo editor takes the keys while it is open (Delete would take the picture away, the arrows would move it).
+    if h.ed().photo_dlg.is_some() {
+        return super::photo_edit::keys(h, ctx);
+    }
     let plain = |k: Key| ctx.input_mut(|i| i.consume_key(Modifiers::NONE, k));
     if plain(Key::Delete) || plain(Key::Backspace) {
         if h.ed().tool == Tool::Node && !h.ed().node_sel.is_empty() {

@@ -1718,3 +1718,21 @@
 1717|{} szövegre osztva.
 1718|A küszöböt a háttér és az alakzatok közé, középre állítja.
 1719|Eltünteti a körvonalak hullámait; az éles sarkok megmaradnak. A 0 kikapcsolja.
+1720|Terület kijelölése
+1721|Kijelöli a kép egy részét: húzza át rajta. A többi eszköz ezután csak azon belül fest; kivágható, másolható vagy körbevágható.
+1722|Kijelölt terület
+1723|Az eszközök csak a kijelölésen belül festenek.
+1724|Húzza át a képen a Terület kijelölése eszközzel egy rész kijelöléséhez.
+1725|Kivágás
+1726|A kijelölt részt a vágólapra vágja, és fehéret hagy a helyén.
+1727|A kijelölt részt a vágólapra másolja.
+1728|Beillesztés új képként
+1729|A vágólap képét önálló képként teszi az oldalra; az itt másolt rész oda kerül, ahol volt.
+1730|Körbevágás a kijelölésre
+1731|Csak a kijelölt részt tartja meg; az Alkalmaz megváltoztatja az oldalon lévő képet.
+1732|Kijelölés megszüntetése
+1733|Először jelölje ki a kép egy részét
+1734|A vágólapra másolva
+1735|A vágólapon nincs kép
+1736|Új képként beillesztve az oldalra
+1737|A vágólapra kivágva

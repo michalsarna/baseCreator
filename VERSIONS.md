@@ -3,6 +3,14 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.9.6
+
+- **A selection in the photo editor** (*Edit image…*): the new tool **Select area** marks a part of the picture with a drag, and the brush, the eraser, the clone stamp and the fill then work only inside it.
+  - **Cut out** (Ctrl+X) puts the part into the clipboard and leaves white in its place, **Copy** (Ctrl+C) only puts it there, **Delete** makes it white, **Escape** drops the selection.
+  - **Paste as a new picture** (Ctrl+V) puts the picture of the clipboard on the page as a picture of its own, on the layer of the edited one and with as many millimetres to a pixel: a part copied in the editor lands exactly where it lay, a picture from another program at the corner of the edited one.
+  - **Crop to selection** keeps only the selected part; with **Apply** the picture on the page becomes that part, in the same place. Undo brings back what was cut or cropped.
+- **Fixed**: while the photo editor was open, Delete and the arrows acted on the drawing, so Delete could take away the picture being edited.
+
 ## v3.9.5
 
 - **Bold and italic in every font**: a font without a bold or an italic face of its own (Arial Black, a font of one face) gets its letters made thicker or slanted by 12°, as in other programs; before, *Bold* and *Italic* changed nothing in it. A bold letter takes as much more room as it got thicker. Its outline is made of short straight lines, and a notch narrower than the extra thickness closes, as in a real bold. New: `base_core::fake_style`.

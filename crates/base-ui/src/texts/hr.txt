@@ -1718,3 +1718,21 @@
 1717|Podijeljeno na {} tekstova.
 1718|Postavlja prag na sredinu između pozadine i oblika.
 1719|Uklanja valove s obrisa; oštri kutovi ostaju. 0 isključuje.
+1720|Odaberi područje
+1721|Označava dio slike: povucite preko njega. Ostali alati tada slikaju samo unutar njega; može se izrezati, kopirati ili obrezati.
+1722|Odabir
+1723|Alati slikaju samo unutar odabira.
+1724|Povucite preko slike alatom Odaberi područje da označite njezin dio.
+1725|Izreži
+1726|Izrezuje odabrani dio u međuspremnik i na njegovu mjestu ostavlja bijelo.
+1727|Kopira odabrani dio u međuspremnik.
+1728|Zalijepi kao novu sliku
+1729|Stavlja sliku iz međuspremnika na stranicu kao zasebnu sliku; dio kopiran ovdje dolazi tamo gdje je bio.
+1730|Obreži na odabir
+1731|Zadržava samo odabrani dio; Primijeni mijenja sliku na stranici.
+1732|Poništi odabir
+1733|Najprije odaberite dio slike
+1734|Kopirano u međuspremnik
+1735|U međuspremniku nema slike
+1736|Zalijepljeno kao nova slika na stranici
+1737|Izrezano u međuspremnik
