@@ -2313,4 +2313,11 @@ fn the_keys_of_the_drawing_reach_the_photo_editor_while_it_is_open() {
     // Select all of the menu selects the whole picture, not the shapes.
     h.select_all();
     assert_eq!(h.ed.photo_dlg.as_ref().unwrap().canvas.sel, Some([0, 0, 10, 10]));
+    // Delete and Duplicate of the menu do not touch the drawing either.
+    h.clip_img = Some(clip(3, 3, 0));
+    let n = h.scene.shapes.len();
+    h.delete_selection();
+    h.duplicate();
+    assert_eq!(h.scene.shapes.len(), n);
+    assert!(h.ed.photo_dlg.as_ref().unwrap().canvas.gray.iter().all(|g| *g == 255), "Delete made the whole selection white");
 }

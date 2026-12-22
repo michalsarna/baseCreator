@@ -1718,11 +1718,11 @@
 1717|Delad i {} texter.
 1718|Sätter tröskeln mitt emellan bakgrunden och formerna.
 1719|Tar bort vågorna i konturerna; skarpa hörn blir kvar. 0 stänger av.
-1720|Markera
+1720|Markera område
 1721|Markerar en del av bilden: dra över den. De andra verktygen målar då bara inuti den; den kan klippas ut, kopieras eller beskäras.
 1722|Markering
 1723|Verktygen målar bara inuti markeringen.
-1724|Dra över bilden med Markera för att markera en del av den.
+1724|Dra över bilden med Markera område för att markera en del av den.
 1725|Klipp ut
 1726|Klipper ut den markerade delen till urklipp och lämnar vitt i dess ställe.
 1727|Kopierar den markerade delen till urklipp.

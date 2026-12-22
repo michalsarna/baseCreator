@@ -1718,11 +1718,11 @@
 1717|Delt i {} tekster.
 1718|Setter terskelen midt mellom bakgrunnen og formene.
 1719|Fjerner bølgene i konturene; skarpe hjørner blir. 0 slår det av.
-1720|Merk
+1720|Merk område
 1721|Merker en del av bildet: dra over den. De andre verktøyene maler da bare inni den; den kan klippes ut, kopieres eller beskjæres.
 1722|Markering
 1723|Verktøyene maler bare inni markeringen.
-1724|Dra over bildet med Merk for å merke en del av det.
+1724|Dra over bildet med Merk område for å merke en del av det.
 1725|Klipp ut
 1726|Klipper den merkede delen ut til utklippstavlen og lar det være hvitt der.
 1727|Kopierer den merkede delen til utklippstavlen.

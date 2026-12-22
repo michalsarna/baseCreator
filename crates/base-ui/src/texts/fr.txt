@@ -1718,11 +1718,11 @@
 1717|Divisé en {} textes.
 1718|Place le seuil à mi-chemin entre le fond et les formes.
 1719|Supprime les ondulations des contours ; les angles vifs restent. 0 le désactive.
-1720|Sélection
+1720|Sélectionner une zone
 1721|Marque une partie de l'image : faites glisser dessus. Les autres outils ne peignent alors qu'à l'intérieur ; elle peut être coupée, copiée ou recadrée.
 1722|Zone sélectionnée
 1723|Les outils ne peignent que dans la sélection.
-1724|Faites glisser sur l'image avec Sélection pour en marquer une partie.
+1724|Faites glisser sur l'image avec Sélectionner une zone pour en marquer une partie.
 1725|Couper
 1726|Coupe la partie sélectionnée dans le presse-papiers et laisse du blanc à sa place.
 1727|Copie la partie sélectionnée dans le presse-papiers.

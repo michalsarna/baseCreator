@@ -32,7 +32,7 @@ impl PhotoTool {
 
     pub fn label(self) -> &'static str {
         match self {
-            PhotoTool::Select => "Select",
+            PhotoTool::Select => "Select area",
             PhotoTool::Brush => "Brush",
             PhotoTool::Eraser => "Eraser",
             PhotoTool::Clone => "Clone",
@@ -498,6 +498,18 @@ impl PhotoDlg {
         }
     }
 
+    /// Undo (or redo) a step; the place the clone stamp copies from follows the pixels when the step was a crop.
+    pub fn undo(&mut self, redo: bool) {
+        let (ox, oy) = (self.canvas.ox as f32, self.canvas.oy as f32);
+        if redo {
+            self.canvas.redo();
+        } else {
+            self.canvas.undo();
+        }
+        let (dx, dy) = (self.canvas.ox as f32 - ox, self.canvas.oy as f32 - oy);
+        self.clone_src = self.clone_src.map(|(x, y)| (x - dx, y - dy));
+    }
+
     fn paint(&self) -> Option<Paint> {
         match self.tool {
             PhotoTool::Brush => Some(Paint::Shade(self.shade)),
@@ -667,10 +679,10 @@ fn tools_column(ui: &mut egui::Ui, d: &mut PhotoDlg) {
     ui.add_space(10.0);
     ui.horizontal(|ui| {
         if ui.add_enabled(d.canvas.can_undo(), egui::Button::image_and_text(crate::icons::slot(Some("undo-2"), theme::text()), tr("Undo"))).clicked() {
-            d.canvas.undo();
+            d.undo(false);
         }
         if ui.add_enabled(d.canvas.can_redo(), egui::Button::new(tr("Redo"))).clicked() {
-            d.canvas.redo();
+            d.undo(true);
         }
     });
     ui.add_space(6.0);
@@ -688,7 +700,7 @@ fn selection_section(ui: &mut egui::Ui, d: &mut PhotoDlg) {
             }
         }
         None => {
-            ui.label(RichText::new(tr("Drag over the picture with Select to mark a part of it.")).small().color(theme::text_dim()));
+            ui.label(RichText::new(tr("Drag over the picture with Select area to mark a part of it.")).small().color(theme::text_dim()));
         }
     }
     let any = d.canvas.sel.is_some();
@@ -698,7 +710,7 @@ fn selection_section(ui: &mut egui::Ui, d: &mut PhotoDlg) {
         ui.add_enabled(on, egui::Button::image_and_text(crate::icons::slot(Some(icon), theme::text()), tr(label)).min_size(egui::vec2(w, 24.0))).on_hover_text(tr(hint)).clicked()
     };
     ui.horizontal(|ui| {
-        if button(ui, any, "scissors", "Cut", "Cuts the selected part to the clipboard and leaves white in its place.", half) {
+        if button(ui, any, "scissors", "Cut out", "Cuts the selected part to the clipboard and leaves white in its place.", half) {
             d.pending = Some(ClipCmd::Cut);
         }
         if button(ui, any, "copy", "Copy", "Copies the selected part to the clipboard.", half) {
@@ -711,14 +723,13 @@ fn selection_section(ui: &mut egui::Ui, d: &mut PhotoDlg) {
     if button(ui, any, "crop", "Crop to selection", "Keeps only the selected part; Apply changes the picture on the page.", full) {
         d.pending = Some(ClipCmd::Crop);
     }
-    ui.horizontal(|ui| {
-        if ui.add(egui::Button::new(tr("Select all")).min_size(egui::vec2(half, 22.0))).clicked() {
-            d.pending = Some(ClipCmd::SelectAll);
-        }
-        if ui.add_enabled(any, egui::Button::new(tr("Deselect")).min_size(egui::vec2(half, 22.0))).clicked() {
-            d.pending = Some(ClipCmd::Deselect);
-        }
-    });
+    // One to a row: in some languages the two do not fit side by side.
+    if ui.add(egui::Button::new(tr("Select all")).min_size(egui::vec2(full, 22.0))).clicked() {
+        d.pending = Some(ClipCmd::SelectAll);
+    }
+    if ui.add_enabled(any, egui::Button::new(tr("Deselect")).min_size(egui::vec2(full, 22.0))).clicked() {
+        d.pending = Some(ClipCmd::Deselect);
+    }
     ui.add_space(8.0);
 }
 
@@ -837,9 +848,9 @@ pub fn take_undo<H: EditorHost + ?Sized>(h: &mut H, redo: bool) -> bool {
     match h.ed_mut().photo_dlg.as_mut() {
         Some(d) => {
             if redo {
-                d.canvas.redo();
+                d.undo(true);
             } else {
-                d.canvas.undo();
+                d.undo(false);
             }
             true
         }
@@ -1046,6 +1057,23 @@ mod tests {
         // The whole picture selected is no crop.
         c.select_all();
         assert!(!c.crop());
+    }
+
+    #[test]
+    fn the_place_of_the_clone_stamp_follows_a_crop_and_its_undo() {
+        let im = base_core::image::ImageData { name: "p".into(), px_w: 20, px_h: 20, gray: vec![255; 400], w: 20.0, h: 20.0, invert: false };
+        let mut d = PhotoDlg::new(1, &im);
+        d.clone_src = Some((12.0, 15.0));
+        d.canvas.select((5.0, 6.0), (18.0, 19.0));
+        let (ox, oy) = (d.canvas.ox, d.canvas.oy);
+        assert!(d.canvas.crop());
+        let (dx, dy) = ((d.canvas.ox - ox) as f32, (d.canvas.oy - oy) as f32);
+        d.clone_src = d.clone_src.map(|(x, y)| (x - dx, y - dy));
+        assert_eq!(d.clone_src, Some((7.0, 9.0)));
+        d.undo(false);
+        assert_eq!(d.clone_src, Some((12.0, 15.0)), "back where it was in the whole picture");
+        d.undo(true);
+        assert_eq!(d.clone_src, Some((7.0, 9.0)));
     }
 
     #[test]

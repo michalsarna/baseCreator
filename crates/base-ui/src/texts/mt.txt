@@ -1718,12 +1718,12 @@
 1717|Maqsum f'{} testi.
 1718|Iqiegħed il-limitu f'nofs it-triq bejn l-isfond u l-forom.
 1719|Ineħħi t-tmewwiġ mill-kontorni; il-kantunieri jaqtgħu jibqgħu. 0 jitfih.
-1720|Agħżel
+1720|Agħżel żona
 1721|Jimmarka parti mill-istampa: kaxkar fuqha. L-għodod l-oħra mbagħad jpinġu biss ġewwa fiha; tista' tinqata', tiġi kkupjata jew maqtugħa.
 1722|Għażla
 1723|L-għodod jpinġu biss ġewwa l-għażla.
-1724|Kaxkar fuq l-istampa b'Agħżel biex timmarka parti minnha.
-1725|Aqta'
+1724|Kaxkar fuq l-istampa b'Agħżel żona biex timmarka parti minnha.
+1725|Aqta' 'l barra
 1726|Jaqta' l-parti magħżula fil-clipboard u jħalli l-abjad postha.
 1727|Jikkopja l-parti magħżula fil-clipboard.
 1728|Waħħal bħala stampa ġdida

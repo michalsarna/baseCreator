@@ -1718,11 +1718,11 @@
 1717|Suskaidyta į {} tekstus.
 1718|Nustato slenkstį per vidurį tarp fono ir figūrų.
 1719|Pašalina kontūrų bangavimą; aštrūs kampai lieka. 0 išjungia.
-1720|Žymėti
+1720|Žymėti sritį
 1721|Pažymi paveikslo dalį: vilkite per ją. Kiti įrankiai tada piešia tik joje; ją galima iškirpti, kopijuoti arba apkarpyti.
 1722|Žymėjimas
 1723|Įrankiai piešia tik žymėjime.
-1724|Vilkite per paveikslą įrankiu Žymėti, kad pažymėtumėte jo dalį.
+1724|Vilkite per paveikslą įrankiu Žymėti sritį, kad pažymėtumėte jo dalį.
 1725|Iškirpti
 1726|Iškerpa pažymėtą dalį į iškarpinę ir jos vietoje palieka baltą.
 1727|Nukopijuoja pažymėtą dalį į iškarpinę.

@@ -1718,11 +1718,11 @@
 1717|Jagatud {} tekstiks.
 1718|Seab läve tausta ja kujundite vahele keskele.
 1719|Eemaldab kontuuridelt lainetuse; teravad nurgad jäävad. 0 lülitab välja.
-1720|Vali
+1720|Vali ala
 1721|Märgib osa pildist: lohista üle selle. Teised tööriistad värvivad siis ainult selle sees; seda saab lõigata, kopeerida või kärpida.
 1722|Valik
 1723|Tööriistad värvivad ainult valiku sees.
-1724|Lohista tööriistaga Vali üle pildi, et märkida osa sellest.
+1724|Lohista tööriistaga Vali ala üle pildi, et märkida osa sellest.
 1725|Lõika
 1726|Lõikab valitud osa lõikelauale ja jätab selle asemele valge.
 1727|Kopeerib valitud osa lõikelauale.

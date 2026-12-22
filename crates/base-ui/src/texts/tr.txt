@@ -1718,11 +1718,11 @@
 1717|{} metne bölündü.
 1718|Eşiği arka plan ile şekillerin tam ortasına ayarlar.
 1719|Dış çizgilerdeki dalgaları giderir; keskin köşeler kalır. 0 kapatır.
-1720|Seç
+1720|Alan seç
 1721|Resmin bir bölümünü işaretler: üzerinde sürükleyin. Diğer araçlar artık yalnızca onun içine boyar; kesilebilir, kopyalanabilir veya kırpılabilir.
 1722|Seçim
 1723|Araçlar yalnızca seçimin içine boyar.
-1724|Bir bölümünü işaretlemek için Seç ile resmin üzerinde sürükleyin.
+1724|Bir bölümünü işaretlemek için Alan seç ile resmin üzerinde sürükleyin.
 1725|Kes
 1726|Seçili bölümü panoya keser ve yerinde beyaz bırakır.
 1727|Seçili bölümü panoya kopyalar.

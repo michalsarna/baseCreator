@@ -969,6 +969,15 @@ fn a_part_of_a_picture_is_selected_copied_pasted_and_cropped_in_the_window() {
     assert!(sel[0] > 20 && sel[2] < 180 && sel[2] - sel[0] > 20 && sel[3] - sel[1] > 20, "{sel:?}");
     if let Ok(dir) = std::env::var("BC_SHOT_DIR") {
         h.render().unwrap().save(format!("{dir}/photo-select.png")).unwrap();
+        // The column in languages with longer words.
+        let was = base_ui::i18n::lang();
+        for (l, name) in [(base_ui::i18n::Lang::Pl, "pl"), (base_ui::i18n::Lang::Hu, "hu"), (base_ui::i18n::Lang::Fi, "fi")] {
+            base_ui::i18n::set_lang(l);
+            h.run_steps(3);
+            h.render().unwrap().save(format!("{dir}/photo-select-{name}.png")).unwrap();
+        }
+        base_ui::i18n::set_lang(was);
+        h.run_steps(3);
     }
     let click = |h: &mut egui_kittest::Harness<'static, Option<App>>, label: &'static str| {
         let at = base_ui::i18n::Lang::ALL.iter().find_map(|l| egui_kittest::kittest::Queryable::query_all_by_label(&*h, base_ui::i18n::tr_in(*l, label)).map(|n| n.rect().center()).next()).unwrap_or_else(|| panic!("no button {label}"));
@@ -978,7 +987,7 @@ fn a_part_of_a_picture_is_selected_copied_pasted_and_cropped_in_the_window() {
             h.run_steps(2);
         }
     };
-    // Copy to the clipboard of the program's test (the system's may be missing on a server), then a new picture of the part.
+    // Copy (to the clipboard of the tests, not the system's), then a new picture of the part.
     let n = h.state().as_ref().unwrap().scene.shapes.len();
     click(&mut h, "Copy");
     click(&mut h, "Paste as a new picture");

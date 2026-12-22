@@ -1718,12 +1718,12 @@
 1717	Cut into {} texts.
 1718	Sets the threshold halfway between the background and the shapes.
 1719	Takes the ripples out of the outlines; sharp corners stay. 0 turns it off.
-1720	Select
+1720	Select area
 1721	Marks a part of the picture: drag over it. The other tools then paint only inside it; it can be cut, copied or cropped.
 1722	Selection
 1723	The tools paint only inside the selection.
-1724	Drag over the picture with Select to mark a part of it.
-1725	Cut
+1724	Drag over the picture with Select area to mark a part of it.
+1725	Cut out
 1726	Cuts the selected part to the clipboard and leaves white in its place.
 1727	Copies the selected part to the clipboard.
 1728	Paste as a new picture

@@ -1718,11 +1718,11 @@
 1717|Skipt í {} texta.
 1718|Setur þröskuldinn mitt á milli bakgrunns og forma.
 1719|Fjarlægir gárur úr útlínum; skörp horn haldast. 0 slekkur á því.
-1720|Velja
+1720|Velja svæði
 1721|Merkir hluta myndarinnar: dragðu yfir hann. Hin verkfærin mála þá aðeins innan hans; hægt er að klippa, afrita eða skera hann.
 1722|Val
 1723|Verkfærin mála aðeins innan valsins.
-1724|Dragðu yfir myndina með Velja til að merkja hluta hennar.
+1724|Dragðu yfir myndina með Velja svæði til að merkja hluta hennar.
 1725|Klippa
 1726|Klippir valda hlutann á klippiborðið og skilur eftir hvítt í hans stað.
 1727|Afritar valda hlutann á klippiborðið.

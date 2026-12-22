@@ -1113,7 +1113,21 @@ impl ClipHost for App {
     }
 }
 
+#[cfg(test)]
+thread_local! {
+    /// The clipboard of the tests: a picture copied by one test, never the one of the person running them.
+    static TEST_CLIP: std::cell::RefCell<Option<base_ui::clip_image::ClipImage>> = const { std::cell::RefCell::new(None) };
+}
+
 impl EditorHost for App {
+    #[cfg(test)]
+    fn clipboard_image(&self) -> Option<base_ui::clip_image::ClipImage> {
+        TEST_CLIP.with(|c| c.borrow().clone())
+    }
+    #[cfg(test)]
+    fn set_clipboard_image(&mut self, img: base_ui::clip_image::ClipImage) {
+        TEST_CLIP.with(|c| *c.borrow_mut() = Some(img));
+    }
     fn has_machine(&self) -> bool {
         false
     }

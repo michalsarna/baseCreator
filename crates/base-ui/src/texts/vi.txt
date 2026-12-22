@@ -1718,11 +1718,11 @@
 1717|Đã tách thành {} văn bản.
 1718|Đặt ngưỡng ở giữa nền và các hình.
 1719|Loại bỏ gợn sóng của đường viền; góc nhọn được giữ nguyên. 0 để tắt.
-1720|Chọn
+1720|Chọn vùng
 1721|Đánh dấu một phần của ảnh: kéo qua nó. Các công cụ khác khi đó chỉ vẽ bên trong; có thể cắt, sao chép hoặc cắt xén nó.
 1722|Vùng chọn
 1723|Các công cụ chỉ vẽ bên trong vùng chọn.
-1724|Kéo qua ảnh bằng Chọn để đánh dấu một phần của nó.
+1724|Kéo qua ảnh bằng Chọn vùng để đánh dấu một phần của nó.
 1725|Cắt
 1726|Cắt phần đã chọn vào bảng nhớ tạm và để lại màu trắng ở chỗ đó.
 1727|Sao chép phần đã chọn vào bảng nhớ tạm.

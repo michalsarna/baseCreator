@@ -1718,11 +1718,11 @@
 1717|Dividido en {} textos.
 1718|Pone el umbral a medio camino entre el fondo y las formas.
 1719|Quita las ondulaciones de los contornos; las esquinas vivas se mantienen. 0 lo desactiva.
-1720|Seleccionar
+1720|Seleccionar área
 1721|Marca una parte de la imagen: arrastre sobre ella. Las demás herramientas pintan entonces solo dentro; se puede cortar, copiar o recortar.
 1722|Selección
 1723|Las herramientas pintan solo dentro de la selección.
-1724|Arrastre sobre la imagen con Seleccionar para marcar una parte.
+1724|Arrastre sobre la imagen con Seleccionar área para marcar una parte.
 1725|Cortar
 1726|Corta la parte seleccionada al portapapeles y deja blanco en su lugar.
 1727|Copia la parte seleccionada al portapapeles.

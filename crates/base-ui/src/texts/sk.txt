@@ -1718,11 +1718,11 @@
 1717|Rozdelené na {} textov.
 1718|Nastaví prah do polovice medzi pozadím a tvarmi.
 1719|Odstráni zvlnenie obrysov; ostré rohy zostanú. 0 vypne.
-1720|Výber
+1720|Vybrať oblasť
 1721|Označí časť obrázka: ťahajte cez ňu. Ostatné nástroje potom maľujú len vnútri; dá sa vystrihnúť, skopírovať alebo orezať.
 1722|Výber oblasti
 1723|Nástroje maľujú len vnútri výberu.
-1724|Ťahajte cez obrázok nástrojom Výber a označte jeho časť.
+1724|Ťahajte cez obrázok nástrojom Vybrať oblasť a označte jeho časť.
 1725|Vystrihnúť
 1726|Vystrihne vybranú časť do schránky a na jej mieste nechá bielu.
 1727|Skopíruje vybranú časť do schránky.

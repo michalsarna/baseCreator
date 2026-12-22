@@ -1718,11 +1718,11 @@
 1717|Opdelt i {} tekster.
 1718|Sætter tærsklen midt mellem baggrunden og formerne.
 1719|Fjerner bølgerne i konturerne; skarpe hjørner bliver. 0 slår det fra.
-1720|Markér
+1720|Markér område
 1721|Markerer en del af billedet: træk hen over den. De andre værktøjer maler så kun inden i den; den kan klippes, kopieres eller beskæres.
 1722|Markering
 1723|Værktøjerne maler kun inden i markeringen.
-1724|Træk hen over billedet med Markér for at markere en del af det.
+1724|Træk hen over billedet med Markér område for at markere en del af det.
 1725|Klip
 1726|Klipper den markerede del til udklipsholderen og efterlader hvidt i stedet.
 1727|Kopierer den markerede del til udklipsholderen.

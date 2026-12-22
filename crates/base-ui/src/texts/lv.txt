@@ -1718,11 +1718,11 @@
 1717|Sadalīts {} tekstos.
 1718|Iestata slieksni pa vidu starp fonu un formām.
 1719|Noņem kontūru viļņojumu; asie stūri paliek. 0 to izslēdz.
-1720|Atlasīt
+1720|Atlasīt apgabalu
 1721|Atzīmē attēla daļu: velciet pāri tai. Pārējie rīki tad krāso tikai tās iekšpusē; to var izgriezt, kopēt vai apgriezt.
 1722|Atlase
 1723|Rīki krāso tikai atlases iekšpusē.
-1724|Velciet pāri attēlam ar Atlasīt, lai atzīmētu tā daļu.
+1724|Velciet pāri attēlam ar Atlasīt apgabalu, lai atzīmētu tā daļu.
 1725|Izgriezt
 1726|Izgriež atlasīto daļu starpliktuvē un tās vietā atstāj baltu.
 1727|Kopē atlasīto daļu starpliktuvē.

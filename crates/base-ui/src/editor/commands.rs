@@ -26,6 +26,10 @@ pub trait EditorCommands: EditorHost {
     }
 
     fn delete_selection(&mut self) {
+        // While the photo editor is open, Delete makes its selection white; the picture being edited stays.
+        if super::photo_edit::take_clip(self, super::photo_edit::ClipCmd::Clear) {
+            return;
+        }
         if self.ed().locked {
             return self.say(crate::protect_ui::locked_message());
         }
@@ -105,6 +109,10 @@ pub trait EditorCommands: EditorHost {
     }
 
     fn duplicate(&mut self) {
+        // Not while the photo editor is open: its Copy and Paste would put the clipboard on the page.
+        if self.ed().photo_dlg.is_some() {
+            return;
+        }
         if self.ed().locked {
             return self.say(crate::protect_ui::locked_message());
         }

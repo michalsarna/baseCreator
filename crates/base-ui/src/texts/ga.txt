@@ -1718,12 +1718,12 @@
 1717|Roinnte ina {} téacs.
 1718|Socraíonn sé an tairseach leath bealaigh idir an cúlra agus na cruthanna.
 1719|Baineann sé na tonnta as na himlínte; fanann na coirnéil ghéara. Múchann 0 é.
-1720|Roghnaigh
+1720|Roghnaigh limistéar
 1721|Marcálann sé cuid den phictiúr: tarraing thairis. Ní phéinteálann na huirlisí eile ansin ach taobh istigh de; is féidir é a ghearradh, a chóipeáil nó a bhearradh.
 1722|Roghnúchán
 1723|Ní phéinteálann na huirlisí ach taobh istigh den roghnúchán.
-1724|Tarraing thar an bpictiúr le Roghnaigh chun cuid de a mharcáil.
-1725|Gearr
+1724|Tarraing thar an bpictiúr le Roghnaigh limistéar chun cuid de a mharcáil.
+1725|Gearr amach
 1726|Gearrann sé an chuid roghnaithe go dtí an ghearrthaisce agus fágann bán ina háit.
 1727|Cóipeálann sé an chuid roghnaithe go dtí an ghearrthaisce.
 1728|Greamaigh mar phictiúr nua

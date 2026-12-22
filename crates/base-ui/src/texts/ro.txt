@@ -1718,11 +1718,11 @@
 1717|Împărțit în {} texte.
 1718|Pune pragul la jumătatea distanței dintre fundal și forme.
 1719|Elimină ondulațiile contururilor; colțurile ascuțite rămân. 0 o dezactivează.
-1720|Selectează
+1720|Selectează zona
 1721|Marchează o parte a imaginii: trageți peste ea. Celelalte unelte pictează apoi doar în interiorul ei; poate fi decupată, copiată sau tăiată.
 1722|Selecție
 1723|Uneltele pictează doar în interiorul selecției.
-1724|Trageți peste imagine cu Selectează pentru a marca o parte din ea.
+1724|Trageți peste imagine cu Selectează zona pentru a marca o parte din ea.
 1725|Decupează
 1726|Decupează partea selectată în clipboard și lasă alb în locul ei.
 1727|Copiază partea selectată în clipboard.

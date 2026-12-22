@@ -1718,11 +1718,11 @@
 1717|Dividit en {} textos.
 1718|Posa el llindar a mig camí entre el fons i les formes.
 1719|Treu les ondulacions dels contorns; les cantonades vives es mantenen. 0 ho desactiva.
-1720|Selecciona
+1720|Selecciona una àrea
 1721|Marca una part de la imatge: arrossegueu-hi per sobre. Les altres eines només pinten a dins; es pot retallar, copiar o escapçar.
 1722|Selecció
 1723|Les eines només pinten dins de la selecció.
-1724|Arrossegueu sobre la imatge amb Selecciona per marcar-ne una part.
+1724|Arrossegueu sobre la imatge amb Selecciona una àrea per marcar-ne una part.
 1725|Retalla
 1726|Retalla la part seleccionada al porta-retalls i deixa blanc al seu lloc.
 1727|Copia la part seleccionada al porta-retalls.
