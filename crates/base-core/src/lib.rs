@@ -15,6 +15,7 @@ pub mod control_devices;
 pub mod design;
 pub mod diag;
 pub mod drag_knife;
+pub mod fake_style;
 pub mod knife_lib;
 pub mod dxf;
 pub mod eps;
