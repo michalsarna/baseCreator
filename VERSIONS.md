@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.9.7
+
+- Updated libraries: the one that joins, cuts and offsets shapes (`i_overlay` 9.4.0), the macOS menu bar (`muda` 0.22.3) and the Windows system calls (`windows-sys` 0.101). Nothing changes in how the program is used.
+
 ## v3.9.6
 
 - **A selection in the photo editor** (*Edit image…*): the new tool **Select area** marks a part of the picture with a drag, and the brush, the eraser, the clone stamp and the fill then work only inside it.
