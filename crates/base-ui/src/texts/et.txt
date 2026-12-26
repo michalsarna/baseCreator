@@ -185,7 +185,7 @@
 184|Tulemus on tühi.
 185|Abiruudustik peab olema peenem kui pearuudustik.
 186|Tööala ümbritsev ruum
-187|Ümardamiseks pole sirgeid nurki.
+187|Ümardamiseks pole nurki.
 188|Lävi
 189|Kõveraks
 190|Jooneks
@@ -636,7 +636,7 @@
 635|Ümarda nurgad
 636|Raadius
 637|Valitud on kaks sirget: need ühendatakse ümardatud nurgaga.
-638|Iga valitud kujundi sirge nurk ümardatakse.
+638|Valitud kujundite iga nurk ümardatakse. Raadiust saab hiljem atribuutides muuta; 0 teeb nurgad jälle teravaks.
 639|Nihuta kuju
 640|Positiivne väärtus suurendab piirjoont, negatiivne vähendab.
 641|Säilita originaal
@@ -1736,3 +1736,6 @@
 1735|Lõikelaual pole pilti
 1736|Kleebitud lehele uue pildina
 1737|Lõigatud lõikelauale
+1738|Lohistage nurkade ümardamiseks (Shift: 1 mm sammud). Topeltklõps: teravad nurgad.
+1739|Kõigi nurkade raadius; 0 teeb need jälle teravaks. Seda saab hiljem muuta. Tekst muutub kõverateks, kuni selle nurgad on ümarad.
+1740|Teravad nurgad

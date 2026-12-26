@@ -264,7 +264,7 @@ pub struct Bent {
 }
 
 /// See [`Bent::mark`]. A float can come back from a file with another last digit, so two marks are never compared exactly.
-fn mark(k: &Kind) -> f64 {
+pub(crate) fn mark(k: &Kind) -> f64 {
     match k {
         Kind::Bezier(cs) => {
             let mut sum = 0.0;
@@ -290,6 +290,12 @@ fn mark(k: &Kind) -> f64 {
     }
 }
 
+/// Is `m` the mark of these outlines?
+pub(crate) fn same_mark(m: f64, k: &Kind) -> bool {
+    let now = mark(k);
+    (m - now).abs() <= 1e-12 * (1.0 + now.abs())
+}
+
 impl Bent {
     fn arcs(&self) -> Arcs {
         Arcs { up: self.angle, side: self.across }
@@ -308,10 +314,7 @@ fn near(a: f64, b: f64) -> bool {
 impl Shape {
     /// What the shape was before it was bent; `None` when it is not bent, or was changed by hand since.
     pub fn bent_from(&self) -> Option<&Bent> {
-        self.bent.as_deref().filter(|b| {
-            let now = mark(&self.kind);
-            (b.mark - now).abs() <= 1e-12 * (1.0 + now.abs())
-        })
+        self.bent.as_deref().filter(|b| same_mark(b.mark, &self.kind))
     }
 
     /// Put the transform into the outlines, as [`Shape::to_bezier`] does, and keep the arc.
@@ -396,8 +399,16 @@ fn outlines(kind: &Kind, xf: &Xf) -> Vec<Contour> {
     crate::scene::contours_of(kind).iter().map(|c| c.transformed(xf)).collect()
 }
 
+/// The shapes with their sharp corners, when any has rounded ones: the arc is that of the sharp shape, and the corners are rounded after it.
+fn sharpened(parts: &[&Shape]) -> Option<Vec<Shape>> {
+    parts.iter().any(|s| s.rounded_from().is_some()).then(|| parts.iter().map(|s| s.sharp().unwrap_or_else(|| (*s).clone())).collect())
+}
+
 /// What the arc of `parts` is measured on when they have one already (or are one text); quick, unlike [`frame_of`].
 pub fn known_frame(parts: &[&Shape]) -> Option<Frame> {
+    if let Some(sharp) = sharpened(parts) {
+        return known_frame(&sharp.iter().collect::<Vec<_>>());
+    }
     let f = if let Some(s) = lone_text(parts) {
         let Kind::Text(t) = &s.kind else { return None };
         let (b, line) = crate::text::straight_box(t)?;
@@ -411,6 +422,9 @@ pub fn known_frame(parts: &[&Shape]) -> Option<Frame> {
 
 /// What the arc of `parts` is measured on; `None` when there is nothing to bend.
 pub fn frame_of(parts: &[&Shape]) -> Option<Frame> {
+    if let Some(sharp) = sharpened(parts) {
+        return frame_of(&sharp.iter().collect::<Vec<_>>());
+    }
     if lone_text(parts).is_some() || common(parts).is_some() {
         return known_frame(parts);
     }
@@ -447,6 +461,13 @@ fn picture(m: &ImageData, xf: &Xf, bend: &Bends) -> Option<(ImageData, Pt)> {
 /// before are bent anew from what they were. `draft`: only to be shown while the angle is being chosen, so of a picture there is just its
 /// outline (its pixels are drawn on [`picture_grid`]).
 pub fn bend_shapes(parts: &[&Shape], arcs: Arcs, draft: bool) -> Vec<Shape> {
+    if let Some(sharp) = sharpened(parts) {
+        let made = bend_shapes(&sharp.iter().collect::<Vec<_>>(), arcs, draft);
+        return made.into_iter().zip(parts).map(|(m, s)| match s.corner_radius() {
+            r if r > 0.0 => crate::round::round_shape(&m, r).0,
+            _ => m,
+        }).collect();
+    }
     if let Some(s) = lone_text(parts) {
         let mut s = s.clone();
         if let Kind::Text(t) = &mut s.kind {
@@ -486,6 +507,9 @@ pub const GRID: (usize, usize) = (64, 12);
 /// with the others of `parts`: the place in the drawing, and the place in the picture as it is now (0 to 1 each way).
 pub fn picture_grid(parts: &[&Shape], s: &Shape, arcs: Arcs) -> Option<Vec<(Pt, Pt)>> {
     let Kind::Image(now) = &s.kind else { return None };
+    if let Some(sharp) = sharpened(parts) {
+        return picture_grid(&sharp.iter().collect::<Vec<_>>(), s, arcs);
+    }
     let f = frame_of(parts)?;
     let was = s.bent_from().filter(|_| common(parts).is_some());
     let (kind, xf, since) = was.map_or((&s.kind, s.xf, Xf::IDENTITY), |b| (&b.kind, b.xf, b.after.then(s.xf)));

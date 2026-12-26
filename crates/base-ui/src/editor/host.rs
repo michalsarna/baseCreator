@@ -768,7 +768,7 @@ pub trait EditorHost: Sized {
         let mut total = 0;
         for ((id, ci), only) in by_contour {
             if let Some(c) = self.contour_mut(id, ci) {
-                let (rounded, n) = base_core::fillet::round_contour(c, radius, Some(&only));
+                let (rounded, n) = base_core::round::round_contour(c, radius, Some(&only));
                 *c = rounded;
                 total += n;
             }
@@ -778,7 +778,7 @@ pub trait EditorHost: Sized {
         ed.active_seg = None;
         if total == 0 {
             self.drop_checkpoint();
-            self.say(tr("There are no straight corners to round.").to_string());
+            self.say(tr("There are no corners to round.").to_string());
         } else {
             self.say(trf("Rounded {} corner(s).", &[&total]));
         }

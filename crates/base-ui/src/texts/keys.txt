@@ -185,7 +185,7 @@
 184	The result is empty.
 185	The secondary grid must be finer than the main grid.
 186	The space around the work area
-187	There are no straight corners to round.
+187	There are no corners to round.
 188	Threshold
 189	To curve
 190	To line
@@ -636,7 +636,7 @@
 635	Round corners
 636	Radius
 637	Two straight lines are selected: they are joined with a rounded corner.
-638	Every straight corner of the selected shapes is rounded.
+638	Every corner of the selected shapes is rounded. The radius can be changed later in Properties; 0 makes the corners sharp again.
 639	Offset shape
 640	Positive grows the outline, negative shrinks it.
 641	Keep the original
@@ -1736,3 +1736,6 @@
 1735	The clipboard has no picture
 1736	Pasted as a new picture on the page
 1737	Cut to the clipboard
+1738	Drag to round the corners (Shift: steps of 1 mm). Double-click: sharp corners.
+1739	The radius of all corners; 0 makes them sharp again. It can be changed later. A text becomes curves while its corners are round.
+1740	Sharp corners

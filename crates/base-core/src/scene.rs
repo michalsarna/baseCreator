@@ -59,6 +59,9 @@ pub struct Shape {
     /// What the shape was before it was bent into an arc (see [`crate::bend`]). Not written for a shape that is not bent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bent: Option<Box<crate::bend::Bent>>,
+    /// What the shape was before its corners were rounded (see [`crate::round`]). Not written for a shape with sharp ones.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rounded: Option<Box<crate::round::Rounded>>,
 }
 
 impl Shape {
@@ -150,7 +153,7 @@ impl Shape {
         let xf = self.xf;
         let cs: Vec<Contour> = self.local_contours().iter().map(|c| c.transformed(&xf)).collect();
         let kind = Kind::Bezier(cs);
-        self.bent = self.bent_moved(&kind);
+        (self.bent, self.rounded) = (self.bent_moved(&kind), self.rounded_moved(&kind));
         self.kind = kind;
         self.xf = Xf::IDENTITY;
     }
@@ -161,7 +164,7 @@ impl Shape {
         }
         let polys = self.polys();
         self.kind = Kind::Path(polys);
-        self.bent = None;
+        (self.bent, self.rounded) = (None, None);
         self.xf = Xf::IDENTITY;
     }
 }
@@ -227,7 +230,7 @@ impl Scene {
     pub fn add(&mut self, layer: usize, kind: Kind, xf: Xf) -> u64 {
         let id = self.next_id;
         self.next_id += 1;
-        self.shapes.push(Shape { id, layer, kind, xf, group: None, groups_in: Default::default(), locked: false, nest_area: false, bent: None });
+        self.shapes.push(Shape { id, layer, kind, xf, group: None, groups_in: Default::default(), locked: false, nest_area: false, bent: None, rounded: None });
         id
     }
     pub fn add_shape(&mut self, mut s: Shape) -> u64 {

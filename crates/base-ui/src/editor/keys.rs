@@ -53,6 +53,8 @@ pub fn plain_keys<H: EditorHost>(h: &mut H, ctx: &egui::Context, arrows: bool) {
         h.ed_mut().measure = super::Measure::default();
         if super::bend_ui::cancel(h) {
             // The arc that was being dragged is given up; the selection stays.
+        } else if super::round_ui::cancel(h) {
+            // The same for the radius of the corners.
         } else if super::text_edit::cancel(h) {
             // The typing on the work area is over; the text stays selected.
         } else if h.ed().tool == Tool::Node && !h.ed().node_sel.is_empty() {

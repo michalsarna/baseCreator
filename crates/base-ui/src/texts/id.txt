@@ -185,7 +185,7 @@
 184|Hasilnya kosong.
 185|Kisi sekunder harus lebih rapat daripada kisi utama.
 186|Ruang di sekitar area kerja
-187|Tidak ada sudut lurus untuk dibulatkan.
+187|Tidak ada sudut untuk dibulatkan.
 188|Ambang
 189|Ke kurva
 190|Ke garis
@@ -636,7 +636,7 @@
 635|Bulatkan sudut
 636|Jari-jari
 637|Dua garis lurus dipilih: keduanya disambung dengan sudut membulat.
-638|Setiap sudut lurus dari bentuk terpilih dibulatkan.
+638|Setiap sudut bentuk yang dipilih dibulatkan. Jari-jarinya dapat diubah nanti di Properti; 0 membuat sudut tajam kembali.
 639|Offset bentuk
 640|Positif membesarkan garis tepi, negatif mengecilkannya.
 641|Pertahankan aslinya
@@ -1736,3 +1736,6 @@
 1735|Papan klip tidak berisi gambar
 1736|Ditempel sebagai gambar baru di halaman
 1737|Dipotong ke papan klip
+1738|Seret untuk membulatkan sudut (Shift: langkah 1 mm). Klik dua kali: sudut tajam.
+1739|Jari-jari semua sudut; 0 membuatnya tajam kembali. Dapat diubah nanti. Teks menjadi kurva selama sudutnya bulat.
+1740|Sudut tajam

@@ -185,7 +185,7 @@
 184|Az eredmény üres.
 185|A másodlagos rácsnak finomabbnak kell lennie a fő rácsnál.
 186|A munkaterület körüli tér
-187|Nincsenek lekerekítendő egyenes sarkok.
+187|Nincsenek lekerekítendő sarkok.
 188|Küszöb
 189|Görbévé
 190|Vonallá
@@ -636,7 +636,7 @@
 635|Sarkok lekerekítése
 636|Sugár
 637|Két egyenes van kijelölve: lekerekített sarokkal kapcsolódnak.
-638|A kijelölt alakzatok minden egyenes sarka lekerekítésre kerül.
+638|A kijelölt alakzatok minden sarka lekerekítésre kerül. A sugár később módosítható a Tulajdonságokban; a 0 ismét élessé teszi a sarkokat.
 639|Alakzat eltolása
 640|A pozitív érték növeli a körvonalat, a negatív csökkenti.
 641|Az eredeti megtartása
@@ -1736,3 +1736,6 @@
 1735|A vágólapon nincs kép
 1736|Új képként beillesztve az oldalra
 1737|A vágólapra kivágva
+1738|Húzza a sarkok lekerekítéséhez (Shift: 1 mm-es lépések). Dupla kattintás: éles sarkok.
+1739|Az összes sarok sugara; a 0 ismét élessé teszi őket. Később módosítható. A szöveg görbékké válik, amíg a sarkai lekerekítettek.
+1740|Éles sarkok

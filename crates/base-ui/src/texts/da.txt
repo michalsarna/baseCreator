@@ -185,7 +185,7 @@
 184|Resultatet er tomt.
 185|Det sekundære gitter skal være finere end hovedgitteret.
 186|Rummet omkring arbejdsområdet
-187|Der er ingen rette hjørner at afrunde.
+187|Der er ingen hjørner at afrunde.
 188|Tærskel
 189|Til kurve
 190|Til linje
@@ -636,7 +636,7 @@
 635|Afrund hjørner
 636|Radius
 637|To rette linjer er markeret: de forbindes med et afrundet hjørne.
-638|Hvert rette hjørne på de markerede former afrundes.
+638|Hvert hjørne på de valgte figurer afrundes. Radius kan ændres senere under Egenskaber; 0 gør hjørnerne skarpe igen.
 639|Forskyd form
 640|Positiv forstørrer omridset, negativ formindsker det.
 641|Behold originalen
@@ -1736,3 +1736,6 @@
 1735|Udklipsholderen har intet billede
 1736|Indsat som nyt billede på siden
 1737|Klippet til udklipsholderen
+1738|Træk for at afrunde hjørnerne (Skift: trin på 1 mm). Dobbeltklik: skarpe hjørner.
+1739|Radius for alle hjørner; 0 gør dem skarpe igen. Den kan ændres senere. En tekst bliver til kurver, så længe dens hjørner er runde.
+1740|Skarpe hjørner

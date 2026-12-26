@@ -138,24 +138,24 @@ fn ser2net_configs() {
 #[test]
 fn rounding_corners_of_a_rectangle() {
     let c = Contour::rect(10.0, 10.0);
-    let (r, n) = fillet::round_contour(&c, 2.0, None);
+    let (r, n) = round::round_contour(&c, 2.0, None);
     assert_eq!(n, 4);
     // Each corner loses (4 - pi) r^2 / 1 of area: area = 100 - 4 * (1 - pi/4) * r^2.
     let expect = 100.0 - 4.0 * (1.0 - std::f64::consts::FRAC_PI_4) * 4.0;
     let area = r.flatten(0.005).area().abs();
     assert!((area - expect).abs() < 0.02, "{area} vs {expect}");
     // A radius that is too large is limited to half a side: the result is a stadium-like shape, not garbage.
-    let (big, n) = fillet::round_contour(&c, 50.0, None);
+    let (big, n) = round::round_contour(&c, 50.0, None);
     assert_eq!(n, 4);
     let b = Polyline::bounds(&big.flatten(0.01)).unwrap();
     assert!((b.width() - 10.0).abs() < 1e-6 && (b.height() - 10.0).abs() < 1e-6);
     assert!(big.flatten(0.01).area().abs() < 100.0 && big.flatten(0.01).area().abs() > 70.0);
     // Only the chosen corner.
     let one: std::collections::HashSet<usize> = [0usize].into_iter().collect();
-    let (_, n) = fillet::round_contour(&c, 2.0, Some(&one));
+    let (_, n) = round::round_contour(&c, 2.0, Some(&one));
     assert_eq!(n, 1);
     // Nothing to do for a smooth ellipse.
-    assert_eq!(fillet::round_contour(&Contour::ellipse(10.0, 6.0), 1.0, None).1, 0);
+    assert_eq!(round::round_contour(&Contour::ellipse(10.0, 6.0), 1.0, None).1, 0);
 }
 
 #[test]
@@ -313,17 +313,17 @@ fn xf_inverse_roundtrip() {
 #[test]
 fn crossing_selection_touches_partially_overlapped_shapes() {
     let area = Rect { min: Pt::new(0.0, 0.0), max: Pt::new(10.0, 10.0) };
-    let rect_at = |x: f64, y: f64, s: f64| Shape { id: 1, layer: 0, kind: Kind::Rect { w: s, h: s }, xf: Xf::translate(x, y), group: None, groups_in: Default::default(), locked: false, nest_area: false, bent: None };
+    let rect_at = |x: f64, y: f64, s: f64| Shape { id: 1, layer: 0, kind: Kind::Rect { w: s, h: s }, xf: Xf::translate(x, y), group: None, groups_in: Default::default(), locked: false, nest_area: false, bent: None, rounded: None };
     assert!(rect_at(5.0, 5.0, 20.0).intersects_rect(&area), "partial overlap");
     assert!(rect_at(2.0, 2.0, 3.0).intersects_rect(&area), "fully inside");
     assert!(rect_at(-50.0, -50.0, 200.0).intersects_rect(&area), "area fully inside a big shape");
     assert!(!rect_at(11.0, 11.0, 5.0).intersects_rect(&area), "outside");
     // A diagonal line whose bounding box overlaps the area but which misses it.
-    let line = Shape { id: 2, layer: 0, kind: Kind::Path(vec![Polyline::new(vec![Pt::new(-1.0, 8.0), Pt::new(8.0, 20.0)], false)]), xf: Xf::IDENTITY, group: None, groups_in: Default::default(), locked: false, nest_area: false, bent: None };
+    let line = Shape { id: 2, layer: 0, kind: Kind::Path(vec![Polyline::new(vec![Pt::new(-1.0, 8.0), Pt::new(8.0, 20.0)], false)]), xf: Xf::IDENTITY, group: None, groups_in: Default::default(), locked: false, nest_area: false, bent: None, rounded: None };
     assert!(!line.intersects_rect(&Rect { min: Pt::new(0.0, 0.0), max: Pt::new(3.0, 3.0) }));
     assert!(line.intersects_rect(&area));
     // A line crossing straight through the area with no vertex inside it.
-    let through = Shape { id: 3, layer: 0, kind: Kind::Path(vec![Polyline::new(vec![Pt::new(-5.0, 5.0), Pt::new(15.0, 5.0)], false)]), xf: Xf::IDENTITY, group: None, groups_in: Default::default(), locked: false, nest_area: false, bent: None };
+    let through = Shape { id: 3, layer: 0, kind: Kind::Path(vec![Polyline::new(vec![Pt::new(-5.0, 5.0), Pt::new(15.0, 5.0)], false)]), xf: Xf::IDENTITY, group: None, groups_in: Default::default(), locked: false, nest_area: false, bent: None, rounded: None };
     assert!(through.intersects_rect(&area));
 }
 
@@ -410,7 +410,7 @@ fn text_produces_outlines() {
     let t = TextData { text: "Hi".into(), size: 10.0, ..TextData::default() };
     let c = text::contours(&t);
     assert!(c.len() >= 3, "{}", c.len());
-    let s = Shape { id: 1, layer: 0, kind: Kind::Text(t), xf: Xf::IDENTITY, group: None, groups_in: Default::default(), locked: false, nest_area: false, bent: None };
+    let s = Shape { id: 1, layer: 0, kind: Kind::Text(t), xf: Xf::IDENTITY, group: None, groups_in: Default::default(), locked: false, nest_area: false, bent: None, rounded: None };
     let b = s.bounds().unwrap();
     assert!(b.width() > 5.0 && b.height() > 4.0 && b.height() < 12.0, "{:?}", b);
 }

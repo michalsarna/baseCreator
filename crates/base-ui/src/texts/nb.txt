@@ -185,7 +185,7 @@
 184|Resultatet er tomt.
 185|Det sekundære rutenettet må være finere enn hovedrutenettet.
 186|Rommet rundt arbeidsområdet
-187|Det finnes ingen rette hjørner å avrunde.
+187|Det finnes ingen hjørner å avrunde.
 188|Terskel
 189|Til kurve
 190|Til linje
@@ -636,7 +636,7 @@
 635|Avrund hjørner
 636|Radius
 637|To rette linjer er merket: de forbindes med et avrundet hjørne.
-638|Hvert rette hjørne på de merkede formene avrundes.
+638|Hvert hjørne på de valgte formene avrundes. Radiusen kan endres senere i Egenskaper; 0 gjør hjørnene skarpe igjen.
 639|Forskyv form
 640|Positivt forstørrer omrisset, negativt forminsker det.
 641|Behold originalen
@@ -1736,3 +1736,6 @@
 1735|Utklippstavlen har ikke noe bilde
 1736|Limt inn som nytt bilde på siden
 1737|Klippet ut til utklippstavlen
+1738|Dra for å avrunde hjørnene (Shift: trinn på 1 mm). Dobbeltklikk: skarpe hjørner.
+1739|Radiusen til alle hjørner; 0 gjør dem skarpe igjen. Den kan endres senere. En tekst blir til kurver så lenge hjørnene er runde.
+1740|Skarpe hjørner

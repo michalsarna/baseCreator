@@ -185,7 +185,7 @@
 184|Rezultatas tuščias.
 185|Antrinis tinklelis turi būti smulkesnis už pagrindinį.
 186|Erdvė aplink darbo plotą
-187|Nėra tiesių kampų apvalinimui.
+187|Nėra kampų apvalinimui.
 188|Slenkstis
 189|Į kreivę
 190|Į liniją
@@ -636,7 +636,7 @@
 635|Suapvalinti kampus
 636|Spindulys
 637|Pažymėtos dvi tiesios linijos: jos sujungiamos suapvalintu kampu.
-638|Kiekvienas tiesus pažymėtų formų kampas bus suapvalintas.
+638|Kiekvienas pasirinktų formų kampas suapvalinamas. Spindulį vėliau galima pakeisti Savybėse; 0 vėl padaro kampus aštrius.
 639|Pastumti formą
 640|Teigiama reikšmė didina kontūrą, neigiama — mažina.
 641|Palikti originalą
@@ -1736,3 +1736,6 @@
 1735|Iškarpinėje nėra paveikslo
 1736|Įklijuota kaip naujas paveikslas puslapyje
 1737|Iškirpta į iškarpinę
+1738|Vilkite, kad suapvalintumėte kampus (Shift: 1 mm žingsniai). Dukart spustelėkite: aštrūs kampai.
+1739|Visų kampų spindulys; 0 vėl padaro juos aštrius. Jį galima vėliau pakeisti. Tekstas tampa kreivėmis, kol jo kampai suapvalinti.
+1740|Aštrūs kampai

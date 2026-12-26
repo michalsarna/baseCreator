@@ -185,7 +185,7 @@
 184|Rezultāts ir tukšs.
 185|Palīgrežģim jābūt smalkākam par galveno režģi.
 186|Telpa ap darba laukumu
-187|Nav taisnu stūru, ko noapaļot.
+187|Nav stūru, ko noapaļot.
 188|Slieksnis
 189|Par līkni
 190|Par līniju
@@ -636,7 +636,7 @@
 635|Noapaļot stūrus
 636|Rādiuss
 637|Atlasītas divas taisnas līnijas: tās tiek savienotas ar noapaļotu stūri.
-638|Katrs atlasīto formu taisnais stūris tiks noapaļots.
+638|Katrs atlasīto formu stūris tiek noapaļots. Rādiusu vēlāk var mainīt Rekvizītos; 0 atkal padara stūrus asus.
 639|Nobīdīt formu
 640|Pozitīva vērtība palielina kontūru, negatīva samazina.
 641|Saglabāt oriģinālu
@@ -1736,3 +1736,6 @@
 1735|Starpliktuvē nav attēla
 1736|Ielīmēts kā jauns attēls lapā
 1737|Izgriezts starpliktuvē
+1738|Velciet, lai noapaļotu stūrus (Shift: 1 mm soļi). Dubultklikšķis: asi stūri.
+1739|Visu stūru rādiuss; 0 atkal padara tos asus. To var vēlāk mainīt. Teksts kļūst par līknēm, kamēr tā stūri ir noapaļoti.
+1740|Asi stūri

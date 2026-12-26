@@ -94,9 +94,10 @@ impl Project {
         let (next_id, next_group) = self.scene.counters();
         // A block of a later version, kept as it was read (in `extra`), is written instead of ours.
         let authorship = (!self.authorship.is_empty() && !self.extra.contains_key(AUTHORSHIP)).then_some(&self.authorship);
-        // What a shape was before it was bent is of no use once the bent one was changed by hand, and is not written.
-        let stale = |s: &Shape| s.bent.is_some() && s.bent_from().is_none();
-        let kept: Option<Vec<Shape>> = self.scene.shapes.iter().any(stale).then(|| self.scene.shapes.iter().map(|s| Shape { bent: s.bent.clone().filter(|_| !stale(s)), ..s.clone() }).collect());
+        // What a shape was before it was bent or rounded is of no use once it was changed by hand, and is not written.
+        let stale = |s: &Shape| (s.bent.is_some() && s.bent_from().is_none()) || (s.rounded.is_some() && s.rounded_from().is_none());
+        let clean = |s: &Shape| Shape { bent: s.bent_from().map(|b| Box::new(b.clone())), rounded: s.rounded_from().map(|r| Box::new(r.clone())), ..s.clone() };
+        let kept: Option<Vec<Shape>> = self.scene.shapes.iter().any(stale).then(|| self.scene.shapes.iter().map(clean).collect());
         use base64::Engine;
         let thumbnail = crate::thumbnail::png(&self.scene).map(|png| base64::engine::general_purpose::STANDARD.encode(png));
         let wire = WireRef { format: FORMAT, thumbnail, description: &self.description, authorship, scene: SceneRef { shapes: kept.as_deref().unwrap_or(&self.scene.shapes), next_id, next_group }, sections: &self.sections, extra: &self.extra };

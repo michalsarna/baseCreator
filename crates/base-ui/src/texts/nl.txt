@@ -185,7 +185,7 @@
 184|Het resultaat is leeg.
 185|Het secundaire raster moet fijner zijn dan het hoofdraster.
 186|De ruimte rond het werkgebied
-187|Er zijn geen rechte hoeken om af te ronden.
+187|Er zijn geen hoeken om af te ronden.
 188|Drempel
 189|Naar curve
 190|Naar lijn
@@ -636,7 +636,7 @@
 635|Hoeken afronden
 636|Straal
 637|Twee rechte lijnen zijn geselecteerd: ze worden verbonden met een afgeronde hoek.
-638|Elke rechte hoek van de geselecteerde vormen wordt afgerond.
+638|Elke hoek van de geselecteerde vormen wordt afgerond. De straal kan later in Eigenschappen worden gewijzigd; 0 maakt de hoeken weer scherp.
 639|Vorm verschuiven
 640|Positief vergroot de omtrek, negatief verkleint hem.
 641|Origineel behouden
@@ -1736,3 +1736,6 @@
 1735|Het klembord bevat geen beeld
 1736|Geplakt als nieuw beeld op de pagina
 1737|Geknipt naar het klembord
+1738|Sleep om de hoeken af te ronden (Shift: stappen van 1 mm). Dubbelklik: scherpe hoeken.
+1739|De straal van alle hoeken; 0 maakt ze weer scherp. Kan later worden gewijzigd. Een tekst wordt krommen zolang de hoeken rond zijn.
+1740|Scherpe hoeken

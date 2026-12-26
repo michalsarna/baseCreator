@@ -310,7 +310,7 @@ impl StdAct {
             StdAct::BoolSubtract => crate::editor::EditorShapeOps::bool_op(h, base_core::ops::BoolOp::Difference),
             StdAct::BoolXor => crate::editor::EditorShapeOps::bool_op(h, base_core::ops::BoolOp::Xor),
             StdAct::OffsetShape => h.ed_mut().show_offset = true,
-            StdAct::RoundCorners => h.ed_mut().show_round = true,
+            StdAct::RoundCorners => crate::editor::round_ui::open(h),
             StdAct::ToCurves => crate::editor::EditorShapeOps::to_curves(h),
             StdAct::AutoJoin | StdAct::ClosePath => h.ed_mut().show_join = true,
             StdAct::AddAsZones => crate::editor::add_as_zones(h),

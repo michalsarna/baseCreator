@@ -185,7 +185,7 @@
 184|Rezultatul este gol.
 185|Grila secundară trebuie să fie mai fină decât cea principală.
 186|Spațiul din jurul zonei de lucru
-187|Nu există colțuri drepte de rotunjit.
+187|Nu există colțuri de rotunjit.
 188|Prag
 189|La curbă
 190|La linie
@@ -636,7 +636,7 @@
 635|Rotunjește colțurile
 636|Rază
 637|Sunt selectate două linii drepte: se unesc cu un colț rotunjit.
-638|Fiecare colț drept al formelor selectate este rotunjit.
+638|Fiecare colț al formelor selectate este rotunjit. Raza poate fi schimbată ulterior în Proprietăți; 0 face colțurile din nou ascuțite.
 639|Decalează forma
 640|Valoarea pozitivă mărește conturul, cea negativă îl micșorează.
 641|Păstrează originalul
@@ -1736,3 +1736,6 @@
 1735|Clipboardul nu conține o imagine
 1736|Lipită ca imagine nouă pe pagină
 1737|Decupat în clipboard
+1738|Trageți pentru a rotunji colțurile (Shift: pași de 1 mm). Dublu clic: colțuri ascuțite.
+1739|Raza tuturor colțurilor; 0 le face din nou ascuțite. Poate fi schimbată ulterior. Un text devine curbe cât timp colțurile lui sunt rotunjite.
+1740|Colțuri ascuțite

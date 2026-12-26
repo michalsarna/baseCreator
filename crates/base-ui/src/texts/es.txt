@@ -185,7 +185,7 @@
 184|El resultado está vacío.
 185|La cuadrícula secundaria debe ser más fina que la principal.
 186|El espacio alrededor del área de trabajo
-187|No hay esquinas rectas que redondear.
+187|No hay esquinas que redondear.
 188|Umbral
 189|A curva
 190|A línea
@@ -636,7 +636,7 @@
 635|Redondear esquinas
 636|Radio
 637|Hay dos líneas rectas seleccionadas: se unen con una esquina redondeada.
-638|Se redondea cada esquina recta de las formas seleccionadas.
+638|Se redondea cada esquina de las formas seleccionadas. El radio se puede cambiar después en Propiedades; 0 vuelve a dejar las esquinas vivas.
 639|Desplazar forma
 640|Un valor positivo agranda el contorno, uno negativo lo reduce.
 641|Conservar el original
@@ -1736,3 +1736,6 @@
 1735|El portapapeles no tiene ninguna imagen
 1736|Pegada como imagen nueva en la página
 1737|Cortado al portapapeles
+1738|Arrastre para redondear las esquinas (Mayús: pasos de 1 mm). Doble clic: esquinas vivas.
+1739|El radio de todas las esquinas; 0 las vuelve a dejar vivas. Se puede cambiar después. Un texto se convierte en curvas mientras sus esquinas estén redondeadas.
+1740|Esquinas vivas

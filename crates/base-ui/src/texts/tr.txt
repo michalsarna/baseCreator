@@ -185,7 +185,7 @@
 184|Sonuç boş.
 185|İkincil ızgara ana ızgaradan daha sık olmalıdır.
 186|Çalışma alanının çevresindeki boşluk
-187|Yuvarlatılacak düz köşe yok.
+187|Yuvarlatılacak köşe yok.
 188|Eşik
 189|Eğriye
 190|Çizgiye
@@ -636,7 +636,7 @@
 635|Köşeleri yuvarlat
 636|Yarıçap
 637|İki düz çizgi seçili: yuvarlak bir köşeyle birleştirilirler.
-638|Seçili şekillerin her düz köşesi yuvarlatılır.
+638|Seçili şekillerin her köşesi yuvarlatılır. Yarıçap daha sonra Özellikler'den değiştirilebilir; 0 köşeleri yeniden keskin yapar.
 639|Şekli ötele
 640|Pozitif değer konturu büyütür, negatif küçültür.
 641|Orijinali koru
@@ -1736,3 +1736,6 @@
 1735|Panoda resim yok
 1736|Sayfaya yeni resim olarak yapıştırıldı
 1737|Panoya kesildi
+1738|Köşeleri yuvarlatmak için sürükleyin (Shift: 1 mm adımlar). Çift tıklama: keskin köşeler.
+1739|Tüm köşelerin yarıçapı; 0 onları yeniden keskin yapar. Daha sonra değiştirilebilir. Köşeleri yuvarlak olduğu sürece metin eğrilere dönüşür.
+1740|Keskin köşeler

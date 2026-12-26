@@ -185,7 +185,7 @@
 184|Kết quả trống.
 185|Lưới phụ phải mịn hơn lưới chính.
 186|Khoảng trống quanh vùng làm việc
-187|Không có góc vuông nào để bo tròn.
+187|Không có góc nào để bo tròn.
 188|Ngưỡng
 189|Thành đường cong
 190|Thành đường thẳng
@@ -636,7 +636,7 @@
 635|Bo tròn góc
 636|Bán kính
 637|Đã chọn hai đường thẳng: chúng được nối bằng một góc bo tròn.
-638|Mọi góc thẳng của các hình đã chọn đều được bo tròn.
+638|Mọi góc của các hình đã chọn đều được bo tròn. Có thể đổi bán kính sau trong Thuộc tính; 0 làm các góc nhọn trở lại.
 639|Bù hình
 640|Giá trị dương làm lớn đường viền, âm làm nhỏ lại.
 641|Giữ bản gốc
@@ -1736,3 +1736,6 @@
 1735|Bảng nhớ tạm không có ảnh
 1736|Đã dán thành ảnh mới trên trang
 1737|Đã cắt vào bảng nhớ tạm
+1738|Kéo để bo tròn các góc (Shift: bước 1 mm). Nhấp đúp: góc nhọn.
+1739|Bán kính của mọi góc; 0 làm chúng nhọn trở lại. Có thể đổi sau. Văn bản trở thành đường cong khi các góc của nó được bo tròn.
+1740|Góc nhọn

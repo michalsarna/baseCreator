@@ -185,7 +185,7 @@
 184|Výsledek je prázdný.
 185|Vedlejší mřížka musí být jemnější než hlavní.
 186|Prostor kolem pracovní plochy
-187|Nejsou žádné přímé rohy k zaoblení.
+187|Nejsou žádné rohy k zaoblení.
 188|Práh
 189|Na křivku
 190|Na úsečku
@@ -636,7 +636,7 @@
 635|Zaoblit rohy
 636|Poloměr
 637|Jsou vybrány dvě přímky: spojí se zaobleným rohem.
-638|Každý přímý roh vybraných tvarů se zaoblí.
+638|Každý roh vybraných tvarů se zaoblí. Poloměr lze později změnit ve Vlastnostech; 0 vrátí ostré rohy.
 639|Odsadit tvar
 640|Kladná hodnota obrys zvětší, záporná zmenší.
 641|Ponechat originál
@@ -1736,3 +1736,6 @@
 1735|Ve schránce není obrázek
 1736|Vloženo jako nový obrázek na stránku
 1737|Vyjmuto do schránky
+1738|Tažením zaoblíte rohy (Shift: po 1 mm). Dvojklik: ostré rohy.
+1739|Poloměr všech rohů; 0 je opět zostří. Lze jej později změnit. Text se změní na křivky, dokud má zaoblené rohy.
+1740|Ostré rohy

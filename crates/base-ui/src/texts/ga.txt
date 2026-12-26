@@ -185,7 +185,7 @@
 184|Tá an toradh folamh.
 185|Caithfidh an eangach thánaisteach a bheith níos míne ná an phríomh-eangach.
 186|An spás timpeall an limistéir oibre
-187|Níl aon chúinní díreacha le cruinniú.
+187|Níl aon chúinní le cruinniú.
 188|Tairseach
 189|Go cuar
 190|Go líne
@@ -636,7 +636,7 @@
 635|Cruinnigh cúinní
 636|Ga
 637|Tá dhá líne dhíreacha roghnaithe: ceanglaítear iad le cúinne cruinn.
-638|Cruinneofar gach cúinne díreach de na cruthanna roghnaithe.
+638|Cruinnítear gach cúinne de na cruthanna roghnaithe. Is féidir an ga a athrú níos déanaí sna hAiríonna; déanann 0 na cúinní géar arís.
 639|Díláithrigh an cruth
 640|Méadaíonn luach dearfach an imlíne, laghdaíonn luach diúltach í.
 641|Coinnigh an bunchruth
@@ -1736,3 +1736,6 @@
 1735|Níl pictiúr sa ghearrthaisce
 1736|Greamaithe mar phictiúr nua ar an leathanach
 1737|Gearrtha go dtí an ghearrthaisce
+1738|Tarraing chun na cúinní a chruinniú (Shift: céimeanna 1 mm). Déchliceáil: cúinní géara.
+1739|Ga na gcúinní uile; déanann 0 géar arís iad. Is féidir é a athrú níos déanaí. Déantar cuair de théacs fad is atá a chúinní cruinn.
+1740|Cúinní géara
