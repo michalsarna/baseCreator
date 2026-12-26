@@ -185,7 +185,7 @@
 184|Le résultat est vide.
 185|La grille secondaire doit être plus fine que la grille principale.
 186|L'espace autour de la zone de travail
-187|Il n'y a pas d'angles droits à arrondir.
+187|Il n'y a pas d'angles à arrondir.
 188|Seuil
 189|En courbe
 190|En ligne
@@ -636,7 +636,7 @@
 635|Arrondir les angles
 636|Rayon
 637|Deux lignes droites sont sélectionnées : elles sont reliées par un angle arrondi.
-638|Chaque angle droit des formes sélectionnées est arrondi.
+638|Chaque angle des formes sélectionnées est arrondi. Le rayon peut être modifié plus tard dans les Propriétés ; 0 rend les angles de nouveau vifs.
 639|Décalage de la forme
 640|Une valeur positive agrandit le contour, une valeur négative le réduit.
 641|Conserver l'original
@@ -1736,3 +1736,6 @@
 1735|Le presse-papiers ne contient pas d'image
 1736|Collée comme nouvelle image sur la page
 1737|Coupé dans le presse-papiers
+1738|Faites glisser pour arrondir les angles (Maj : pas de 1 mm). Double-clic : angles vifs.
+1739|Le rayon de tous les angles ; 0 les rend de nouveau vifs. Il peut être modifié plus tard. Un texte devient des courbes tant que ses angles sont arrondis.
+1740|Angles vifs

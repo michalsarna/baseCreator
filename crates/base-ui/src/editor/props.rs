@@ -163,6 +163,7 @@ pub fn properties_sections<H: EditorHost>(h: &mut H, ui: &mut egui::Ui) -> bool 
         negative_checkbox(h, ui);
     }
     super::bend_ui::section(h, ui);
+    super::round_ui::section(h, ui);
     super::text_ui::section(h, ui);
     true
 }

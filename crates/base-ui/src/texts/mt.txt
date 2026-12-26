@@ -185,7 +185,7 @@
 184|Ir-riżultat huwa vojt.
 185|Il-griglja sekondarja trid tkun aktar fina mill-prinċipali.
 186|L-ispazju madwar iż-żona tax-xogħol
-187|M'hemm l-ebda kantunieri dritti x'tidawwar.
+187|M'hemm l-ebda kantuniera x'tidawwar.
 188|Limitu
 189|Għal kurva
 190|Għal linja
@@ -636,7 +636,7 @@
 635|Dawwar il-kantunieri
 636|Raġġ
 637|Żewġ linji dritti huma magħżula: jinġabru b'kantuniera mdawra.
-638|Kull kantuniera dritta tal-forom magħżula tiġi mdawra.
+638|Kull kantuniera tal-forom magħżula tiġi mdawra. Ir-raġġ jista' jinbidel aktar tard fil-Proprjetajiet; 0 jerġa' jagħmel il-kantunieri jaqtgħu.
 639|Ċaqlaq il-forma
 640|Valur pożittiv ikabbar il-kontorn, wieħed negattiv inaqqsu.
 641|Żomm l-oriġinal
@@ -1736,3 +1736,6 @@
 1735|Il-clipboard m'għandux stampa
 1736|Imwaħħla bħala stampa ġdida fuq il-paġna
 1737|Maqtugħ fil-clipboard
+1738|Kaxkar biex iddawwar il-kantunieri (Shift: passi ta' 1 mm). Ikklikkja darbtejn: kantunieri jaqtgħu.
+1739|Ir-raġġ tal-kantunieri kollha; 0 jerġa' jagħmilhom jaqtgħu. Jista' jinbidel aktar tard. Test isir kurvi sakemm il-kantunieri tiegħu jkunu mdawra.
+1740|Kantunieri jaqtgħu

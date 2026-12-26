@@ -1,7 +1,6 @@
-//! Rounding corners: between two straight segments a circular arc of a given radius replaces the sharp corner.
+//! Joining two straight lines with a rounded corner. The corners of whole outlines are in [`crate::round`].
 use crate::bezier::{Contour, Node};
 use crate::geom::*;
-use std::collections::HashSet;
 
 fn sub(a: Pt, b: Pt) -> Pt {
     Pt::new(a.x - b.x, a.y - b.y)
@@ -71,35 +70,6 @@ fn round_corner(prev: Pt, p: Pt, next: Pt, radius: f64, max_d: f64) -> Option<Ve
         nodes.push(node);
     }
     Some(nodes)
-}
-
-/// Round the straight corners of `c`. `only` limits it to those node indices. Returns how many corners changed.
-pub fn round_contour(c: &Contour, radius: f64, only: Option<&HashSet<usize>>) -> (Contour, usize) {
-    let n = c.nodes.len();
-    if n < 3 || radius <= 0.0 {
-        return (c.clone(), 0);
-    }
-    let straight = |a: usize, b: usize| !c.nodes[a].has_out() && !c.nodes[b].has_in();
-    let is_end = |i: usize| !c.closed && (i == 0 || i == n - 1);
-    let mut out: Vec<Node> = Vec::with_capacity(n * 2);
-    let mut changed = 0;
-    for i in 0..n {
-        let (pi, ni) = ((i + n - 1) % n, (i + 1) % n);
-        let eligible = !is_end(i) && only.map_or(true, |s| s.contains(&i)) && straight(pi, i) && straight(i, ni) && !c.nodes[i].smooth;
-        if eligible {
-            let (prev, p, next) = (c.nodes[pi].p, c.nodes[i].p, c.nodes[ni].p);
-            // Neighbouring rounded corners may each use half of a shared segment; an open end may use all of it.
-            let share = |other: usize, l: f64| if is_end(other) { l } else { l / 2.0 };
-            let max_d = share(pi, p.dist(prev)).min(share(ni, p.dist(next)));
-            if let Some(arc) = round_corner(prev, p, next, radius, max_d) {
-                out.extend(arc);
-                changed += 1;
-                continue;
-            }
-        }
-        out.push(c.nodes[i]);
-    }
-    (Contour { nodes: out, closed: c.closed }, changed)
 }
 
 /// Join two straight lines with a rounded corner. Each line is `(a, b)`. The lines are extended or trimmed to

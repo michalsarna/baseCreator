@@ -57,6 +57,7 @@ pub trait EditorCanvas: EditorHost {
         let o = rect.min;
         let (bw, bh) = self.work_size();
         super::bend_ui::settle(self, ui.ctx());
+        super::round_ui::settle(self, ui.ctx());
         super::text_edit::settle(self);
         base_core::outline_cache::enable();
 
@@ -186,8 +187,9 @@ pub trait EditorCanvas: EditorHost {
         // The shapes through `Lines`: few shapes for many outlines (a traced picture has thousands), what is out of sight left out,
         // and a sharp turn back is not a joint whose mitre made a long spike.
         let mut lines = crate::lines::Lines::new(rect);
-        // While an arc is being chosen, the selection is drawn as it will be bent.
-        let bent = super::bend_ui::preview(self);
+        // While an arc or a radius is being chosen, the selection is drawn as it will be.
+        let mut bent = super::bend_ui::preview(self);
+        bent.extend(super::round_ui::preview(self));
         let mut pts: Vec<Pos2> = vec![];
         for s in self.scene().shapes.iter().map(|s| bent.get(&s.id).unwrap_or(s)) {
             let Some(c) = self.shape_color(s.layer) else { continue };
@@ -280,6 +282,9 @@ pub trait EditorCanvas: EditorHost {
         // Where the handle of the arc is, once for the frame; not while something is being dragged.
         let arc_at = if self.ed().drag.is_none() { super::bend_ui::handles(self, o) } else { Default::default() };
         super::bend_ui::paint(self, &painter, o, &arc_at, resp.hover_pos());
+        // The one of the corners the same way.
+        let round_at = if self.ed().drag.is_none() && bent.is_empty() { super::round_ui::handle(self, o) } else { None };
+        super::round_ui::paint(self, &painter, o, &round_at, resp.hover_pos());
 
         // The ghosts that are selected: their outline drawn strong and a dashed frame round them, in the colour of a reference.
         if !self.ed().ghost_sel.is_empty() {
@@ -412,6 +417,8 @@ pub trait EditorCanvas: EditorHost {
                 let arc = press.and_then(|m| super::bend_ui::hit(&arc_at, m));
                 if let Some(side) = arc.filter(|_| resp.double_clicked()) {
                     super::bend_ui::straight(self, side);
+                } else if resp.double_clicked() && press.is_some_and(|m| super::round_ui::hit(&round_at, m)) {
+                    super::round_ui::sharp(self);
                 } else if resp.double_clicked() {
                     if let Some(m) = hpos {
                         let w = self.s2w(o, m);
@@ -439,6 +446,9 @@ pub trait EditorCanvas: EditorHost {
                     } else if let Some(side) = super::bend_ui::hit(&arc_at, m) {
                         ui.ctx().set_cursor_icon(CursorIcon::Grab);
                         resp.clone().on_hover_text(super::bend_ui::handle_hint(side));
+                    } else if super::round_ui::hit(&round_at, m) {
+                        ui.ctx().set_cursor_icon(CursorIcon::Grab);
+                        resp.clone().on_hover_text(super::round_ui::handle_hint());
                     } else if let Some(h) = self.hit_handle(o, m) {
                         ui.ctx().set_cursor_icon(match (self.ed().rotate_mode, h) {
                             (true, 0 | 2 | 4 | 6) => CursorIcon::Alias,
@@ -458,6 +468,8 @@ pub trait EditorCanvas: EditorHost {
                         let w = self.s2w(o, m);
                         if let Some(side) = arc {
                             super::bend_ui::grab(self, o, m, side);
+                        } else if let Some(k) = round_at.filter(|_| super::round_ui::hit(&round_at, m)) {
+                            super::round_ui::grab(self, o, m, k);
                         } else if let Some(h) = self.hit_handle(o, m) {
                             let b = self.sel_bounds().unwrap();
                             let hp = handle_pts(&b);
@@ -803,6 +815,7 @@ pub trait EditorCanvas: EditorHost {
                         self.touch();
                     }
                     Drag::Bend { .. } => super::bend_ui::drag(self, o, m, shift),
+                    Drag::Round { .. } => super::round_ui::drag(self, o, m, shift),
                     Drag::NodeMarquee { start } => {
                         let r = egui::Rect::from_two_pos(self.w2s(o, *start), m);
                         painter.rect_filled(r, 0.0, theme::accent().gamma_multiply(0.1));
@@ -873,6 +886,9 @@ pub trait EditorCanvas: EditorHost {
             self.ed_mut().snap_targets = None;
             if matches!(self.ed().drag, Some(Drag::Bend { .. })) {
                 super::bend_ui::release(self);
+            }
+            if matches!(self.ed().drag, Some(Drag::Round { .. })) {
+                super::round_ui::release(self);
             }
             if let (Some(d), Some(m)) = (self.ed_mut().drag.take(), hpos) {
                 let w = self.s2w(o, m);

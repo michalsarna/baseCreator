@@ -185,7 +185,7 @@
 184|Niðurstaðan er tóm.
 185|Aukarúðunetið verður að vera fínna en aðalrúðunetið.
 186|Svæðið í kringum vinnusvæðið
-187|Engin bein horn til að ávala.
+187|Engin horn til að ávala.
 188|Þröskuldur
 189|Í feril
 190|Í línu
@@ -636,7 +636,7 @@
 635|Ávala horn
 636|Radíus
 637|Tvær beinar línur eru valdar: þær eru tengdar með ávölu horni.
-638|Hvert beint horn valinna forma er ávalað.
+638|Hvert horn valinna forma er ávalað. Radíusnum má breyta síðar í Eiginleikum; 0 gerir hornin aftur hvöss.
 639|Færa form til
 640|Jákvætt gildi stækkar útlínuna, neikvætt minnkar hana.
 641|Halda upprunalegu
@@ -1736,3 +1736,6 @@
 1735|Engin mynd er á klippiborðinu
 1736|Límt sem ný mynd á síðuna
 1737|Klippt á klippiborðið
+1738|Dragðu til að ávala hornin (Shift: 1 mm skref). Tvísmellur: hvöss horn.
+1739|Radíus allra horna; 0 gerir þau aftur hvöss. Honum má breyta síðar. Texti verður að ferlum á meðan horn hans eru ávöl.
+1740|Hvöss horn

@@ -185,7 +185,7 @@
 184|Rezultat je prazan.
 185|Pomoćna mreža mora biti gušća od glavne.
 186|Prostor oko radnog prostora
-187|Nema pravih uglova za zaobljavanje.
+187|Nema uglova za zaobljavanje.
 188|Prag
 189|U krivulju
 190|U pravu
@@ -636,7 +636,7 @@
 635|Zaobli uglove
 636|Poluprečnik
 637|Odabrane su dvije prave linije: spajaju se zaobljenim uglom.
-638|Svaki pravi ugao odabranih oblika se zaobljava.
+638|Svaki ugao odabranih oblika se zaobljuje. Poluprečnik se kasnije može promijeniti u Svojstvima; 0 vraća oštre uglove.
 639|Pomak oblika
 640|Pozitivno povećava obris, negativno ga smanjuje.
 641|Zadrži original
@@ -1736,3 +1736,6 @@
 1735|U međuspremniku nema slike
 1736|Zalijepljeno kao nova slika na stranici
 1737|Izrezano u međuspremnik
+1738|Povucite da zaoblite uglove (Shift: koraci od 1 mm). Dvoklik: oštri uglovi.
+1739|Poluprečnik svih uglova; 0 ih ponovo čini oštrim. Može se kasnije promijeniti. Tekst postaje krive dok su mu uglovi zaobljeni.
+1740|Oštri uglovi

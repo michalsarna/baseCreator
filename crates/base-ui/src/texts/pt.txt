@@ -185,7 +185,7 @@
 184|O resultado está vazio.
 185|A grelha secundária tem de ser mais fina do que a principal.
 186|O espaço à volta da área de trabalho
-187|Não há cantos retos para arredondar.
+187|Não há cantos para arredondar.
 188|Limiar
 189|Para curva
 190|Para linha
@@ -636,7 +636,7 @@
 635|Arredondar cantos
 636|Raio
 637|Estão selecionadas duas linhas retas: são unidas por um canto arredondado.
-638|Cada canto reto das formas selecionadas é arredondado.
+638|Cada canto das formas selecionadas é arredondado. O raio pode ser alterado mais tarde nas Propriedades; 0 volta a deixar os cantos vivos.
 639|Desfasar forma
 640|Um valor positivo aumenta o contorno, um negativo reduz.
 641|Manter o original
@@ -1736,3 +1736,6 @@
 1735|A área de transferência não tem imagem
 1736|Colada como nova imagem na página
 1737|Cortado para a área de transferência
+1738|Arraste para arredondar os cantos (Shift: passos de 1 mm). Duplo clique: cantos vivos.
+1739|O raio de todos os cantos; 0 volta a deixá-los vivos. Pode ser alterado mais tarde. Um texto passa a curvas enquanto os seus cantos estiverem arredondados.
+1740|Cantos vivos

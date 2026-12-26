@@ -185,7 +185,7 @@
 184|Rezultat je prazen.
 185|Sekundarna mreža mora biti finejša od glavne.
 186|Prostor okoli delovnega območja
-187|Ni ravnih vogalov za zaobljenje.
+187|Ni vogalov za zaobljenje.
 188|Prag
 189|V krivuljo
 190|V črto
@@ -636,7 +636,7 @@
 635|Zaobli vogale
 636|Polmer
 637|Izbrani sta dve ravni črti: povezani bosta z zaobljenim vogalom.
-638|Vsak raven vogal izbranih oblik bo zaobljen.
+638|Vsak vogal izbranih oblik se zaobli. Polmer lahko pozneje spremenite v Lastnostih; 0 vrne ostre vogale.
 639|Zamakni obliko
 640|Pozitivna vrednost poveča obris, negativna ga zmanjša.
 641|Ohrani izvirnik
@@ -1736,3 +1736,6 @@
 1735|V odložišču ni slike
 1736|Prilepljeno kot nova slika na strani
 1737|Izrezano v odložišče
+1738|Povlecite, da zaoblite vogale (Shift: koraki po 1 mm). Dvoklik: ostri vogali.
+1739|Polmer vseh vogalov; 0 jih spet naredi ostre. Pozneje ga lahko spremenite. Besedilo postane krivulje, dokler so njegovi vogali zaobljeni.
+1740|Ostri vogali

@@ -185,7 +185,7 @@
 184|Resultatet är tomt.
 185|Det sekundära rutnätet måste vara finare än huvudrutnätet.
 186|Utrymmet runt arbetsområdet
-187|Det finns inga raka hörn att runda.
+187|Det finns inga hörn att runda.
 188|Tröskel
 189|Till kurva
 190|Till linje
@@ -636,7 +636,7 @@
 635|Runda hörn
 636|Radie
 637|Två raka linjer är markerade: de förenas med ett rundat hörn.
-638|Varje rakt hörn i de markerade formerna rundas.
+638|Varje hörn på de valda formerna rundas. Radien kan ändras senare i Egenskaper; 0 gör hörnen skarpa igen.
 639|Förskjut form
 640|Positivt värde förstorar konturen, negativt förminskar den.
 641|Behåll originalet
@@ -1736,3 +1736,6 @@
 1735|Urklipp har ingen bild
 1736|Inklistrad som ny bild på sidan
 1737|Urklippt till urklipp
+1738|Dra för att runda hörnen (Skift: steg om 1 mm). Dubbelklick: skarpa hörn.
+1739|Radien för alla hörn; 0 gör dem skarpa igen. Den kan ändras senare. En text blir kurvor så länge dess hörn är rundade.
+1740|Skarpa hörn

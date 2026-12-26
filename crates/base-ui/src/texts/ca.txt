@@ -185,7 +185,7 @@
 184|El resultat és buit.
 185|La quadrícula secundària ha de ser més fina que la principal.
 186|L'espai al voltant de l'àrea de treball
-187|No hi ha cantonades rectes per arrodonir.
+187|No hi ha cantonades per arrodonir.
 188|Llindar
 189|A corba
 190|A línia
@@ -636,7 +636,7 @@
 635|Arrodoneix les cantonades
 636|Radi
 637|Hi ha dues línies rectes seleccionades: s'uneixen amb una cantonada arrodonida.
-638|Cada cantonada recta de les formes seleccionades s'arrodoneix.
+638|S'arrodoneix cada cantonada de les formes seleccionades. El radi es pot canviar més tard a Propietats; 0 torna a fer vives les cantonades.
 639|Desplaça la forma
 640|Un valor positiu fa créixer el contorn, un de negatiu l'encongeix.
 641|Conserva l'original
@@ -1736,3 +1736,6 @@
 1735|El porta-retalls no té cap imatge
 1736|Enganxada com a imatge nova a la pàgina
 1737|Retallat al porta-retalls
+1738|Arrossegueu per arrodonir les cantonades (Maj: passos d'1 mm). Doble clic: cantonades vives.
+1739|El radi de totes les cantonades; 0 les torna a fer vives. Es pot canviar més tard. Un text es converteix en corbes mentre té les cantonades arrodonides.
+1740|Cantonades vives

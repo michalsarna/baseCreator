@@ -43,7 +43,7 @@ const HANDLE_GAP: f32 = 26.0;
 const HANDLE_R: f32 = 8.0;
 
 /// The shapes of `sel` that can be bent: not locked, no nesting areas.
-fn parts_of<'a, H: EditorHost + ?Sized>(h: &'a H, sel: &[u64]) -> Vec<&'a Shape> {
+pub(super) fn parts_of<'a, H: EditorHost + ?Sized>(h: &'a H, sel: &[u64]) -> Vec<&'a Shape> {
     let sel: HashSet<u64> = sel.iter().copied().collect();
     h.scene().shapes.iter().filter(|s| sel.contains(&s.id) && !s.locked && !s.nest_area).collect()
 }

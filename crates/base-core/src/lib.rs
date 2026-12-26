@@ -66,6 +66,7 @@ pub mod raster;
 pub mod registry;
 pub mod resume;
 pub mod ruida;
+pub mod round;
 pub mod scene;
 pub mod ser2net;
 pub mod setup;

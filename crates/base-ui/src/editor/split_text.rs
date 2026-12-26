@@ -34,7 +34,7 @@ pub fn split_texts<H: EditorHost + ?Sized>(h: &mut H, how: Split) {
         let scene = h.scene_mut();
         scene.shapes.remove(at);
         for (k, (piece, xf)) in pieces.into_iter().enumerate() {
-            let new = scene.add_shape(Shape { kind: Kind::Text(piece), xf: xf.then(s.xf), bent: None, ..s.clone() });
+            let new = scene.add_shape(Shape { kind: Kind::Text(piece), xf: xf.then(s.xf), bent: None, rounded: None, ..s.clone() });
             // Where the text was among the others, not on top of them all.
             if let Some(made) = scene.shapes.pop() {
                 scene.shapes.insert(at + k, made);

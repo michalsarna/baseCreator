@@ -24,6 +24,7 @@ pub mod work_axes;
 pub mod nest_area;
 pub mod group_tree;
 pub mod bend_ui;
+pub mod round_ui;
 pub mod split_text;
 
 pub use bars::{arrange_bar, dims_button, palette_button_size, tool_button, tool_palette};
@@ -182,6 +183,8 @@ pub enum Drag {
     NodeMarquee { start: Pt },
     /// The arc of the selection: `at` is where its handle was taken, `from` the arc then.
     Bend { at: Pt, grab: Pt, frame: base_core::bend::Frame, side: bool },
+    /// The radius of the corners: `from` when the handle was taken, at most `most`.
+    Round { grab: Pt, corner: base_core::round::Corner, from: f64, most: f64 },
 }
 
 /// 8 resize handles: TL, T, TR, R, BR, B, BL, L.
@@ -457,6 +460,8 @@ pub struct EditorState {
     pub bend: Option<bend_ui::BendDlg>,
     /// An arc that is being chosen with the handle or in Properties: shown, but not made yet.
     pub arc_live: Option<bend_ui::ArcLive>,
+    /// A radius of the corners that is being chosen the same way.
+    pub round_live: Option<round_ui::RoundLive>,
     /// What the panel of the groups remembers.
     pub groups: group_tree::GroupTree,
 }
@@ -582,6 +587,7 @@ impl EditorState {
             nest_hover: None,
             bend: None,
             arc_live: None,
+            round_live: None,
             groups: group_tree::GroupTree::default(),
         }
     }

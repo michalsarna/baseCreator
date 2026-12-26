@@ -306,13 +306,13 @@ pub trait EditorShapeOps: EditorHost {
         Some([seg(ids[0])?, seg(ids[1])?])
     }
 
-    /// Round corners with `radius` mm: two selected straight lines are joined by a rounded corner, otherwise every straight
-    /// corner of the selected shapes is rounded.
+    /// Round corners with `radius` mm: two selected straight lines are joined by a rounded corner, otherwise every
+    /// corner of the selected shapes is rounded, and 0 makes them sharp again.
     fn round_corners(&mut self, radius: f64) {
-        if radius <= 0.0 {
-            return;
-        }
         if let Some([(a, la), (b, lb)]) = self.selected_line_pair() {
+            if radius <= 0.0 {
+                return;
+            }
             let Some(contour) = base_core::fillet::fillet_lines(la, lb, radius) else {
                 self.say(tr("These lines cannot be joined (parallel, or the radius does not fit).").to_string());
                 return;
@@ -331,25 +331,12 @@ pub trait EditorShapeOps: EditorHost {
             self.say(tr("Select shapes to round first.").to_string());
             return;
         }
-        self.checkpoint();
-        let mut total = 0;
-        for id in ids {
-            if let Some(s) = self.scene_mut().unlocked_mut(id) {
-                s.to_bezier();
-                if let Kind::Bezier(cs) = &mut s.kind {
-                    for c in cs.iter_mut() {
-                        let (rounded, n) = base_core::fillet::round_contour(c, radius, None);
-                        *c = rounded;
-                        total += n;
-                    }
-                }
-            }
-        }
-        if total == 0 {
-            self.drop_checkpoint();
-            self.say(tr("There are no straight corners to round.").to_string());
+        let total = super::round_ui::commit(self, &ids, radius);
+        if radius <= 0.0 {
+            self.say(tr("Sharp corners").to_string());
+        } else if total == 0 && !ids.iter().any(|id| self.scene().shape(*id).is_some_and(|s| s.rounded_from().is_some())) {
+            self.say(tr("There are no corners to round.").to_string());
         } else {
-            self.ed_mut().node_sel.clear();
             self.say(trf("Rounded {} corner(s).", &[&total]));
         }
     }
@@ -449,10 +436,10 @@ pub trait EditorShapeOps: EditorHost {
             popup(ctx, "round_window", &tr("Round corners"), [300.0, 200.0], &mut open, |ui| {
                 egui::Grid::new("round").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
                     ui.label(tr("Radius"));
-                    drag_len(ui, units, &mut radius, 0.1, Some((0.05, 500.0)));
+                    drag_len(ui, units, &mut radius, 0.1, Some((0.0, 500.0)));
                     ui.end_row();
                 });
-                let text = if pair { tr("Two straight lines are selected: they are joined with a rounded corner.") } else { tr("Every straight corner of the selected shapes is rounded.") };
+                let text = if pair { tr("Two straight lines are selected: they are joined with a rounded corner.") } else { tr("Every corner of the selected shapes is rounded. The radius can be changed later in Properties; 0 makes the corners sharp again.") };
                 ui.label(RichText::new(text).color(theme::text_dim()));
                 apply = ui.button(tr("Round")).clicked();
             });

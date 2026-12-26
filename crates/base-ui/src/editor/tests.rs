@@ -2321,3 +2321,119 @@ fn the_keys_of_the_drawing_reach_the_photo_editor_while_it_is_open() {
     assert_eq!(h.scene.shapes.len(), n);
     assert!(h.ed.photo_dlg.as_ref().unwrap().canvas.gray.iter().all(|g| *g == 255), "Delete made the whole selection white");
 }
+
+/// The handle inside a corner of a shape: dragged inwards it rounds the corners, shown on the way and made in one step when it is let go;
+/// taken again it goes on from there, Escape gives it up, and a double click makes the rectangle what it was.
+#[test]
+fn the_handle_in_a_corner_rounds_the_corners() {
+    use super::canvas::EditorCanvas;
+    let (mut h, a, b) = host_with_two_rects();
+    h.ed.view.auto_fit = false;
+    h.ed.view.need_fit = false;
+    h.ed.view.zoom = 20.0;
+    h.ed.view.pan = egui::vec2(200.0, 200.0);
+    h.ed.sel = vec![a];
+    let ctx = egui::Context::default();
+    let time = std::cell::Cell::new(0.0);
+    let frame = |h: &mut Host, events: Vec<egui::Event>| {
+        time.set(time.get() + 0.05);
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 700.0))), time: Some(time.get()), events, ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| {
+            egui::CentralPanel::default().show(ui, |ui| h.canvas(ui));
+        });
+        out.textures_delta.clear();
+    };
+    let key = |pos: egui::Pos2, pressed: bool| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    frame(&mut h, vec![]);
+    let o = h.ed.canvas_origin;
+    let at = |h: &Host| round_ui::handle(h, o).expect("the handle").at;
+    let before = h.scene.shapes.clone();
+    let corner = h.w2s(o, h.scene.shape(a).unwrap().bounds().unwrap().min);
+    let first = at(&h);
+    assert!(first.x > corner.x + 10.0 && first.y > corner.y + 10.0, "inside the corner");
+    let pull = |h: &mut Host, by: egui::Vec2, let_go: bool| {
+        let p = at(h);
+        frame(h, vec![egui::Event::PointerMoved(p)]);
+        frame(h, vec![key(p, true)]);
+        for i in 1..=5 {
+            frame(h, vec![egui::Event::PointerMoved(p + by * (i as f32 / 5.0))]);
+        }
+        assert!(h.ed.round_live.is_some() && round_ui::preview(h).len() == 1);
+        if let_go {
+            frame(h, vec![key(p + by, false)]);
+            frame(h, vec![]);
+            assert!(h.ed.round_live.is_none() && h.ed.drag.is_none());
+        }
+        p + by
+    };
+    // 40 points each way are 2 mm: the centre of the arc goes with the mouse.
+    let undo = h.undo.len();
+    pull(&mut h, egui::vec2(40.0, 40.0), true);
+    let s = h.scene.shape(a).unwrap();
+    assert!((s.corner_radius() - 2.0).abs() < 1e-9, "{}", s.corner_radius());
+    assert_eq!(h.undo.len(), undo + 1, "one step");
+    assert!((at(&h) - first - egui::vec2(40.0, 40.0)).length() < 0.5, "the handle stays under the mouse");
+    pull(&mut h, egui::vec2(-20.0, -20.0), true);
+    assert!((h.scene.shape(a).unwrap().corner_radius() - 1.0).abs() < 1e-9);
+    // Escape.
+    let end = pull(&mut h, egui::vec2(30.0, 30.0), false);
+    let escape = egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
+    let mut out = ctx.run_ui(egui::RawInput { events: vec![escape], ..Default::default() }, |ui| super::keys::plain_keys(&mut h, ui.ctx(), true));
+    out.textures_delta.clear();
+    frame(&mut h, vec![key(end, false)]);
+    frame(&mut h, vec![]);
+    assert!((h.scene.shape(a).unwrap().corner_radius() - 1.0).abs() < 1e-9 && h.ed.sel == vec![a]);
+    // Two presses: the very rectangle of before.
+    let p = at(&h);
+    for down in [true, false, true, false] {
+        frame(&mut h, vec![egui::Event::PointerMoved(p), key(p, down)]);
+    }
+    frame(&mut h, vec![]);
+    assert!(h.scene.shapes == before && h.ed.tool == Tool::Select);
+    // None for several shapes, a locked one, a text, or one that is small on the screen.
+    h.ed.sel = vec![a, b];
+    assert!(round_ui::handle(&h, o).is_none());
+    h.ed.sel = vec![a];
+    h.ed.view.zoom = 4.0;
+    assert!(round_ui::handle(&h, o).is_none());
+    h.ed.view.zoom = 20.0;
+    h.scene.shape_mut(a).unwrap().locked = true;
+    assert!(round_ui::handle(&h, o).is_none());
+}
+
+/// The radius in Properties and in the window: for all that is selected, texts too, and 0 takes it away.
+#[test]
+fn the_radius_in_properties_and_in_the_window() {
+    use super::shape_ops::EditorShapeOps;
+    let (mut h, a, b) = host_with_two_rects();
+    let t = h.scene.add(0, Kind::Text(base_core::text::TextData { text: "Rogi".into(), ..Default::default() }), Xf::translate(0.0, 50.0));
+    h.ed.sel = vec![a, b, t];
+    let before = h.scene.shapes.clone();
+    let ctx = egui::Context::default();
+    let draw = |h: &mut Host, events: Vec<egui::Event>| {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 900.0))), events, ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| round_ui::section(h, ui));
+        out.textures_delta.clear();
+    };
+    draw(&mut h, vec![]);
+    let at = egui::pos2(60.0, 48.0);
+    let key = |pressed: bool| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    draw(&mut h, vec![egui::Event::PointerMoved(at)]);
+    draw(&mut h, vec![key(true)]);
+    draw(&mut h, vec![]);
+    let live = h.ed.round_live.as_ref().map(|l| l.radius).expect("shown");
+    assert!(live > 0.0 && h.scene.shapes == before, "not made yet");
+    draw(&mut h, vec![key(false)]);
+    draw(&mut h, vec![]);
+    assert!(h.ed.round_live.is_none() && [a, b, t].iter().all(|id| (h.scene.shape(*id).unwrap().corner_radius() - live).abs() < 1e-9));
+    // The window starts with it, and changes it from the sharp corners.
+    round_ui::open(&mut h);
+    assert!(h.ed.show_round && (h.ed.fillet_radius - live).abs() < 1e-9);
+    h.round_corners(0.5);
+    assert!([a, b, t].iter().all(|id| (h.scene.shape(*id).unwrap().corner_radius() - 0.5).abs() < 1e-9));
+    let undo = h.undo.len();
+    h.round_corners(0.5);
+    assert_eq!(h.undo.len(), undo, "the same again is no step");
+    h.round_corners(0.0);
+    assert!(h.scene.shapes == before);
+}

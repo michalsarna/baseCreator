@@ -3,6 +3,15 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.9.8
+
+- **Rounded corners that can be changed later.** *Round corners* no longer makes a change for good: the shape remembers its sharp corners, so the radius can be set again as often as one likes, also after the shape was moved, scaled or saved, and 0 brings back the sharp corners (a rectangle is a rectangle again, a text a text).
+  - **A handle inside a corner** of a shape selected alone: drag it and the corners round as you look (Shift: steps of 1 mm; a double click: sharp corners).
+  - **Round corners in Properties**: a slider and a field with the radius, for one shape, several, groups and texts.
+  - The window *Shape operations → Round corners…* opens with the radius the selection has.
+  - **Corners between curves are rounded too**: letters, traced pictures, hearts, shapes bent into an arc. An arc may also reach past the nodes that only divide a side.
+  - The rounding and the arc (*Bend into an arc*) work together in any order: each can be changed or taken away without the other.
+
 ## v3.9.7
 
 - Updated libraries: the one that joins, cuts and offsets shapes (`i_overlay` 9.4.0), the macOS menu bar (`muda` 0.22.3) and the Windows system calls (`windows-sys` 0.101). Nothing changes in how the program is used.
