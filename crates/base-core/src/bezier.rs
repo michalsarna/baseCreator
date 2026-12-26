@@ -49,6 +49,9 @@ fn lerp(a: Pt, b: Pt, t: f64) -> Pt {
 /// Control points of the cubic equivalent of a circular-ish quarter: kappa for ellipses.
 const KAPPA: f64 = 0.552_284_749_830_793_4;
 
+/// Ends of a path nearer than this (mm) lie on each other.
+pub const ENDS_MEET: f64 = 0.005;
+
 impl Contour {
     pub fn from_polyline(p: &Polyline) -> Contour {
         Contour { nodes: p.pts.iter().map(|q| Node::corner(*q)).collect(), closed: p.closed }
@@ -180,6 +183,16 @@ impl Contour {
         a.has_out() || b.has_in()
     }
 
+    /// The points of the contour as an outline. One whose ends lie on each other looks closed and is closed, so it is filled.
+    fn outline(&self, mut pts: Vec<Pt>) -> Polyline {
+        let gap = pts.last().filter(|_| pts.len() > 2).map_or(f64::INFINITY, |l| pts[0].dist(*l));
+        let comes_round = !self.closed && self.nodes.len() > 2 && gap < ENDS_MEET;
+        if comes_round || (self.closed && gap < 1e-9) {
+            pts.pop();
+        }
+        Polyline::new(pts, self.closed || comes_round)
+    }
+
     /// Flattened for a picture: the curves that come into `view` to within `tol`, the others as their chords (a curve lies within its
     /// control points, so its chord does not come into the view either).
     pub fn flatten_in_view(&self, tol: f64, view: &Rect) -> Polyline {
@@ -196,10 +209,7 @@ impl Contour {
             }
             pts.push(p3);
         }
-        if self.closed && pts.len() > 2 && pts[0].dist(*pts.last().unwrap_or(&pts[0])) < 1e-9 {
-            pts.pop();
-        }
-        Polyline::new(pts, self.closed)
+        self.outline(pts)
     }
 
     pub fn flatten(&self, tol: f64) -> Polyline {
@@ -215,10 +225,7 @@ impl Contour {
                 pts.push(p3);
             }
         }
-        if self.closed && pts.len() > 2 && pts[0].dist(*pts.last().unwrap_or(&pts[0])) < 1e-9 {
-            pts.pop();
-        }
-        Polyline::new(pts, self.closed)
+        self.outline(pts)
     }
 
     pub fn point_at(&self, seg: usize, t: f64) -> Pt {

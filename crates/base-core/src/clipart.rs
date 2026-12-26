@@ -349,11 +349,11 @@ pub mod iconify {
 }
 
 /// Put an SVG picture on the work area: all of it on `layer` (colours are ignored), scaled so the longer side is
-/// `target_mm`, centred on `center` and grouped. Returns the new shape ids.
+/// `target_mm`, centred on `center`. Every line is an object of its own; several are a group. Returns the new shape ids.
 pub fn import_clip(svg: &[u8], scene: &mut crate::scene::Scene, layer: usize, target_mm: f64, center: crate::geom::Pt) -> Result<Vec<u64>, String> {
     use crate::geom::Xf;
     let outlines = crate::svg::parse(svg)?;
-    let ids: Vec<u64> = outlines.into_iter().map(|o| scene.add(layer, crate::scene::Kind::Bezier(o.contours), Xf::IDENTITY)).collect();
+    let ids: Vec<u64> = outlines.into_iter().flat_map(|o| o.contours).map(|c| scene.add(layer, crate::scene::Kind::Bezier(vec![c]), Xf::IDENTITY)).collect();
     if ids.is_empty() {
         return Err("the picture has no outlines".into());
     }

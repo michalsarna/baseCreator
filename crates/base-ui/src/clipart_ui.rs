@@ -883,6 +883,8 @@ mod tests {
             let mut d = Scene::default();
             let ids = base_core::clipart::import_clip(svg, &mut d, 2, 40.0, Pt::new(100.0, 100.0)).unwrap_or_else(|e| panic!("{cat}/{name}: {e}"));
             assert!(!ids.is_empty(), "{cat}/{name}");
+            // One line each, and several are one group.
+            assert!(d.shapes.iter().all(|s| s.polys().len() == 1 && s.polys()[0].closed && s.group.is_some() == (ids.len() > 1) && s.group == d.shapes[0].group), "{cat}/{name}");
         }
     }
 }

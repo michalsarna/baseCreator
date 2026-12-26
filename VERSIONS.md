@@ -7,6 +7,8 @@ a tag can be made only for LightCreator, MillCreator and PenCreator. Here is wha
 
 - **Fixed: Online clipart stopped after the first search**, with every picture waiting for ever. Each thumbnail was a request of its own, 64 for a search, and the picture service (Iconify) refuses more than some sixty in a few minutes. Now the pictures of one icon set come in one request, only for what is on the screen, and what came once is not asked for again. When the service still wants a pause, the window says so and goes on by itself after it; pictures that could not be loaded are marked, with a button **Try again**.
 - **Fixed**: while they were loading, the pictures stood in a slanting line instead of rows.
+- **Fixed: a shape that looks closed was not filled.** Many pictures leave out the sign that closes a line (the ring of the "power" icon). A filled shape of an SVG file is always closed now, and an outline whose ends lie on each other counts as closed, also in projects made before.
+- **A clipart of several parts is placed as a group**: every line is an object of its own, as with *Trace image*, and a hole stays a hole.
 
 ## v3.9.8
 
