@@ -1739,3 +1739,6 @@
 1738|Dragðu til að ávala hornin (Shift: 1 mm skref). Tvísmellur: hvöss horn.
 1739|Radíus allra horna; 0 gerir þau aftur hvöss. Honum má breyta síðar. Texti verður að ferlum á meðan horn hans eru ávöl.
 1740|Hvöss horn
+1741|Myndaþjónustan biður um hlé eftir margar beiðnir. Hún heldur sjálf áfram eftir {} s.
+1742|Ekki tókst að hlaða sumum myndum.
+1743|Reyna aftur

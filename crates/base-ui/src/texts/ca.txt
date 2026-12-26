@@ -1739,3 +1739,6 @@
 1738|Arrossegueu per arrodonir les cantonades (Maj: passos d'1 mm). Doble clic: cantonades vives.
 1739|El radi de totes les cantonades; 0 les torna a fer vives. Es pot canviar més tard. Un text es converteix en corbes mentre té les cantonades arrodonides.
 1740|Cantonades vives
+1741|El servei d'imatges demana una pausa després de moltes peticions. Continua sol d'aquí a {} s.
+1742|Algunes imatges no s'han pogut carregar.
+1743|Torna-ho a provar

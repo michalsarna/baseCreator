@@ -1739,3 +1739,6 @@
 1738|Arrastre para redondear las esquinas (Mayús: pasos de 1 mm). Doble clic: esquinas vivas.
 1739|El radio de todas las esquinas; 0 las vuelve a dejar vivas. Se puede cambiar después. Un texto se convierte en curvas mientras sus esquinas estén redondeadas.
 1740|Esquinas vivas
+1741|El servicio de imágenes pide una pausa tras muchas peticiones. Continúa solo en {} s.
+1742|Algunas imágenes no se pudieron cargar.
+1743|Reintentar

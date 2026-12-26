@@ -1739,3 +1739,6 @@
 1738|Faites glisser pour arrondir les angles (Maj : pas de 1 mm). Double-clic : angles vifs.
 1739|Le rayon de tous les angles ; 0 les rend de nouveau vifs. Il peut être modifié plus tard. Un texte devient des courbes tant que ses angles sont arrondis.
 1740|Angles vifs
+1741|Le service d'images demande une pause après de nombreuses requêtes. Il reprend tout seul dans {} s.
+1742|Certaines images n'ont pas pu être chargées.
+1743|Réessayer

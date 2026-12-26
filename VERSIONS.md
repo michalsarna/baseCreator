@@ -3,6 +3,11 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v3.9.9
+
+- **Fixed: Online clipart stopped after the first search**, with every picture waiting for ever. Each thumbnail was a request of its own, 64 for a search, and the picture service (Iconify) refuses more than some sixty in a few minutes. Now the pictures of one icon set come in one request, only for what is on the screen, and what came once is not asked for again. When the service still wants a pause, the window says so and goes on by itself after it; pictures that could not be loaded are marked, with a button **Try again**.
+- **Fixed**: while they were loading, the pictures stood in a slanting line instead of rows.
+
 ## v3.9.8
 
 - **Rounded corners that can be changed later.** *Round corners* no longer makes a change for good: the shape remembers its sharp corners, so the radius can be set again as often as one likes, also after the shape was moved, scaled or saved, and 0 brings back the sharp corners (a rectangle is a rectangle again, a text a text).

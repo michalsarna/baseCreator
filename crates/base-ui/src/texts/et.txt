@@ -1739,3 +1739,6 @@
 1738|Lohistage nurkade ümardamiseks (Shift: 1 mm sammud). Topeltklõps: teravad nurgad.
 1739|Kõigi nurkade raadius; 0 teeb need jälle teravaks. Seda saab hiljem muuta. Tekst muutub kõverateks, kuni selle nurgad on ümarad.
 1740|Teravad nurgad
+1741|Pilditeenus palub paljude päringute järel pausi. See jätkub ise {} s pärast.
+1742|Mõnda pilti ei saanud laadida.
+1743|Proovi uuesti

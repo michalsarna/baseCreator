@@ -1739,3 +1739,6 @@
 1738|Povlecite, da zaoblite vogale (Shift: koraki po 1 mm). Dvoklik: ostri vogali.
 1739|Polmer vseh vogalov; 0 jih spet naredi ostre. Pozneje ga lahko spremenite. Besedilo postane krivulje, dokler so njegovi vogali zaobljeni.
 1740|Ostri vogali
+1741|Storitev s slikami po številnih zahtevah prosi za premor. Nadaljuje sama čez {} s.
+1742|Nekaterih slik ni bilo mogoče naložiti.
+1743|Poskusi znova

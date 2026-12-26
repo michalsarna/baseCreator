@@ -1739,3 +1739,6 @@
 1738|Trageți pentru a rotunji colțurile (Shift: pași de 1 mm). Dublu clic: colțuri ascuțite.
 1739|Raza tuturor colțurilor; 0 le face din nou ascuțite. Poate fi schimbată ulterior. Un text devine curbe cât timp colțurile lui sunt rotunjite.
 1740|Colțuri ascuțite
+1741|Serviciul de imagini cere o pauză după multe cereri. Continuă singur în {} s.
+1742|Unele imagini nu au putut fi încărcate.
+1743|Încearcă din nou

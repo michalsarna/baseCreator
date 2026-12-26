@@ -1739,3 +1739,6 @@
 1738|Povucite da zaoblite kutove (Shift: koraci od 1 mm). Dvoklik: oštri kutovi.
 1739|Polumjer svih kutova; 0 ih ponovno čini oštrima. Može se kasnije promijeniti. Tekst postaje krivulje dok su mu kutovi zaobljeni.
 1740|Oštri kutovi
+1741|Servis za slike traži stanku nakon mnogo zahtjeva. Nastavlja se sam za {} s.
+1742|Neke slike nije bilo moguće učitati.
+1743|Pokušaj ponovno
