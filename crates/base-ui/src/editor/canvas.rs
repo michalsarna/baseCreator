@@ -145,7 +145,7 @@ pub trait EditorCanvas: EditorHost {
             };
             // The secondary grid only close up: further away its lines would fill the sheet.
             if gp.minor_on && super::minor_grid_seen(self.ed().view.zoom) {
-                lines(gp.minor_mm.min(self.ed().grid * 0.99), gp.minor_color, 0.6);
+                lines(self.ed().minor_step(), gp.minor_color, 0.6);
             }
             if self.ed().show_grid {
                 lines(self.ed().grid, gp.main_color, 1.0);
@@ -719,8 +719,8 @@ pub trait EditorCanvas: EditorHost {
                     Drag::Move { start, orig } => {
                         let (mut dx, mut dy) = (w.x - start.x, w.y - start.y);
                         if self.ed().snap {
-                            dx = (dx / self.ed().grid).round() * self.ed().grid;
-                            dy = (dy / self.ed().grid).round() * self.ed().grid;
+                            dx = self.ed().to_grid(dx);
+                            dy = self.ed().to_grid(dy);
                         }
                         if self.ed().snap_objects {
                             // Where the selection would be, against the other objects: lines within a few pixels join.
@@ -789,8 +789,8 @@ pub trait EditorCanvas: EditorHost {
                     Drag::NodeMove { start, orig } => {
                         let (mut dx, mut dy) = (w.x - start.x, w.y - start.y);
                         if self.ed().snap {
-                            dx = (dx / self.ed().grid).round() * self.ed().grid;
-                            dy = (dy / self.ed().grid).round() * self.ed().grid;
+                            dx = self.ed().to_grid(dx);
+                            dy = self.ed().to_grid(dy);
                         }
                         let orig = orig.clone();
                         for ((id, ci, ni), n0) in orig {

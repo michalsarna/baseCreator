@@ -600,6 +600,23 @@ impl EditorState {
         let max = (self.grid * 0.9).max(0.05);
         self.grid_prefs.minor_mm = self.grid_prefs.minor_mm.clamp(0.05, max);
     }
+
+    /// The distance between the lines of the secondary grid.
+    pub(crate) fn minor_step(&self) -> f64 {
+        self.grid_prefs.minor_mm.min(self.grid * 0.99)
+    }
+
+    /// `v` (millimetres along one axis from a line of the grid) at the nearest line: of the main grid, and of the secondary one too
+    /// when it is switched on. The lines of the main grid always count, also where the secondary grid does not divide it.
+    pub fn to_grid(&self, v: f64) -> f64 {
+        let near = |step: f64| if step > 0.0 { (v / step).round() * step } else { v };
+        let main = near(self.grid);
+        if !self.grid_prefs.minor_on {
+            return main;
+        }
+        let minor = near(self.minor_step());
+        if (minor - v).abs() < (main - v).abs() { minor } else { main }
+    }
 }
 
 impl Default for EditorState {
