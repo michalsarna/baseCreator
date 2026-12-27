@@ -225,14 +225,28 @@ pub enum Answer {
     Cancel,
 }
 
+/// The window of a question in the middle of the program, with the title bar of every window; `open` is cleared by its cross.
+fn question_window(ctx: &egui::Context, id: &str, title: &str, open: &mut bool, body: impl FnOnce(&mut egui::Ui)) -> Option<egui::Response> {
+    let shown = egui::Window::new(id)
+        .title_bar(false)
+        .collapsible(false)
+        .resizable(false)
+        .movable(false)
+        .pivot(egui::Align2::CENTER_CENTER)
+        .default_pos(ctx.content_rect().center())
+        .show(ctx, |ui| {
+            ui.set_min_width(420.0);
+            crate::window::mini_title(ui, title, open, |_| {});
+            body(ui);
+        })?;
+    crate::window::finish_title(ctx, &shown.response);
+    Some(shown.response)
+}
+
 /// The question: save the work of this tab before closing? `None` while nothing was chosen (Escape is Cancel).
 pub fn ask_save(ctx: &egui::Context, title: &str, green: Color32) -> Option<Answer> {
-    let mut choice = None;
-    let shown = egui::Window::new("close_dialog").title_bar(false).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
-        ui.set_min_width(420.0);
-        ui.add_space(6.0);
-        ui.label(RichText::new(tr("Save your work before closing?")).size(18.0).strong());
-        ui.add_space(4.0);
+    let (mut choice, mut open) = (None, true);
+    let shown = question_window(ctx, "close_dialog", tr("Save your work before closing?"), &mut open, |ui| {
         ui.label(RichText::new(title).size(15.0).strong());
         ui.label(RichText::new(tr("The design has not been saved to a file.")).size(14.0).color(theme::text_dim()));
         ui.add_space(14.0);
@@ -270,9 +284,9 @@ pub fn ask_save(ctx: &egui::Context, title: &str, green: Color32) -> Option<Answ
     });
     // Nothing behind the question takes the keyboard (Tab stays among its buttons) or the mouse.
     if let Some(w) = shown {
-        ctx.memory_mut(|m| m.set_modal_layer(w.response.layer_id));
+        ctx.memory_mut(|m| m.set_modal_layer(w.layer_id));
     }
-    if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+    if !open || ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
         choice = Some(Answer::Cancel);
     }
     if choice.is_some() {
@@ -285,12 +299,8 @@ pub fn ask_save(ctx: &egui::Context, title: &str, green: Color32) -> Option<Answ
 /// The question after the last drawing was closed (its work saved or given up by now): close the program too? `Some(true)`
 /// closes it, `Some(false)` goes back to the start screen (also Escape), `None` while nothing was chosen.
 pub fn ask_quit(ctx: &egui::Context, green: Color32) -> Option<bool> {
-    let mut choice = None;
-    egui::Window::new("quit_dialog").title_bar(false).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
-        ui.set_min_width(420.0);
-        ui.add_space(6.0);
-        ui.label(RichText::new(tr("Close the program?")).size(18.0).strong());
-        ui.add_space(4.0);
+    let (mut choice, mut open) = (None, true);
+    question_window(ctx, "quit_dialog", tr("Close the program?"), &mut open, |ui| {
         ui.label(RichText::new(tr("The last drawing is closed.")).size(14.0).color(theme::text_dim()));
         ui.add_space(14.0);
         ui.horizontal(|ui| {
@@ -306,7 +316,7 @@ pub fn ask_quit(ctx: &egui::Context, green: Color32) -> Option<bool> {
         });
         ui.add_space(4.0);
     });
-    if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+    if !open || ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
         choice = Some(false);
     }
     choice

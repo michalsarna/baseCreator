@@ -255,9 +255,32 @@ pub fn main_window_in_front(ctx: &egui::Context) -> bool {
     false
 }
 
-/// Move the window of `layer` by what its title line ([`mini_title`]) was dragged by in this frame. A window that is movable by its
-/// title line only calls this right after it was shown.
-pub fn move_by_title(ctx: &egui::Context, layer: egui::LayerId) {
+/// The bar behind a title line: its place among the shapes of the window, its bottom edge and how opaque the window is (it fades in).
+#[derive(Clone, Copy)]
+struct TitleBar {
+    shape: egui::layers::ShapeIdx,
+    bottom: f32,
+    opacity: f32,
+}
+
+/// Every window with a title line ([`mini_title`]) calls this right after it was shown, with its response: the bar behind the title is
+/// filled with the colour of the scheme from edge to edge (only now the width of the window is known), and the window moves by what
+/// the title was dragged by in this frame.
+pub fn finish_title(ctx: &egui::Context, window: &egui::Response) {
+    let layer = window.layer_id;
+    let key = Id::unique(("title_bar", layer.id));
+    if let Some(bar) = ctx.data(|d| d.get_temp::<TitleBar>(key)) {
+        ctx.data_mut(|d| d.remove::<TitleBar>(key));
+        let inside = window.rect.shrink(ctx.global_style().visuals.window_stroke.width);
+        let mut p = ctx.layer_painter(layer);
+        p.set_opacity(bar.opacity);
+        p.set(bar.shape, egui::Shape::rect_filled(Rect::from_min_max(inside.min, Pos2::new(inside.right(), bar.bottom)), 0.0, theme::accent()));
+    }
+    move_by_title(ctx, layer);
+}
+
+/// Move the window of `layer` by what its title line was dragged by in this frame.
+fn move_by_title(ctx: &egui::Context, layer: egui::LayerId) {
     let key = Id::unique(("title_drag", layer.id));
     let Some(delta) = ctx.data_mut(|d| d.remove_temp::<egui::Vec2>(key)) else { return };
     if let Some(mut state) = egui::AreaState::load(ctx, layer.id) {
@@ -266,8 +289,9 @@ pub fn move_by_title(ctx: &egui::Context, layer: egui::LayerId) {
     }
 }
 
-/// A slim title line for floating tool windows (preview, camera): small text and a small close button, and the handle that moves the window. `extra`
-/// adds widgets next to the close button, right-aligned.
+/// The title line of every window inside the program: a bar in the colour of the scheme with small text and a small close button, and the
+/// handle that moves the window. `extra` adds widgets next to the close button, right-aligned. The first thing in the window; the window
+/// calls [`finish_title`] after it was shown.
 pub fn mini_title(ui: &mut egui::Ui, title: &str, open: &mut bool, extra: impl FnOnce(&mut egui::Ui)) {
     // The title line is the handle of the window: dragging it moves the window (a window that is not movable by its body, see
     // `popup_at`). The handle lies under the buttons of the line, which take their own clicks.
@@ -280,17 +304,20 @@ pub fn mini_title(ui: &mut egui::Ui, title: &str, open: &mut bool, extra: impl F
         let delta = grab.drag_delta();
         ui.ctx().data_mut(|d| *d.get_temp_mut_or_insert_with(key, || egui::Vec2::ZERO) += delta);
     }
+    let ink = theme::accent_ink();
+    // The bar lies under the words; it is filled in when the window has its width. A window that is only measured has none.
+    let shape = ui.painter().add(egui::Shape::Noop);
     // Where the buttons of the line begin: left of it the line is the handle (the hand), over the buttons the pointer is the usual one.
     let mut buttons_left = f32::INFINITY;
-    ui.horizontal(|ui| {
+    let row = ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.y = 0.0;
-        ui.label(egui::RichText::new(title).size(13.0).strong().color(theme::text()));
+        ui.label(egui::RichText::new(title).size(13.0).strong().color(ink));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let (rect, resp) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), Sense::click());
             if resp.hovered() {
-                ui.painter().rect_filled(rect, 3.0, theme::text().gamma_multiply(0.15));
+                ui.painter().rect_filled(rect, 3.0, ink.gamma_multiply(0.2));
             }
-            icons::paint(ui, rect.shrink(3.0), "x", theme::text());
+            icons::paint(ui, rect.shrink(3.0), "x", ink);
             if resp.on_hover_text(tr("Close")).clicked() {
                 *open = false;
             }
@@ -304,7 +331,13 @@ pub fn mini_title(ui: &mut egui::Ui, title: &str, open: &mut bool, extra: impl F
     } else if grab.hovered() && !over_buttons {
         ui.ctx().set_cursor_icon(CursorIcon::Grab);
     }
-    ui.separator();
+    if ui.is_visible() {
+        let bar = TitleBar { shape, bottom: row.response.rect.bottom() + 4.0, opacity: ui.opacity() };
+        ui.ctx().data_mut(|d| d.insert_temp(Id::unique(("title_bar", layer.id)), bar));
+    }
+    // The gap between the bar and the content.
+    let width = if ui.is_sizing_pass() { 0.0 } else { ui.available_width() };
+    ui.allocate_space(egui::vec2(width, 6.0));
 }
 
 /// The red used for everything that deletes.
@@ -449,7 +482,7 @@ pub fn bar_window(ctx: &egui::Context, id: &str, title: &str, body: impl FnOnce(
             let (bar, grab) = ui.allocate_exact_size(egui::vec2(WIDTH, 34.0), Sense::drag());
             moved = grab.drag_delta();
             ui.painter().rect_filled(bar, egui::CornerRadius { sw: 0, se: 0, ..round }, theme::accent());
-            let words = egui::RichText::new(format!("⚠  {title}")).size(15.0).color(Color32::WHITE);
+            let words = egui::RichText::new(format!("⚠  {title}")).size(15.0).color(theme::accent_ink());
             ui.scope_builder(egui::UiBuilder::new().max_rect(bar.shrink2(egui::vec2(12.0, 0.0))).layout(egui::Layout::left_to_right(egui::Align::Center)), |ui| {
                 ui.add(egui::Label::new(words).truncate().selectable(false));
             });
@@ -541,7 +574,7 @@ pub fn popup_shown<R>(ctx: &egui::Context, id: &str, title: &str, size: [f32; 2]
         *open = false;
     }
     if let Some(r) = &r {
-        move_by_title(ctx, r.response.layer_id);
+        finish_title(ctx, &r.response);
     }
     r.and_then(|r| r.inner.map(|i| (i, r.response.rect)))
 }
@@ -887,5 +920,50 @@ mod stuck_drag_tests {
         frame(vec![egui::Event::WindowFocused(false)]);
         frame(vec![]);
         assert!(ctx.dragged_id().is_none(), "ended with the focus");
+    }
+}
+
+#[cfg(test)]
+mod title_bar_tests {
+    use super::*;
+
+    /// The rectangles filled with the accent colour of the scheme, in one frame of `add`.
+    fn accent_bars(ctx: &egui::Context, add: impl FnMut(&egui::Context)) -> Vec<Rect> {
+        let mut add = add;
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(1200.0, 900.0))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| add(ui.ctx()));
+        out.textures_delta.clear();
+        out.shapes.iter().filter_map(|s| match &s.shape {
+            egui::Shape::Rect(r) if r.fill == theme::accent() => Some(r.rect),
+            _ => None,
+        }).collect()
+    }
+
+    /// The bar behind the title reaches from edge to edge of the window, also when the content is wider than the size the window opened
+    /// with; a window that is only measured has no bar.
+    #[test]
+    fn the_title_bar_has_the_colour_of_the_scheme_from_edge_to_edge() {
+        let ctx = egui::Context::default();
+        for wide in [100.0, 700.0] {
+            let (mut window, mut bars) = (Rect::NOTHING, vec![]);
+            for _ in 0..60 {
+                bars = accent_bars(&ctx, |ctx| {
+                    let r = popup_at(ctx, &format!("w{wide}"), "Title", [300.0, 200.0], None, &mut true, |_| {}, |ui| {
+                        ui.allocate_space(egui::vec2(wide, 40.0));
+                    });
+                    window = r.expect("the window is open").1;
+                });
+            }
+            assert_eq!(bars.len(), 1, "one bar");
+            let bar = bars[0];
+            assert!(bar.left() - window.left() <= 1.5 && window.right() - bar.right() <= 1.5 && bar.top() - window.top() <= 1.5, "{bar:?} in {window:?}");
+            assert!((20.0..45.0).contains(&bar.height()), "{bar:?}");
+        }
+        for _ in 0..3 {
+            let bars = accent_bars(&ctx, |ctx| {
+                popup_shown(ctx, "measured", "Title", [300.0, 200.0], None, &mut true, false, |_| {}, |_| {});
+            });
+            assert!(bars.is_empty(), "a measured window is not seen");
+        }
     }
 }

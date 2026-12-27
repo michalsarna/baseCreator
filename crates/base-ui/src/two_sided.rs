@@ -316,8 +316,7 @@ fn title_strip(ui: &mut egui::Ui, top: egui::Pos2, title: &str, open: &mut bool)
     let width = ui.min_rect().width();
     let strip = egui::Rect::from_min_max(egui::pos2(top.x - m, top.y - m), egui::pos2(top.x + width + m, top.y + TITLE_H - 4.0));
     let fill = theme::accent();
-    let [r, g, b, _] = fill.to_array();
-    let ink = if 0.299 * r as f32 + 0.587 * g as f32 + 0.114 * b as f32 > 150.0 { egui::Color32::BLACK } else { egui::Color32::WHITE };
+    let ink = theme::accent_ink();
     let radius = ui.visuals().window_corner_radius;
     let p = ui.painter();
     p.rect_filled(strip, egui::CornerRadius { nw: radius.nw, ne: radius.ne, sw: 0, se: 0 }, fill);
