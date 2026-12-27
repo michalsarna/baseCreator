@@ -543,6 +543,15 @@ fn pal() -> &'static Palette {
 pub fn accent() -> Color32 {
     pal().accent
 }
+/// The text and the icons on a surface filled with [`accent`] (the title bars of the windows): black or white, whichever reads on it.
+pub fn accent_ink() -> Color32 {
+    let [r, g, b, _] = accent().to_array();
+    if 0.299 * r as f32 + 0.587 * g as f32 + 0.114 * b as f32 > 150.0 {
+        Color32::BLACK
+    } else {
+        Color32::WHITE
+    }
+}
 /// The fill of the buttons that trace the frame of a job (Frame, Outline) in every scheme: yellow, like a warning that the head
 /// moves; their text is [`frame_ink`].
 pub fn frame_fill() -> Color32 {

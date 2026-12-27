@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v4.0.0
+
+- **The title bar of every window is in the colour of the scheme**: *Round corners*, *Program options*, *Online clipart* and all the others, also the questions about saving and closing and the window of a project of another program (it was yellow). The title and the cross are black or white, whichever reads better on the colour.
+
 ## v3.9.9
 
 - **Fixed: Online clipart stopped after the first search**, with every picture waiting for ever. Each thumbnail was a request of its own, 64 for a search, and the picture service (Iconify) refuses more than some sixty in a few minutes. Now the pictures of one icon set come in one request, only for what is on the screen, and what came once is not asked for again. When the service still wants a pause, the window says so and goes on by itself after it; pictures that could not be loaded are marked, with a button **Try again**.

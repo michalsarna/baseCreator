@@ -62,7 +62,7 @@ const DONT_SHOW_TIP: &str = "Projects of other programs then open here without t
 /// The window of the project of another program, while there is one. Gives back the path of the project when it is to be opened
 /// here. Any answer with *Don't show again* switches `on` off.
 ///
-/// A yellow bar with the title on top; three buttons half as big again as usual side by side: *Open here* (green), *Download …*
+/// A bar in the colour of the scheme with the title on top; three buttons half as big again as usual side by side: *Open here* (green), *Download …*
 /// or *Open in …* (blue) and *Cancel* (orange).
 pub fn window(ctx: &egui::Context, st: &mut OtherProgram, on: &mut bool) -> Option<PathBuf> {
     let ask = st.ask.as_mut()?;
@@ -82,17 +82,17 @@ pub fn window(ctx: &egui::Context, st: &mut OtherProgram, on: &mut bool) -> Opti
     let width = WIDTH.max(3.0 * (widest + 2.0 * style.spacing.button_padding.x + 8.0) + 2.0 * style.spacing.item_spacing.x);
     egui::Window::new(tr("Project of another program")).title_bar(false).frame(frame).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
         ui.spacing_mut().item_spacing.y = 6.0;
-        // The yellow bar of the title, with the cross that closes the window as Cancel does.
-        egui::Frame::new().fill(theme::frame_fill()).corner_radius(egui::CornerRadius { nw: r.nw, ne: r.ne, sw: 0, se: 0 }).inner_margin(egui::Margin::symmetric(12, 8)).show(ui, |ui| {
+        // The bar of the title in the colour of the scheme, with the cross that closes the window as Cancel does.
+        egui::Frame::new().fill(theme::accent()).corner_radius(egui::CornerRadius { nw: r.nw, ne: r.ne, sw: 0, se: 0 }).inner_margin(egui::Margin::symmetric(12, 8)).show(ui, |ui| {
             ui.set_width(width);
             ui.horizontal(|ui| {
-                ui.label(RichText::new(tr("Project of another program")).strong().size(16.0).color(theme::frame_ink()));
+                ui.label(RichText::new(tr("Project of another program")).strong().size(16.0).color(theme::accent_ink()));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     // The cross is drawn (not every font has the sign).
                     let (rect, resp) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::click());
                     let c = rect.center();
                     let d = if resp.hovered() { 6.0 } else { 5.0 };
-                    let ink = egui::Stroke::new(2.0, theme::frame_ink());
+                    let ink = egui::Stroke::new(2.0, theme::accent_ink());
                     ui.painter().line_segment([c + egui::vec2(-d, -d), c + egui::vec2(d, d)], ink);
                     ui.painter().line_segment([c + egui::vec2(-d, d), c + egui::vec2(d, -d)], ink);
                     if resp.on_hover_text(tr("Cancel")).clicked() {

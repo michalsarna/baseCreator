@@ -131,7 +131,7 @@ pub(super) fn shape_popup<H: EditorHost>(h: &mut H, ctx: &egui::Context) {
     let before = if polygon { h.ed().polygon_sides } else { h.ed().spiral_turns };
     let frame = egui::Frame::window(&ctx.global_style()).inner_margin(egui::Margin { left: 8, right: 8, top: 6, bottom: 6 });
     let pos = h.ed().canvas_origin + egui::vec2(12.0, 12.0);
-    egui::Window::new("shape_popup").title_bar(false).frame(frame).default_pos(pos).resizable(false).show(ctx, |ui| {
+    let shown = egui::Window::new("shape_popup").title_bar(false).frame(frame).default_pos(pos).resizable(false).movable(false).show(ctx, |ui| {
         crate::window::mini_title(ui, tr(if polygon { "Polygon" } else { "Spiral" }), &mut open, |_| {});
         let ed = h.ed_mut();
         let (value, range, label): (&mut u32, std::ops::RangeInclusive<u32>, &'static str) =
@@ -146,6 +146,9 @@ pub(super) fn shape_popup<H: EditorHost>(h: &mut H, ctx: &egui::Context) {
         ui.add(egui::Slider::new(value, slider).clamping(egui::SliderClamping::Never).show_value(false));
         ui.label(RichText::new(tr("Drag on the work area to draw it.")).color(theme::text_dim()));
     });
+    if let Some(w) = shown {
+        crate::window::finish_title(ctx, &w.response);
+    }
     let ed = h.ed_mut();
     ed.polygon_sides = ed.polygon_sides.clamp(3, 360);
     ed.spiral_turns = ed.spiral_turns.clamp(1, 30);
