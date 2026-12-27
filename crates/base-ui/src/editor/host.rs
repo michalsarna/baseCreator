@@ -283,12 +283,12 @@ pub trait EditorHost: Sized {
         v.pan = mid - before * v.zoom;
         v.auto_fit = false;
     }
-    /// `p` moved to the grid when snapping is on.
+    /// `p` moved to the grid (the secondary one too, when it is on) when snapping is on.
     fn snapped(&self, p: Pt) -> Pt {
         let ed = self.ed();
         if ed.snap {
             // The grid goes through the zero of the machine.
-            self.work_axes().snap(p, ed.grid)
+            self.work_axes().snap(p, |v| ed.to_grid(v))
         } else {
             p
         }

@@ -61,10 +61,10 @@ impl WorkAxes {
         (dx * self.x.1, dy * self.y.1)
     }
 
-    /// `p` on the grid of `step` millimetres that goes through the zero.
-    pub fn snap(&self, p: Pt, step: f64) -> Pt {
+    /// `p` on the grid that goes through the zero; `to_line` gives the nearest line of the grid along one axis, from the zero.
+    pub fn snap(&self, p: Pt, to_line: impl Fn(f64) -> f64) -> Pt {
         let z = self.zero();
-        Pt::new(z.x + ((p.x - z.x) / step).round() * step, z.y + ((p.y - z.y) / step).round() * step)
+        Pt::new(z.x + to_line(p.x - z.x), z.y + to_line(p.y - z.y))
     }
 
     /// The first line of a grid of `step` millimetres through the zero at or after 0 (millimetres of the work area along one axis).
@@ -114,9 +114,9 @@ mod tests {
     #[test]
     fn the_grid_goes_through_the_zero() {
         let a = WorkAxes::front_left(205.0);
-        assert_eq!(a.snap(Pt::new(11.0, 196.0), 10.0), Pt::new(10.0, 195.0));
+        assert_eq!(a.snap(Pt::new(11.0, 196.0), |v| (v / 10.0).round() * 10.0), Pt::new(10.0, 195.0));
         assert_eq!(WorkAxes::first_line(205.0, 10.0), 5.0);
         assert_eq!(WorkAxes::first_line(0.0, 10.0), 0.0);
-        assert_eq!(WorkAxes::SCREEN.snap(Pt::new(11.0, 196.0), 10.0), Pt::new(10.0, 200.0));
+        assert_eq!(WorkAxes::SCREEN.snap(Pt::new(11.0, 196.0), |v| (v / 10.0).round() * 10.0), Pt::new(10.0, 200.0));
     }
 }

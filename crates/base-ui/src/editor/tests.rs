@@ -1505,6 +1505,53 @@ fn the_grid_snaps_through_the_zero_of_the_machine() {
     assert_eq!(h.work_axes().shown(h.snapped(Pt::new(31.0, 9.0))), Pt::new(30.0, 90.0));
 }
 
+/// With the secondary grid switched on, points and moved objects snap to its lines too, and still to those of the main grid.
+#[test]
+fn snapping_takes_the_lines_of_the_secondary_grid_when_it_is_on() {
+    use base_core::geom::Pt;
+    let mut h = Host::default();
+    (h.ed.grid, h.ed.snap) = (10.0, true);
+    h.ed.grid_prefs.minor_mm = 2.0;
+    let near = |a: Pt, x: f64, y: f64| assert!(a.dist(Pt::new(x, y)) < 1e-9, "{a:?}, not {x}, {y}");
+    near(h.snapped(Pt::new(13.2, 26.7)), 10.0, 30.0);
+    h.ed.grid_prefs.minor_on = true;
+    near(h.snapped(Pt::new(13.2, 26.7)), 14.0, 26.0);
+    // 3 mm does not divide 10 mm: the lines of both grids count.
+    h.ed.grid_prefs.minor_mm = 3.0;
+    assert_eq!([9.8, 11.4, 6.2].map(|v| h.ed.to_grid(v)), [10.0, 12.0, 6.0]);
+
+    // An object dragged with the mouse moves by steps of the secondary grid; without it by steps of the main one.
+    for (on, moved) in [(true, 14.0), (false, 10.0)] {
+        let mut h = Host::default();
+        (h.ed.grid, h.ed.snap, h.ed.snap_objects) = (10.0, true, false);
+        (h.ed.grid_prefs.minor_mm, h.ed.grid_prefs.minor_on) = (2.0, on);
+        let id = h.scene.add(0, Kind::Rect { w: 40.0, h: 40.0 }, Xf::translate(10.0, 10.0));
+        h.ed.sel = vec![id];
+        let ctx = egui::Context::default();
+        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+        let frame = |h: &mut Host, events: Vec<egui::Event>| {
+            let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
+                egui::CentralPanel::no_frame().show(ui, |ui| h.canvas(ui));
+            });
+            out.textures_delta.clear();
+        };
+        for _ in 0..3 {
+            frame(&mut h, vec![]);
+        }
+        let at = |h: &Host, x: f64| h.w2s(h.ed.canvas_origin, Pt::new(x, 30.0));
+        let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+        let (from, to) = (at(&h, 10.0), at(&h, 23.4));
+        frame(&mut h, vec![egui::Event::PointerMoved(from)]);
+        frame(&mut h, vec![button(from, true)]);
+        for k in 1..=4 {
+            frame(&mut h, vec![egui::Event::PointerMoved(from + (to - from) * (k as f32 / 4.0))]);
+        }
+        frame(&mut h, vec![button(to, false)]);
+        let x = h.scene.bounds_of(&[id]).unwrap().min.x;
+        assert!((x - 10.0 - moved).abs() < 1e-6, "secondary grid {on}: moved by {}", x - 10.0);
+    }
+}
+
 /// A click on the line of the selected object swaps its handles between resizing and turning / slanting, as a click on a handle
 /// does; a click on another object selects it.
 #[test]
