@@ -1739,3 +1739,6 @@
 1738|Seret untuk membulatkan sudut (Shift: langkah 1 mm). Klik dua kali: sudut tajam.
 1739|Jari-jari semua sudut; 0 membuatnya tajam kembali. Dapat diubah nanti. Teks menjadi kurva selama sudutnya bulat.
 1740|Sudut tajam
+1741|Layanan gambar meminta jeda setelah banyak permintaan. Berlanjut sendiri dalam {} dtk.
+1742|Beberapa gambar tidak dapat dimuat.
+1743|Coba lagi

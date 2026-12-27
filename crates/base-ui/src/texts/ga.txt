@@ -1739,3 +1739,6 @@
 1738|Tarraing chun na cúinní a chruinniú (Shift: céimeanna 1 mm). Déchliceáil: cúinní géara.
 1739|Ga na gcúinní uile; déanann 0 géar arís iad. Is féidir é a athrú níos déanaí. Déantar cuair de théacs fad is atá a chúinní cruinn.
 1740|Cúinní géara
+1741|Iarrann an tseirbhís pictiúr sos tar éis go leor iarratas. Leanann sé ar aghaidh leis féin i gceann {} s.
+1742|Níorbh fhéidir roinnt pictiúr a lódáil.
+1743|Bain triail eile as

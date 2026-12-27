@@ -1739,3 +1739,6 @@
 1738|Kaxkar biex iddawwar il-kantunieri (Shift: passi ta' 1 mm). Ikklikkja darbtejn: kantunieri jaqtgħu.
 1739|Ir-raġġ tal-kantunieri kollha; 0 jerġa' jagħmilhom jaqtgħu. Jista' jinbidel aktar tard. Test isir kurvi sakemm il-kantunieri tiegħu jkunu mdawra.
 1740|Kantunieri jaqtgħu
+1741|Is-servizz tal-istampi jitlob waqfa wara ħafna talbiet. Ikompli waħdu fi {} s.
+1742|Xi stampi ma setgħux jitgħabbew.
+1743|Erġa' pprova

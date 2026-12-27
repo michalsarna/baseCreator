@@ -1739,3 +1739,6 @@
 1738|Vilkite, kad suapvalintumėte kampus (Shift: 1 mm žingsniai). Dukart spustelėkite: aštrūs kampai.
 1739|Visų kampų spindulys; 0 vėl padaro juos aštrius. Jį galima vėliau pakeisti. Tekstas tampa kreivėmis, kol jo kampai suapvalinti.
 1740|Aštrūs kampai
+1741|Paveikslėlių paslauga po daugelio užklausų prašo pauzės. Ji tęsis pati po {} s.
+1742|Kai kurių paveikslėlių nepavyko įkelti.
+1743|Bandyti dar kartą

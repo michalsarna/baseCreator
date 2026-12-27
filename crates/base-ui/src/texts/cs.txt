@@ -1739,3 +1739,6 @@
 1738|Tažením zaoblíte rohy (Shift: po 1 mm). Dvojklik: ostré rohy.
 1739|Poloměr všech rohů; 0 je opět zostří. Lze jej později změnit. Text se změní na křivky, dokud má zaoblené rohy.
 1740|Ostré rohy
+1741|Služba s obrázky žádá po mnoha požadavcích o pauzu. Pokračuje sama za {} s.
+1742|Některé obrázky se nepodařilo načíst.
+1743|Zkusit znovu

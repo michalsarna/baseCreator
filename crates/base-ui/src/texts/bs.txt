@@ -1739,3 +1739,6 @@
 1738|Povucite da zaoblite uglove (Shift: koraci od 1 mm). Dvoklik: oštri uglovi.
 1739|Poluprečnik svih uglova; 0 ih ponovo čini oštrim. Može se kasnije promijeniti. Tekst postaje krive dok su mu uglovi zaobljeni.
 1740|Oštri uglovi
+1741|Servis za slike traži pauzu nakon mnogo zahtjeva. Nastavlja se sam za {} s.
+1742|Neke slike se nisu mogle učitati.
+1743|Pokušaj ponovo

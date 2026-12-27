@@ -1739,3 +1739,6 @@
 1738|Húzza a sarkok lekerekítéséhez (Shift: 1 mm-es lépések). Dupla kattintás: éles sarkok.
 1739|Az összes sarok sugara; a 0 ismét élessé teszi őket. Később módosítható. A szöveg görbékké válik, amíg a sarkai lekerekítettek.
 1740|Éles sarkok
+1741|A képszolgáltatás sok kérés után szünetet kér. {} s múlva magától folytatódik.
+1742|Néhány képet nem sikerült betölteni.
+1743|Újra

@@ -1739,3 +1739,6 @@
 1738|Velciet, lai noapaļotu stūrus (Shift: 1 mm soļi). Dubultklikšķis: asi stūri.
 1739|Visu stūru rādiuss; 0 atkal padara tos asus. To var vēlāk mainīt. Teksts kļūst par līknēm, kamēr tā stūri ir noapaļoti.
 1740|Asi stūri
+1741|Attēlu pakalpojums pēc daudziem pieprasījumiem lūdz pauzi. Tas turpinās pats pēc {} s.
+1742|Dažus attēlus neizdevās ielādēt.
+1743|Mēģināt vēlreiz

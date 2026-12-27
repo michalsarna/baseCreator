@@ -1739,3 +1739,6 @@
 1738|Arraste para arredondar os cantos (Shift: passos de 1 mm). Duplo clique: cantos vivos.
 1739|O raio de todos os cantos; 0 volta a deixá-los vivos. Pode ser alterado mais tarde. Um texto passa a curvas enquanto os seus cantos estiverem arredondados.
 1740|Cantos vivos
+1741|O serviço de imagens pede uma pausa após muitos pedidos. Continua sozinho dentro de {} s.
+1742|Não foi possível carregar algumas imagens.
+1743|Tentar novamente

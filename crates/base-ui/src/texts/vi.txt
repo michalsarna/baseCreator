@@ -1739,3 +1739,6 @@
 1738|Kéo để bo tròn các góc (Shift: bước 1 mm). Nhấp đúp: góc nhọn.
 1739|Bán kính của mọi góc; 0 làm chúng nhọn trở lại. Có thể đổi sau. Văn bản trở thành đường cong khi các góc của nó được bo tròn.
 1740|Góc nhọn
+1741|Dịch vụ hình ảnh yêu cầu tạm dừng sau nhiều yêu cầu. Sẽ tự tiếp tục sau {} giây.
+1742|Không tải được một số hình ảnh.
+1743|Thử lại

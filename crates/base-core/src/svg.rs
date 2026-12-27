@@ -133,7 +133,8 @@ fn walk(g: &usvg::Group, out: &mut Vec<Outline>) {
                 let t = p.abs_transform();
                 let xf = Xf { a: t.sx as f64, b: t.ky as f64, c: t.kx as f64, d: t.sy as f64, e: t.tx as f64, f: t.ty as f64 }
                     .then(Xf::scale(PX_TO_MM, PX_TO_MM));
-                let polys = contours(p.data(), &xf);
+                // A fill has no open lines; a line that is drawn as well stays as it is drawn.
+                let polys = contours(p.data(), &xf, p.fill().is_some() && p.stroke().is_none());
                 if polys.is_empty() {
                     continue;
                 }
@@ -152,14 +153,17 @@ fn walk(g: &usvg::Group, out: &mut Vec<Outline>) {
     }
 }
 
-/// Convert an SVG path into editable Bézier contours (curves are kept, not flattened).
-fn contours(path: &usvg::tiny_skia_path::Path, xf: &Xf) -> Vec<Contour> {
+/// Convert an SVG path into editable Bézier contours (curves are kept, not flattened). `filled`: every one is closed, also when the file
+/// does not say so (a fill goes straight from the end to the start). Others are closed when they end where they start.
+fn contours(path: &usvg::tiny_skia_path::Path, xf: &Xf, filled: bool) -> Vec<Contour> {
     let tp = |p: usvg::tiny_skia_path::Point| xf.apply(Pt::new(p.x as f64, p.y as f64));
     let mut out: Vec<Contour> = vec![];
     let mut cur: Vec<Node> = vec![];
     let finish = |cur: &mut Vec<Node>, closed: bool, out: &mut Vec<Contour>| {
         let mut nodes = std::mem::take(cur);
-        if closed && nodes.len() > 2 && nodes[0].p.dist(nodes[nodes.len() - 1].p) < 1e-6 {
+        let meet = nodes.len() > 2 && nodes[0].p.dist(nodes[nodes.len() - 1].p) < crate::bezier::ENDS_MEET;
+        let closed = closed || meet || (filled && nodes.len() > 2);
+        if closed && meet {
             let last = nodes.pop().unwrap_or(nodes[0]);
             nodes[0].hin = last.hin;
         }
@@ -235,6 +239,20 @@ mod tests {
         assert_eq!(by_colour.shapes.iter().map(|s| s.layer).collect::<Vec<_>>(), [1, 2]);
         let by_layers = into_scene(vec![outline(green, Some("B")), outline(red, Some("A")), outline(red, None)], true);
         assert_eq!(by_layers.shapes.iter().map(|s| s.layer).collect::<Vec<_>>(), [0, 1, 1], "first layer of the file on the first layer; no layer: by colour");
+    }
+
+    #[test]
+    fn a_fill_is_closed_also_when_the_file_does_not_say_so() {
+        // "power" of Material Design Icons: the ring ends where it starts, the bar lacks its last side; neither has a Z.
+        let d = "m16.56 5.44l-1.45 1.45A5.97 5.97 0 0 1 18 12a6 6 0 0 1-6 6a6 6 0 0 1-6-6c0-2.17 1.16-4.06 2.88-5.12L7.44 5.44A7.96 7.96 0 0 0 4 12a8 8 0 0 0 8 8a8 8 0 0 0 8-8c0-2.72-1.36-5.12-3.44-6.56M13 3h-2v10h2";
+        let read = |look: &str| parse(format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path {look} d="{d}"/></svg>"#).as_bytes()).unwrap().remove(0).contours;
+        let filled = read("");
+        assert!(filled.len() == 2 && filled.iter().all(|c| c.closed) && filled[1].nodes.len() == 4);
+        assert!(filled[0].nodes[0].p.dist(filled[0].nodes.last().unwrap().p) > 0.1, "the start is there once");
+        // A drawn line is closed only when it comes round.
+        for look in [r#"fill="none" stroke="black""#, r#"stroke="black""#] {
+            assert_eq!(read(look).iter().map(|c| c.closed).collect::<Vec<_>>(), [true, false]);
+        }
     }
 
     #[test]

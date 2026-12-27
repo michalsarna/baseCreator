@@ -1739,3 +1739,6 @@
 1738|Köşeleri yuvarlatmak için sürükleyin (Shift: 1 mm adımlar). Çift tıklama: keskin köşeler.
 1739|Tüm köşelerin yarıçapı; 0 onları yeniden keskin yapar. Daha sonra değiştirilebilir. Köşeleri yuvarlak olduğu sürece metin eğrilere dönüşür.
 1740|Keskin köşeler
+1741|Resim hizmeti çok sayıda istekten sonra ara istiyor. {} sn sonra kendiliğinden devam eder.
+1742|Bazı resimler yüklenemedi.
+1743|Yeniden dene

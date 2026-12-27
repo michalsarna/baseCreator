@@ -1739,3 +1739,6 @@
 1738	Drag to round the corners (Shift: steps of 1 mm). Double-click: sharp corners.
 1739	The radius of all corners; 0 makes them sharp again. It can be changed later. A text becomes curves while its corners are round.
 1740	Sharp corners
+1741	The picture service wants a pause after many requests. It goes on by itself in {} s.
+1742	Some pictures could not be loaded.
+1743	Try again

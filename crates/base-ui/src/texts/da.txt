@@ -1739,3 +1739,6 @@
 1738|Træk for at afrunde hjørnerne (Skift: trin på 1 mm). Dobbeltklik: skarpe hjørner.
 1739|Radius for alle hjørner; 0 gør dem skarpe igen. Den kan ændres senere. En tekst bliver til kurver, så længe dens hjørner er runde.
 1740|Skarpe hjørner
+1741|Billedtjenesten beder om en pause efter mange forespørgsler. Den fortsætter selv om {} s.
+1742|Nogle billeder kunne ikke hentes.
+1743|Prøv igen

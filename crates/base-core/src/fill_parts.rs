@@ -101,6 +101,22 @@ mod tests {
         s.add(0, Kind::Path(vec![Polyline::new(p, true)]), Xf::IDENTITY)
     }
 
+    /// A path that ends where it starts but is not marked as closed (from a file, or drawn by hand) is filled; one with a gap is not.
+    #[test]
+    fn a_path_that_looks_closed_is_filled() {
+        let path = |end: f64| {
+            let mut c = crate::bezier::Contour::rect(10.0, 10.0);
+            c.nodes.push(crate::bezier::Node::corner(Pt::new(0.0, end)));
+            c.closed = false;
+            let mut s = Scene::default();
+            s.add(0, Kind::Bezier(vec![c]), Xf::scale(5.0, 5.0));
+            let view = Rect { min: Pt::new(-1.0, -1.0), max: Pt::new(99.0, 99.0) };
+            [s.shapes[0].polys(), s.shapes[0].polys_in_view(0.01, &view)].map(|p| (p[0].closed, p[0].pts.len()))
+        };
+        assert_eq!(path(0.0), [(true, 4); 2]);
+        assert_eq!(path(0.1), [(false, 5); 2]);
+    }
+
     #[test]
     fn a_hole_of_a_group_goes_with_its_outline() {
         let mut s = Scene::default();

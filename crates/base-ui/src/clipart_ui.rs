@@ -1,6 +1,6 @@
 //! The clipart gallery: a side-panel tab with the pictures shipped with the program (blue dot) and those
 //! you saved or downloaded (green dot), sorted into categories, plus a window to search the internet for more.
-use crate::clip_net::{ClipNet, Reply, Req};
+use crate::clip_net::{ClipNet, NetError, Reply, Req};
 use crate::editor::EditorHost;
 use crate::i18n::{tr, trf};
 use crate::theme;
@@ -25,6 +25,8 @@ pub fn tab_label() -> &'static str {
 
 pub const BLUE: Color32 = Color32::from_rgb(0x3b, 0x82, 0xd8);
 pub const GREEN: Color32 = Color32::from_rgb(0x2e, 0xa0, 0x4f);
+/// The author has to be named, or something needs attention.
+const ORANGE: Color32 = Color32::from_rgb(0xe0, 0x90, 0x20);
 const TILE: f32 = 70.0;
 
 pub enum ClipDialog {
@@ -156,8 +158,17 @@ fn light_tile(ui: &mut egui::Ui, size: f32) -> (egui::Rect, egui::Response) {
 pub struct OnlineDlg {
     pub query: String,
     pub hits: Vec<Hit>,
+    /// The pictures that came, by [`Hit::key`]; kept for the next searches, so nothing is asked for twice.
     pub thumbs: HashMap<String, Arc<[u8]>>,
+    /// Those asked for and not here yet, and those that could not be had.
     requested: HashSet<String>,
+    failed: HashSet<String>,
+    /// Those on the screen without a picture, to be asked for in the next frame.
+    wanted: Vec<usize>,
+    /// The service wants no requests until then; what was asked for goes on after it.
+    pause: Option<std::time::Instant>,
+    /// The search has to be sent again after the pause.
+    search_again: bool,
     pub sel: Option<usize>,
     pub name: String,
     pub choice: String,
@@ -179,6 +190,10 @@ impl OnlineDlg {
             hits: vec![],
             thumbs: HashMap::new(),
             requested: HashSet::new(),
+            failed: HashSet::new(),
+            wanted: vec![],
+            pause: None,
+            search_again: false,
             sel: None,
             name: String::new(),
             choice: DEFAULT_CATEGORY.to_string(),
@@ -191,6 +206,142 @@ impl OnlineDlg {
             net: ClipNet::spawn(ctx.clone(), base),
         }
     }
+
+    /// Search for `query`.
+    fn search(&mut self) {
+        self.busy = true;
+        self.search_again = false;
+        self.status = tr("Searching…").to_string();
+        self.sent_query = self.query.trim().to_string();
+        self.net.send(Req::Search { query: self.sent_query.clone() });
+    }
+
+    /// Take the answers that came. Returns the picture downloaded from an address: the address, the name and the category to save it with.
+    #[allow(clippy::type_complexity)]
+    fn receive(&mut self) -> Option<(String, String, String, Result<Vec<u8>, String>)> {
+        while let Ok(r) = self.net.rx.try_recv() {
+            match r {
+                Reply::Hits { query, .. } if query != self.sent_query => {}
+                Reply::Hits { result, .. } => {
+                    self.busy = false;
+                    match result {
+                        Ok(h) => {
+                            self.status = if h.is_empty() { tr("Nothing found.").to_string() } else { trf("{} pictures found", &[&h.len()]) };
+                            self.hits = h;
+                            self.failed.clear();
+                            self.wanted.clear();
+                            self.sel = None;
+                        }
+                        Err(NetError::Pause(until)) => (self.pause, self.search_again, self.busy) = (Some(until), true, true),
+                        Err(e) => self.status = trf("Search failed: {}", &[&e]),
+                    }
+                }
+                Reply::Set { prefix, names, result } => self.take_set(&prefix, &names, result),
+                Reply::Svg { key, result } => {
+                    if let Some((url, name, cat)) = self.pending_url.take_if(|p| p.0 == key) {
+                        self.busy = false;
+                        return Some((url, name, cat, result.map_err(|e| e.to_string())));
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    /// The seconds of the pause that are left.
+    fn pause_left(&self) -> Option<u64> {
+        let left = self.pause?.checked_duration_since(std::time::Instant::now())?;
+        Some(left.as_secs() + 1)
+    }
+
+    /// Ask for the pictures that are wanted: those of one icon set in one request, with the others of that set that were found.
+    fn ask_for_thumbs(&mut self) {
+        if self.pause_left().is_some() {
+            return;
+        }
+        self.pause = None;
+        if std::mem::take(&mut self.search_again) {
+            self.net.send(Req::Search { query: self.sent_query.clone() });
+        }
+        let mut sets: Vec<&str> = vec![];
+        for h in self.wanted.iter().filter_map(|i| self.hits.get(*i)) {
+            if !sets.contains(&h.prefix.as_str()) {
+                sets.push(&h.prefix);
+            }
+        }
+        for prefix in sets {
+            let mut names = vec![];
+            for h in self.hits.iter().filter(|h| h.prefix == prefix) {
+                let key = h.key();
+                if !self.thumbs.contains_key(&key) && !self.failed.contains(&key) && self.requested.insert(key) {
+                    names.push(h.name.clone());
+                }
+            }
+            if !names.is_empty() {
+                self.net.send(Req::Set { prefix: prefix.to_string(), names });
+            }
+        }
+        self.wanted.clear();
+    }
+
+    /// The pictures of one set came, or not.
+    fn take_set(&mut self, prefix: &str, names: &[String], result: Result<Vec<(String, Vec<u8>)>, NetError>) {
+        let key = |n: &str| format!("{prefix}:{n}");
+        for n in names {
+            self.requested.remove(&key(n));
+        }
+        match result {
+            // Asked for again after it: they are still on the screen without a picture.
+            Err(NetError::Pause(until)) => self.pause = Some(until),
+            Err(NetError::Other(_)) => self.failed.extend(names.iter().map(|n| key(n))),
+            Ok(got) => {
+                self.failed.extend(names.iter().filter(|n| !got.iter().any(|(g, _)| g == *n)).map(|n| key(n)));
+                self.thumbs.extend(got.into_iter().map(|(n, svg)| (key(&n), Arc::from(svg.into_boxed_slice()))));
+            }
+        }
+    }
+}
+
+/// The pictures that were found, in rows. Those on the screen that are not here yet are noted in `wanted`. Returns where each one is.
+fn online_tiles(ui: &mut egui::Ui, o: &mut OnlineDlg, waits: bool) -> Vec<egui::Rect> {
+    let mut places = vec![];
+    // Only those of this frame.
+    o.wanted.clear();
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = egui::vec2(5.0, 5.0);
+        for (i, h) in o.hits.iter().enumerate() {
+            let (rect, resp) = light_tile(ui, TILE);
+            places.push(rect);
+            if let Some(b) = o.thumbs.get(&h.key()) {
+                egui::Image::from_bytes(format!("bytes://clip/o/{}.svg", h.key()), egui::load::Bytes::Shared(b.clone())).fit_to_exact_size(egui::vec2(TILE - 16.0, TILE - 16.0)).tint(Color32::BLACK).paint_at(ui, rect.shrink(8.0));
+            } else if ui.is_rect_visible(rect) {
+                // Painted, not placed: a widget of its own would move the tiles after it.
+                let mark = egui::Rect::from_center_size(rect.center(), egui::vec2(18.0, 18.0));
+                let dim = Color32::from_gray(0x90);
+                if o.failed.contains(&h.key()) {
+                    crate::icons::paint(ui, mark, "x", dim);
+                } else {
+                    o.wanted.push(i);
+                    if waits {
+                        crate::icons::paint(ui, mark, "pause", dim);
+                    } else {
+                        egui::Spinner::new().color(dim).paint_at(ui, mark);
+                    }
+                }
+            }
+            if !h.needs_no_credit() {
+                ui.painter().circle_filled(rect.right_top() + egui::vec2(-9.0, 9.0), 4.5, ORANGE);
+            }
+            if o.sel == Some(i) {
+                ui.painter().rect_stroke(rect, 6.0, egui::Stroke::new(2.5, theme::accent()), egui::StrokeKind::Inside);
+            }
+            if resp.on_hover_text(format!("{} · {} · {}", h.name, h.set_name, h.license_title)).clicked() {
+                o.sel = Some(i);
+                o.name = h.name.replace(['-', '_'], " ");
+            }
+        }
+    });
+    places
 }
 
 /// The clipart gallery. The application keeps a `ClipState` and says where it is.
@@ -503,48 +654,20 @@ pub trait ClipGallery: ClipHost {
 
     fn online_clipart_window(&mut self, ctx: &egui::Context) {
         let Some(mut o) = self.clip_mut().online.take() else { return };
-        // Answers from the network.
-        while let Ok(r) = o.net.rx.try_recv() {
-            match r {
-                Reply::Hits { query, result } => {
-                    if query != o.sent_query {
-                        continue;
-                    }
-                    o.busy = false;
-                    match result {
-                        Ok(h) => {
-                            o.status = if h.is_empty() { tr("Nothing found.").to_string() } else { trf("{} pictures found", &[&h.len()]) };
-                            o.hits = h;
-                            o.thumbs.clear();
-                            o.requested.clear();
-                            o.sel = None;
-                        }
-                        Err(e) => o.status = trf("Search failed: {}", &[&e]),
-                    }
-                }
-                Reply::Svg { key, result } => {
-                    if let Some(url) = key.strip_prefix("url:") {
-                        if let Some((u, name, cat)) = o.pending_url.take().filter(|p| p.0 == url) {
-                            o.busy = false;
-                            let saved = result.and_then(|b| base_core::clipart::normalize_svg(&String::from_utf8_lossy(&b)).and_then(|s| self.clip_mut().lib.add(&s, &name, &cat, &u, "", "")));
-                            o.status = match saved {
-                                Ok(_) => trf("Saved {} in {}", &[&name, &tr_owned(&cat)]),
-                                Err(e) => trf("Download failed: {}", &[&e]),
-                            };
-                            self.clip_mut().reload();
-                        }
-                    } else if let Ok(b) = result {
-                        o.thumbs.insert(key, Arc::from(b.into_boxed_slice()));
-                    }
-                }
-            }
+        // Answers from the network; a picture from an address is saved at once.
+        if let Some((url, name, cat, bytes)) = o.receive() {
+            let saved = bytes.and_then(|b| base_core::clipart::normalize_svg(&String::from_utf8_lossy(&b)).and_then(|s| self.clip_mut().lib.add(&s, &name, &cat, &url, "", "")));
+            o.status = match saved {
+                Ok(_) => trf("Saved {} in {}", &[&name, &tr_owned(&cat)]),
+                Err(e) => trf("Download failed: {}", &[&e]),
+            };
+            self.clip_mut().reload();
         }
-        // Ask for the thumbnails of new results.
-        for h in &o.hits {
-            let key = h.key();
-            if o.requested.insert(key.clone()) {
-                o.net.send(Req::Fetch { key, url: h.svg_url(o.net.base()) });
-            }
+        // Ask for the thumbnails that were on the screen without a picture.
+        o.ask_for_thumbs();
+        let waits = o.pause_left();
+        if waits.is_some() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(500));
         }
         let mut open = true;
         let cats = self.clip_mut().user_categories();
@@ -563,29 +686,19 @@ pub trait ClipGallery: ClipHost {
             if !o.status.is_empty() {
                 ui.label(RichText::new(&o.status).color(theme::text_dim()));
             }
-            ui.separator();
-            egui::ScrollArea::vertical().max_height(300.0).auto_shrink([false, false]).show(ui, |ui| {
-                ui.horizontal_wrapped(|ui| {
-                    ui.spacing_mut().item_spacing = egui::vec2(5.0, 5.0);
-                    for (i, h) in o.hits.iter().enumerate() {
-                        let (rect, resp) = light_tile(ui, TILE);
-                        if let Some(b) = o.thumbs.get(&h.key()) {
-                            egui::Image::from_bytes(format!("bytes://clip/o/{}.svg", h.key()), egui::load::Bytes::Shared(b.clone())).fit_to_exact_size(egui::vec2(TILE - 16.0, TILE - 16.0)).tint(Color32::BLACK).paint_at(ui, rect.shrink(8.0));
-                        } else {
-                            ui.put(egui::Rect::from_center_size(rect.center(), egui::vec2(16.0, 16.0)), egui::Spinner::new());
-                        }
-                        if !h.needs_no_credit() {
-                            ui.painter().circle_filled(rect.right_top() + egui::vec2(-9.0, 9.0), 4.5, Color32::from_rgb(0xe0, 0x90, 0x20));
-                        }
-                        if o.sel == Some(i) {
-                            ui.painter().rect_stroke(rect, 6.0, egui::Stroke::new(2.5, theme::accent()), egui::StrokeKind::Inside);
-                        }
-                        if resp.on_hover_text(format!("{} · {} · {}", h.name, h.set_name, h.license_title)).clicked() {
-                            o.sel = Some(i);
-                            o.name = h.name.replace(['-', '_'], " ");
-                        }
+            if let Some(secs) = waits {
+                ui.label(RichText::new(trf("The picture service wants a pause after many requests. It goes on by itself in {} s.", &[&secs])).color(ORANGE));
+            } else if o.hits.iter().any(|h| o.failed.contains(&h.key())) {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(tr("Some pictures could not be loaded.")).color(ORANGE));
+                    if ui.button(tr("Try again")).clicked() {
+                        o.failed.clear();
                     }
                 });
+            }
+            ui.separator();
+            egui::ScrollArea::vertical().max_height(300.0).auto_shrink([false, false]).show(ui, |ui| {
+                online_tiles(ui, &mut o, waits.is_some());
             });
             ui.separator();
             if let Some(h) = o.sel.and_then(|i| o.hits.get(i)).cloned() {
@@ -606,7 +719,7 @@ pub trait ClipGallery: ClipHost {
                         if h.needs_no_credit() {
                             ui.label(RichText::new(tr("no credit needed")).color(GREEN));
                         } else {
-                            ui.label(RichText::new(tr("credit the author")).color(Color32::from_rgb(0xe0, 0x90, 0x20)));
+                            ui.label(RichText::new(tr("credit the author")).color(ORANGE));
                         }
                     });
                     ui.end_row();
@@ -640,10 +753,7 @@ pub trait ClipGallery: ClipHost {
         let new_cat = o.new_cat.trim().to_string();
         let target_cat = if new_cat.is_empty() { o.choice.clone() } else { new_cat };
         if search {
-            o.busy = true;
-            o.status = tr("Searching…").to_string();
-            o.sent_query = o.query.trim().to_string();
-            o.net.send(Req::Search { query: o.sent_query.clone() });
+            o.search();
         }
         if save_hit {
             if let (Some(h), Some(bytes)) = (o.sel.and_then(|i| o.hits.get(i)).cloned(), o.sel.and_then(|i| o.hits.get(i)).and_then(|h| o.thumbs.get(&h.key())).cloned()) {
@@ -664,7 +774,7 @@ pub trait ClipGallery: ClipHost {
             o.busy = true;
             o.status = tr("Downloading…").to_string();
             o.pending_url = Some((url.clone(), name, target_cat));
-            o.net.send(Req::Fetch { key: format!("url:{url}"), url });
+            o.net.send(Req::Fetch { key: url.clone(), url });
         }
         if open {
             self.clip_mut().online = Some(o);
@@ -680,6 +790,90 @@ mod tests {
     use base_core::scene::Scene;
     use std::collections::HashSet;
 
+    /// A picture service that counts the requests. It refuses the search for `busy` once with a pause of a second.
+    fn service() -> (String, Arc<std::sync::Mutex<Vec<String>>>) {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://127.0.0.1:{}", listener.local_addr().unwrap().port());
+        let asked: Arc<std::sync::Mutex<Vec<String>>> = Arc::default();
+        let log = asked.clone();
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let Ok(mut s) = stream else { continue };
+                let mut buf = [0u8; 4096];
+                let n = s.read(&mut buf).unwrap_or(0);
+                let path = String::from_utf8_lossy(&buf[..n]).split(' ').nth(1).unwrap_or("").to_string();
+                let first = !log.lock().unwrap().contains(&path);
+                log.lock().unwrap().push(path.clone());
+                let (status, body) = match path.split_once(".json?icons=") {
+                    // "lost" is a set that cannot be had.
+                    Some(("/lost", _)) => ("500 Oops", String::new()),
+                    Some((_, names)) => {
+                        let icons: Vec<String> = names.split(',').map(|n| format!(r#""{n}":{{"body":"<path d=\"M2,2L22,2L22,22Z\"/>"}}"#)).collect();
+                        ("200 OK", format!(r#"{{"width":24,"height":24,"icons":{{{}}}}}"#, icons.join(",")))
+                    }
+                    None if path.contains("busy") && first => ("429 Too Many Requests\r\nRetry-After: 1", String::new()),
+                    None => {
+                        let icons: Vec<String> = (0..64).map(|i| format!(r#""{}:p{i}""#, ["one", "two", "lost"][if i < 30 { 0 } else if i < 60 { 1 } else { 2 }])).collect();
+                        ("200 OK", format!(r#"{{"icons":[{}]}}"#, icons.join(",")))
+                    }
+                };
+                let _ = write!(s, "HTTP/1.0 {status}\r\nContent-Length: {}\r\n\r\n{body}", body.len());
+            }
+        });
+        (base, asked)
+    }
+
+    /// One search is a handful of requests, the next one asks only for what is new, a set that fails is not asked for again by itself, and
+    /// the tiles stand in rows also while they wait for their pictures.
+    #[test]
+    fn thumbnails_are_asked_for_by_set_and_only_once() {
+        let (base, asked) = service();
+        let ctx = egui::Context::default();
+        let mut o = OnlineDlg::new(&ctx, &base);
+        let frame = |o: &mut OnlineDlg| {
+            o.receive();
+            o.ask_for_thumbs();
+            let waits = o.pause_left().is_some();
+            let mut places = vec![];
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 1200.0))), ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| places = online_tiles(ui, o, waits));
+            out.textures_delta.clear();
+            places
+        };
+        let until = |o: &mut OnlineDlg, done: &dyn Fn(&OnlineDlg) -> bool| {
+            let start = std::time::Instant::now();
+            while !done(o) {
+                assert!(start.elapsed().as_secs() < 10, "{:?}", asked.lock().unwrap());
+                frame(o);
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+        };
+        o.query = "power".into();
+        o.search();
+        until(&mut o, &|o| o.hits.len() == 64);
+        let rows = |p: &[egui::Rect]| p.chunks(5).all(|r| r.iter().all(|t| t.min.y == r[0].min.y));
+        assert!(rows(&frame(&mut o)), "in rows while they are loading");
+        until(&mut o, &|o| o.thumbs.len() == 60 && o.failed.len() == 4);
+        assert!(rows(&frame(&mut o)));
+        assert_eq!(asked.lock().unwrap().len(), 4, "the search and three sets: {:?}", asked.lock().unwrap());
+        // The same pictures again: only the search, and once more the set that failed.
+        o.query = "power on".into();
+        o.search();
+        until(&mut o, &|o| !o.busy && o.failed.len() == 4 && o.requested.is_empty());
+        for _ in 0..5 {
+            frame(&mut o);
+        }
+        assert_eq!(asked.lock().unwrap().len(), 6, "{:?}", asked.lock().unwrap());
+        // The service wants a pause: the search is sent again after it, by itself.
+        o.query = "busy".into();
+        o.search();
+        until(&mut o, &|o| o.pause_left().is_some());
+        assert!(o.busy);
+        until(&mut o, &|o| !o.busy);
+        assert_eq!(asked.lock().unwrap().iter().filter(|p| p.contains("busy")).count(), 2);
+    }
+
     #[test]
     fn every_shipped_picture_places_cleanly() {
         assert!(BUILTIN_CLIPART.len() >= 300, "{} pictures", BUILTIN_CLIPART.len());
@@ -689,6 +883,8 @@ mod tests {
             let mut d = Scene::default();
             let ids = base_core::clipart::import_clip(svg, &mut d, 2, 40.0, Pt::new(100.0, 100.0)).unwrap_or_else(|e| panic!("{cat}/{name}: {e}"));
             assert!(!ids.is_empty(), "{cat}/{name}");
+            // One line each, and several are one group.
+            assert!(d.shapes.iter().all(|s| s.polys().len() == 1 && s.polys()[0].closed && s.group.is_some() == (ids.len() > 1) && s.group == d.shapes[0].group), "{cat}/{name}");
         }
     }
 }
