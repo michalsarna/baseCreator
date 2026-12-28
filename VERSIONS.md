@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v4.0.4
+
+- **The connection over USB is not lost any more when a line takes a moment to go out** (Windows): a line had only 5 ms to be handed to the port; when the driver needed longer, the program took it for a lost connection, connected again and the job was gone. Now a line has up to 3 seconds. When a connection really is lost, the console says why.
+
 ## v4.0.3
 
 - **The sizes in the product preview are exact for small products**: under 30 cm they are written with the millimetres (a mug is 8.2 cm wide, not 8 cm).
