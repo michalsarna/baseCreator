@@ -1742,3 +1742,5 @@
 1741|Bildtjänsten ber om en paus efter många förfrågningar. Den fortsätter själv om {} s.
 1742|Vissa bilder kunde inte läsas in.
 1743|Försök igen
+1744|Spegelbild
+1745|Visar objekten vända från vänster till höger: en ritning som skurits spegelvänd läses rätt på produkten

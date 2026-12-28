@@ -1742,3 +1742,5 @@
 1741|Služba s obrázkami žiada po mnohých požiadavkách o prestávku. Pokračuje sama o {} s.
 1742|Niektoré obrázky sa nepodarilo načítať.
 1743|Skúsiť znova
+1744|Zrkadlový obraz
+1745|Zobrazí objekty prevrátené zľava doprava: kresba vyrezaná zrkadlovo sa na výrobku číta správne

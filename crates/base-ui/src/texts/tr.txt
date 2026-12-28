@@ -1742,3 +1742,5 @@
 1741|Resim hizmeti çok sayıda istekten sonra ara istiyor. {} sn sonra kendiliğinden devam eder.
 1742|Bazı resimler yüklenemedi.
 1743|Yeniden dene
+1744|Ayna görüntüsü
+1745|Nesneleri soldan sağa çevrilmiş gösterir: ayna görüntüsü olarak kesilen çizim ürünün üzerinde doğru okunur

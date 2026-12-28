@@ -1742,3 +1742,5 @@
 1741|De afbeeldingendienst vraagt na veel verzoeken om een pauze. Hij gaat vanzelf verder over {} s.
 1742|Sommige afbeeldingen konden niet worden geladen.
 1743|Opnieuw proberen
+1744|Spiegelbeeld
+1745|Toont de objecten van links naar rechts omgedraaid: een tekening die gespiegeld is gesneden, is goed leesbaar op het product

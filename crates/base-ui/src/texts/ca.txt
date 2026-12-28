@@ -1742,3 +1742,5 @@
 1741|El servei d'imatges demana una pausa després de moltes peticions. Continua sol d'aquí a {} s.
 1742|Algunes imatges no s'han pogut carregar.
 1743|Torna-ho a provar
+1744|Imatge reflectida
+1745|Mostra els objectes girats d'esquerra a dreta: un dibuix tallat en mirall es llegeix bé sobre el producte

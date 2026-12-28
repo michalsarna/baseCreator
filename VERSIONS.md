@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v4.0.2
+
+- **Mirror image in the product preview** (the plugin *T-shirts and hoodies*): the objects are shown turned over left to right, as a drawing cut mirrored for a heat press comes out on the garment. It is on in a new preview and can be switched off in the left column. In a project whose preview was arranged before, it is off, so the arrangement stays as it was.
+
 ## v4.0.1
 
 - **Snap to grid takes the secondary grid too**: when it is switched on, objects, nodes and drawn points jump to the nearest line of either grid, not only of the main one. It works at every zoom, also where the secondary grid is not drawn (200 % and less).

@@ -1742,3 +1742,5 @@
 1741	The picture service wants a pause after many requests. It goes on by itself in {} s.
 1742	Some pictures could not be loaded.
 1743	Try again
+1744	Mirror image
+1745	Shows the objects turned over left to right: a drawing cut mirrored reads right on the product

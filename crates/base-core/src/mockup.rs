@@ -245,13 +245,17 @@ pub struct MockupState {
     /// The colour of objects that have none of their own; none: black or white, whichever shows on the product.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ink: Option<String>,
+    /// The objects turned over left to right, as a drawing cut mirrored (for a heat press) comes out on the product. On in a new
+    /// preview; a section saved before there was this choice stays as it was arranged.
+    #[serde(default)]
+    pub mirror: bool,
     #[serde(default)]
     pub objects: BTreeMap<String, Placed>,
 }
 
 impl MockupState {
     pub fn new(mockup: &str) -> MockupState {
-        MockupState { mockup: mockup.to_string(), values: Default::default(), colour: white(), ink: None, objects: BTreeMap::new() }
+        MockupState { mockup: mockup.to_string(), values: Default::default(), colour: white(), ink: None, mirror: true, objects: BTreeMap::new() }
     }
 
     pub fn product_colour(&self) -> Rgba {
@@ -264,8 +268,34 @@ impl MockupState {
         own.or_else(|| self.ink.as_deref().and_then(parse_colour)).unwrap_or_else(|| ink_for(self.product_colour()))
     }
 
-    /// Objects that are new in the drawing are put on the first panel, as they lie on the work area to one another, their middle
-    /// at its anchor; objects that are gone from the drawing are forgotten. True when something changed.
+    /// Turn the mirror image on or off. The objects of a panel are turned over together, about their common middle: a word made of
+    /// separate letters still reads, and the whole stays where it was put.
+    pub fn set_mirror(&mut self, on: bool, objs: &[Obj]) {
+        if self.mirror == on {
+            return;
+        }
+        let mirror = self.mirror;
+        let mut spans: BTreeMap<String, (f64, f64)> = BTreeMap::new();
+        for (o, p) in objs.iter().filter_map(|o| self.objects.get(&o.key).map(|p| (o, p))) {
+            let xf = object_xf(&o.bounds, p, Pt::new(0.0, 0.0), mirror);
+            let (a, b) = (o.bounds.min, o.bounds.max);
+            for q in [a, Pt::new(b.x, a.y), b, Pt::new(a.x, b.y)] {
+                let x = xf.apply(q).x;
+                let s = spans.entry(p.panel.clone()).or_insert((x, x));
+                *s = (s.0.min(x), s.1.max(x));
+            }
+        }
+        for p in self.objects.values_mut() {
+            if let Some((lo, hi)) = spans.get(&p.panel) {
+                p.dx = lo + hi - p.dx;
+                p.angle = -p.angle;
+            }
+        }
+        self.mirror = on;
+    }
+
+    /// Objects that are new in the drawing are put on the first panel, as they lie on the work area to one another (in the mirror
+    /// image: turned over), their middle at its anchor; objects that are gone from the drawing are forgotten. True when something changed.
     pub fn follow(&mut self, objs: &[Obj], mockup: &Mockup) -> bool {
         let before = self.objects.len();
         self.objects.retain(|k, _| objs.iter().any(|o| o.key == *k));
@@ -276,7 +306,8 @@ impl MockupState {
         let c = all.center();
         for o in new {
             let m = o.bounds.center();
-            self.objects.insert(o.key.clone(), Placed { panel: first.id.clone(), dx: m.x - c.x, dy: m.y - c.y, scale: 1.0, angle: 0.0, colour: None });
+            let dx = if self.mirror { c.x - m.x } else { m.x - c.x };
+            self.objects.insert(o.key.clone(), Placed { panel: first.id.clone(), dx, dy: m.y - c.y, scale: 1.0, angle: 0.0, colour: None });
             changed = true;
         }
         changed
@@ -284,11 +315,11 @@ impl MockupState {
 }
 
 /// The transform from the place of an object on the work area to the picture of its panel: its middle goes to the anchor plus the
-/// offset, scaled and turned about it.
-pub fn object_xf(bounds: &Rect, p: &Placed, anchor: Pt) -> Xf {
+/// offset, turned over left to right (`mirror`), scaled and turned about it.
+pub fn object_xf(bounds: &Rect, p: &Placed, anchor: Pt, mirror: bool) -> Xf {
     let m = bounds.center();
     let s = p.scale.clamp(MIN_SCALE, MAX_SCALE);
-    Xf::translate(-m.x, -m.y).then(Xf::scale(s, s)).then(Xf::rotate(p.angle.to_radians())).then(Xf::translate(anchor.x + p.dx, anchor.y + p.dy))
+    Xf::translate(-m.x, -m.y).then(Xf::scale(if mirror { -s } else { s }, s)).then(Xf::rotate(p.angle.to_radians())).then(Xf::translate(anchor.x + p.dx, anchor.y + p.dy))
 }
 
 #[cfg(test)]
@@ -338,7 +369,7 @@ mod tests {
         let a = scene.add(0, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(0.0, 0.0));
         let b = scene.add(0, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(30.0, 0.0));
         let m = Mockup { panels: vec![panel("front", 200.0)], warnings: vec![] };
-        let mut st = MockupState::new("p/m");
+        let mut st = MockupState { mirror: false, ..MockupState::new("p/m") };
         assert!(st.follow(&objects(&scene), &m));
         let (pa, pb) = (&st.objects[&format!("s{a}")], &st.objects[&format!("s{b}")]);
         assert_eq!((pa.panel.as_str(), pa.dx, pa.dy), ("front", -15.0, 0.0));
@@ -348,9 +379,44 @@ mod tests {
         assert!(st.follow(&objects(&scene), &m));
         assert_eq!(st.objects.len(), 1);
         // Its middle goes to the anchor plus the offset.
-        let xf = object_xf(&objects(&scene)[0].bounds, &st.objects[&format!("s{b}")], Pt::new(100.0, 100.0));
+        let xf = object_xf(&objects(&scene)[0].bounds, &st.objects[&format!("s{b}")], Pt::new(100.0, 100.0), false);
         let p = xf.apply(Pt::new(35.0, 5.0));
         assert!((p.x - 115.0).abs() < 1e-9 && (p.y - 100.0).abs() < 1e-9);
+    }
+
+    /// The mirror image is on in a new preview: the whole drawing is turned over, not every object at its own place. Switched off and
+    /// on again everything is where it was; a section without the choice (an older project) is not mirrored.
+    #[test]
+    fn the_mirror_image_turns_the_whole_drawing_over() {
+        let mut scene = Scene::default();
+        scene.add(0, Kind::Rect { w: 10.0, h: 10.0 }, Xf::translate(0.0, 0.0));
+        scene.add(0, Kind::Rect { w: 30.0, h: 10.0 }, Xf::translate(20.0, 5.0));
+        let objs = objects(&scene);
+        let m = Mockup { panels: vec![panel("front", 200.0)], warnings: vec![] };
+        let mut st = MockupState::new("p/m");
+        assert!(st.mirror);
+        st.follow(&objs, &m);
+        let anchor = Pt::new(100.0, 100.0);
+        let place = |st: &MockupState, i: usize, p: Pt| object_xf(&objs[i].bounds, &st.objects[&objs[i].key], anchor, st.mirror).apply(p);
+        let near = |a: Pt, x: f64, y: f64| (a.x - x).abs() < 1e-9 && (a.y - y).abs() < 1e-9;
+        // The drawing is 50 wide: its left edge comes to the right, 25 from the anchor, and its right edge to the left.
+        assert!(near(place(&st, 0, Pt::new(0.0, 0.0)), 125.0, 92.5));
+        assert!(near(place(&st, 1, Pt::new(50.0, 5.0)), 75.0, 97.5));
+        // Moved, turned and scaled: turned over as a whole, every point goes to the other side of the same middle.
+        for (k, (dx, angle, scale)) in objs.iter().zip([(12.0, 30.0, 2.0), (-20.0, -45.0, 0.5)]) {
+            let p = st.objects.get_mut(&k.key).unwrap();
+            (p.dx, p.angle, p.scale) = (p.dx + dx, angle, scale);
+        }
+        let on = st.clone();
+        st.set_mirror(false, &objs);
+        let points = [(0, Pt::new(0.0, 0.0)), (0, Pt::new(10.0, 3.0)), (1, Pt::new(50.0, 5.0)), (1, Pt::new(22.0, 9.0))];
+        let sums: Vec<f64> = points.iter().map(|(i, p)| place(&on, *i, *p).x + place(&st, *i, *p).x).collect();
+        assert!(sums.iter().all(|s| (s - sums[0]).abs() < 1e-9), "{sums:?}");
+        assert!(points.iter().all(|(i, p)| (place(&on, *i, *p).y - place(&st, *i, *p).y).abs() < 1e-9));
+        st.set_mirror(true, &objs);
+        assert!(objs.iter().all(|o| (st.objects[&o.key].dx - on.objects[&o.key].dx).abs() < 1e-9 && st.objects[&o.key].angle == on.objects[&o.key].angle));
+        let old: MockupState = serde_json::from_str(r#"{"mockup":"p/m"}"#).unwrap();
+        assert!(!old.mirror);
     }
 
     #[test]

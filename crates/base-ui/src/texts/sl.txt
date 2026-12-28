@@ -1742,3 +1742,5 @@
 1741|Storitev s slikami po številnih zahtevah prosi za premor. Nadaljuje sama čez {} s.
 1742|Nekaterih slik ni bilo mogoče naložiti.
 1743|Poskusi znova
+1744|Zrcalna slika
+1745|Prikaže predmete obrnjene z leve na desno: zrcalno izrezana risba se na izdelku bere pravilno

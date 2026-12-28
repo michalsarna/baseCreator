@@ -1742,3 +1742,5 @@
 1741|Paveikslėlių paslauga po daugelio užklausų prašo pauzės. Ji tęsis pati po {} s.
 1742|Kai kurių paveikslėlių nepavyko įkelti.
 1743|Bandyti dar kartą
+1744|Veidrodinis vaizdas
+1745|Rodo objektus apverstus iš kairės į dešinę: veidrodiškai išpjautas piešinys ant gaminio skaitomas teisingai

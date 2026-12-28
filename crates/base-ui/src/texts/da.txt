@@ -1742,3 +1742,5 @@
 1741|Billedtjenesten beder om en pause efter mange forespørgsler. Den fortsætter selv om {} s.
 1742|Nogle billeder kunne ikke hentes.
 1743|Prøv igen
+1744|Spejlbillede
+1745|Viser objekterne vendt fra venstre mod højre: en tegning, der er skåret spejlvendt, læses rigtigt på produktet

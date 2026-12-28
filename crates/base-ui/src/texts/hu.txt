@@ -1742,3 +1742,5 @@
 1741|A képszolgáltatás sok kérés után szünetet kér. {} s múlva magától folytatódik.
 1742|Néhány képet nem sikerült betölteni.
 1743|Újra
+1744|Tükörkép
+1745|Az objektumokat balról jobbra megfordítva mutatja: a tükrözve kivágott rajz a terméken helyesen olvasható

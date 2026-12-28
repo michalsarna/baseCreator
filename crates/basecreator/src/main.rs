@@ -1423,4 +1423,6 @@ fn main() -> eframe::Result {
 }
 
 #[cfg(test)]
+mod mockup_tests;
+#[cfg(test)]
 mod tests;

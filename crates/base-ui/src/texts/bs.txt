@@ -1742,3 +1742,5 @@
 1741|Servis za slike traži pauzu nakon mnogo zahtjeva. Nastavlja se sam za {} s.
 1742|Neke slike se nisu mogle učitati.
 1743|Pokušaj ponovo
+1744|Slika u ogledalu
+1745|Prikazuje objekte okrenute slijeva nadesno: crtež izrezan zrcalno na proizvodu se čita ispravno

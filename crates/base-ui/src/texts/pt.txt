@@ -1742,3 +1742,5 @@
 1741|O serviço de imagens pede uma pausa após muitos pedidos. Continua sozinho dentro de {} s.
 1742|Não foi possível carregar algumas imagens.
 1743|Tentar novamente
+1744|Imagem espelhada
+1745|Mostra os objetos virados da esquerda para a direita: um desenho cortado em espelho lê-se bem no produto

@@ -1742,3 +1742,5 @@
 1741|Iarrann an tseirbhís pictiúr sos tar éis go leor iarratas. Leanann sé ar aghaidh leis féin i gceann {} s.
 1742|Níorbh fhéidir roinnt pictiúr a lódáil.
 1743|Bain triail eile as
+1744|Íomhá scátháin
+1745|Taispeánann sé na réada iompaithe ó chlé go deas: léitear líníocht a gearradh scáthánaithe i gceart ar an táirge
