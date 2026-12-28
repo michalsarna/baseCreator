@@ -1742,3 +1742,5 @@
 1741|El servicio de imágenes pide una pausa tras muchas peticiones. Continúa solo en {} s.
 1742|Algunas imágenes no se pudieron cargar.
 1743|Reintentar
+1744|Imagen reflejada
+1745|Muestra los objetos volteados de izquierda a derecha: un dibujo cortado en espejo se lee bien sobre el producto

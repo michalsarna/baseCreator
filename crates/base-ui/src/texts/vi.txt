@@ -1742,3 +1742,5 @@
 1741|Dịch vụ hình ảnh yêu cầu tạm dừng sau nhiều yêu cầu. Sẽ tự tiếp tục sau {} giây.
 1742|Không tải được một số hình ảnh.
 1743|Thử lại
+1744|Ảnh phản chiếu
+1745|Hiển thị các đối tượng lật từ trái sang phải: bản vẽ được cắt ngược như trong gương sẽ đọc đúng trên sản phẩm

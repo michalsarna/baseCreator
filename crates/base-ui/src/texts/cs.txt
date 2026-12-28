@@ -1742,3 +1742,5 @@
 1741|Služba s obrázky žádá po mnoha požadavcích o pauzu. Pokračuje sama za {} s.
 1742|Některé obrázky se nepodařilo načíst.
 1743|Zkusit znovu
+1744|Zrcadlový obraz
+1745|Zobrazí objekty převrácené zleva doprava: kresba vyříznutá zrcadlově se na výrobku čte správně

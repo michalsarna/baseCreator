@@ -258,9 +258,9 @@ impl MockupTab {
 }
 
 /// The transform from the work area to the picture for a placed object (`None`: its piece is not shown).
-fn placed_xf(m: &Mockup, at: &[Pt], obj: &Obj, p: &Placed) -> Option<Xf> {
+fn placed_xf(m: &Mockup, at: &[Pt], obj: &Obj, p: &Placed, mirror: bool) -> Option<Xf> {
     let i = m.panels.iter().position(|q| q.id == p.panel)?;
-    Some(mockup::object_xf(&obj.bounds, p, m.panels[i].anchor).then(Xf::translate(at[i].x, at[i].y)))
+    Some(mockup::object_xf(&obj.bounds, p, m.panels[i].anchor, mirror).then(Xf::translate(at[i].x, at[i].y)))
 }
 
 /// The tab: the column with the settings and the picture. Returns the new section when the person changed something.
@@ -382,6 +382,11 @@ fn column(ui: &mut egui::Ui, tab: &mut MockupTab, host: &MockupHost, shown: &[Ob
         });
         ui.end_row();
     });
+    let mut mirror = st.mirror;
+    if ui.checkbox(&mut mirror, tr("Mirror image")).on_hover_text(tr("Shows the objects turned over left to right: a drawing cut mirrored reads right on the product")).changed() {
+        st.set_mirror(mirror, &tab.all);
+        changed = true;
+    }
     ui.checkbox(&mut tab.show_areas, tr("Show the print areas"));
     let m = tab.result.as_ref().map(|(_, r)| r);
     match m {
@@ -515,7 +520,7 @@ fn picture(ui: &mut egui::Ui, tab: &mut MockupTab, host: &MockupHost, shown: &[O
         let b = o.bounds;
         [b.min, Pt::new(b.max.x, b.min.y), b.max, Pt::new(b.min.x, b.max.y)].map(|p| to_screen(xf.apply(p), zoom, centre))
     };
-    let xfs: Vec<Option<Xf>> = shown.iter().map(|o| st.objects.get(&o.key).and_then(|p| placed_xf(&m, &at, o, p))).collect();
+    let xfs: Vec<Option<Xf>> = shown.iter().map(|o| st.objects.get(&o.key).and_then(|p| placed_xf(&m, &at, o, p, st.mirror))).collect();
     let hit = |s: Pos2, zoom: f64, centre: Pt| -> Option<usize> {
         let p = to_pic(s, zoom, centre);
         (0..shown.len()).rev().find(|i| xfs[*i].and_then(|x| x.inverse()).is_some_and(|inv| shown[*i].bounds.inflate(1.0).contains(inv.apply(p))))
@@ -563,7 +568,7 @@ fn picture(ui: &mut egui::Ui, tab: &mut MockupTab, host: &MockupHost, shown: &[O
         // An object dropped with its middle on another piece goes to that piece, where it was dropped.
         if let Some(Drag::Move { key, .. }) = tab.drag.take() {
             if let (Some(o), Some(p)) = (shown.iter().find(|o| o.key == key), st.objects.get(&key).cloned()) {
-                if let Some(xf) = placed_xf(&m, &at, o, &p) {
+                if let Some(xf) = placed_xf(&m, &at, o, &p, st.mirror) {
                     let c = xf.apply(o.bounds.center());
                     if let Some(j) = m.panel_at(c).filter(|j| m.panels[*j].id != p.panel) {
                         let a = m.panels[j].anchor;

@@ -1742,3 +1742,5 @@
 1741|Layanan gambar meminta jeda setelah banyak permintaan. Berlanjut sendiri dalam {} dtk.
 1742|Beberapa gambar tidak dapat dimuat.
 1743|Coba lagi
+1744|Bayangan cermin
+1745|Menampilkan objek terbalik kiri ke kanan: gambar yang dipotong secara cermin terbaca benar pada produk

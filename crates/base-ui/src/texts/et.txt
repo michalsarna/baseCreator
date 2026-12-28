@@ -1742,3 +1742,5 @@
 1741|Pilditeenus palub paljude päringute järel pausi. See jätkub ise {} s pärast.
 1742|Mõnda pilti ei saanud laadida.
 1743|Proovi uuesti
+1744|Peegelpilt
+1745|Näitab objekte vasakult paremale pööratuna: peegelpildis lõigatud joonis on tootel õigesti loetav

@@ -1742,3 +1742,5 @@
 1741|Serviciul de imagini cere o pauză după multe cereri. Continuă singur în {} s.
 1742|Unele imagini nu au putut fi încărcate.
 1743|Încearcă din nou
+1744|Imagine în oglindă
+1745|Arată obiectele întoarse de la stânga la dreapta: un desen tăiat în oglindă se citește corect pe produs

@@ -1742,3 +1742,5 @@
 1741|Le service d'images demande une pause après de nombreuses requêtes. Il reprend tout seul dans {} s.
 1742|Certaines images n'ont pas pu être chargées.
 1743|Réessayer
+1744|Image miroir
+1745|Affiche les objets retournés de gauche à droite : un dessin découpé en miroir se lit à l'endroit sur le produit

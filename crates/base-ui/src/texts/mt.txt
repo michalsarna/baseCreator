@@ -1742,3 +1742,5 @@
 1741|Is-servizz tal-istampi jitlob waqfa wara ħafna talbiet. Ikompli waħdu fi {} s.
 1742|Xi stampi ma setgħux jitgħabbew.
 1743|Erġa' pprova
+1744|Immaġni mera
+1745|Turi l-oġġetti maqluba mix-xellug għal-lemin: disinn maqtugħ bil-maqlub jinqara sew fuq il-prodott
