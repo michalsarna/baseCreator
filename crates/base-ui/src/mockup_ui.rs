@@ -110,10 +110,13 @@ fn c32(c: Rgba) -> Color32 {
     Color32::from_rgba_unmultiplied(c[0], c[1], c[2], c[3])
 }
 
-/// A length on the product: whole centimetres, or inches with a tenth.
+/// A length on the product: centimetres, whole for a garment and with a tenth for something small (a mug is 8.2 cm wide), or inches
+/// with a tenth.
 pub fn fmt_size(u: Units, mm: f64) -> String {
     if u.is_metric() {
-        format!("{:.0} cm", mm / 10.0)
+        // Under 30 cm the millimetres count; a whole number of centimetres is written without them.
+        let tenths = (mm.abs() < 299.5 && (mm / 10.0 - (mm / 10.0).round()).abs() >= 0.05) as usize;
+        format!("{:.*} cm", tenths, mm / 10.0)
     } else {
         format!("{:.1}{}", Units::Inch.from_mm(mm), Units::Inch.suffix())
     }
@@ -884,9 +887,13 @@ mod tests {
     }
 
     #[test]
-    fn sizes_on_a_product_are_whole_centimetres_or_inches() {
+    fn sizes_on_a_product_are_centimetres_or_inches() {
         assert_eq!(fmt_size(Units::Mm, 523.0), "52 cm");
         assert_eq!(fmt_size(Units::Cm, 700.0), "70 cm");
+        // A mug: 82 mm is not 8 cm.
+        assert_eq!(fmt_size(Units::Mm, 82.0), "8.2 cm");
+        assert_eq!(fmt_size(Units::Mm, 210.0), "21 cm");
+        assert_eq!(fmt_size(Units::Mm, 299.8), "30 cm");
         assert!(fmt_size(Units::Inch, 254.0).starts_with("10.0"));
     }
 
