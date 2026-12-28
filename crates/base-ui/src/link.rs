@@ -46,6 +46,66 @@ pub fn explain_net_error(msg: &str) -> String {
 trait Link: Read + Write + Send {}
 impl<T: Read + Write + Send> Link for T {}
 
+/// How long a read waits for something to come: short, the worker has other things to do.
+const READ_WAIT: Duration = Duration::from_millis(5);
+/// How long a line may take to go out before the connection counts as lost.
+const WRITE_WAIT: Duration = Duration::from_secs(3);
+
+/// A stream whose reads and writes share one time limit, as those of a serial port do.
+trait TimeLimit: Read + Write + Send {
+    fn limit(&mut self, d: Duration) -> std::io::Result<()>;
+}
+
+impl TimeLimit for Box<dyn serialport::SerialPort> {
+    fn limit(&mut self, d: Duration) -> std::io::Result<()> {
+        self.set_timeout(d).map_err(Into::into)
+    }
+}
+
+/// A serial port whose lines have time to go out. The limit of the port is that of a read; on Windows a write that
+/// takes longer than it ends as an error (or with nothing taken), and a slow USB driver needs longer now and then: that
+/// is not a lost connection. The limit is raised for the write instead of writing again after an error, because the
+/// error does not say how much of the line has gone.
+/// `write` keeps the short limit: a plotter whose buffer is full takes a part and the worker goes on (`plot_send`).
+struct SerialLink<P>(P);
+
+impl<P: TimeLimit> Read for SerialLink<P> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        self.0.read(buf)
+    }
+}
+
+impl<P: TimeLimit> Write for SerialLink<P> {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0.write(buf)
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.0.flush()
+    }
+    fn write_all(&mut self, mut buf: &[u8]) -> std::io::Result<()> {
+        let end = Instant::now() + WRITE_WAIT;
+        self.0.limit(WRITE_WAIT)?;
+        let mut sent = Ok(());
+        while !buf.is_empty() {
+            match self.0.write(buf) {
+                Ok(n) if n > 0 => buf = &buf[n..],
+                Ok(_) if Instant::now() < end => std::thread::sleep(Duration::from_millis(1)),
+                Ok(_) => {
+                    sent = Err(std::io::ErrorKind::TimedOut.into());
+                    break;
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                Err(e) => {
+                    sent = Err(e);
+                    break;
+                }
+            }
+        }
+        self.0.limit(READ_WAIT)?;
+        sent
+    }
+}
+
 fn open_link(t: &Target, flow: base_core::plotter::FlowControl) -> Result<(Box<dyn Link>, bool), String> {
     use base_core::plotter::FlowControl;
     match t {
@@ -55,13 +115,13 @@ fn open_link(t: &Target, flow: base_core::plotter::FlowControl) -> Result<(Box<d
                 FlowControl::Software => serialport::FlowControl::Software,
                 FlowControl::None => serialport::FlowControl::None,
             };
-            let mut p = serialport::new(port, *baud).timeout(Duration::from_millis(5)).flow_control(flow).open().map_err(|e| e.to_string())?;
+            let mut p = serialport::new(port, *baud).timeout(READ_WAIT).flow_control(flow).open().map_err(|e| e.to_string())?;
             if *release_dtr {
                 // Some boards (an Arduino Mega on macOS) stay in reset while DTR is set; dropping it lets them start. Off by
                 // default: on an ESP32 board DTR and RTS drive the reset, and DTR alone low can hold it in reset instead.
                 let _ = p.write_data_terminal_ready(false);
             }
-            Ok((Box::new(p) as Box<dyn Link>, false))
+            Ok((Box::new(SerialLink(p)) as Box<dyn Link>, false))
         }
         Target::Tcp { host, port } => {
             use std::net::{TcpStream, ToSocketAddrs};
@@ -71,8 +131,8 @@ fn open_link(t: &Target, flow: base_core::plotter::FlowControl) -> Result<(Box<d
                 match TcpStream::connect_timeout(&a, Duration::from_secs(4)) {
                     Ok(s) => {
                         let _ = s.set_nodelay(true);
-                        let _ = s.set_read_timeout(Some(Duration::from_millis(5)));
-                        let _ = s.set_write_timeout(Some(Duration::from_secs(3)));
+                        let _ = s.set_read_timeout(Some(READ_WAIT));
+                        let _ = s.set_write_timeout(Some(WRITE_WAIT));
                         return Ok((Box::new(s), true));
                     }
                     Err(e) => last = explain_net_error(&e.to_string()),
@@ -735,6 +795,8 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
             }
         }
         let mut lost = false;
+        // What the system said about it, for the console.
+        let mut why = String::new();
         if let Some(p) = port.as_mut() {
             // Read
             let mut buf = [0u8; 256];
@@ -742,7 +804,10 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
                 Ok(n) if n > 0 => inbuf.extend_from_slice(&buf[..n]),
                 // A TCP peer that closed the socket reads as zero bytes.
                 Ok(_) if is_tcp => lost = true,
-                Err(e) if !matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock | std::io::ErrorKind::Interrupted) => lost = true,
+                Err(e) if !matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock | std::io::ErrorKind::Interrupted) => {
+                    lost = true;
+                    why = e.to_string();
+                }
                 _ => {}
             }
             while let Some(i) = inbuf.iter().position(|&b| b == b'\n') {
@@ -881,8 +946,9 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
                 }
                 let l = base_core::gcode_out::ascii(&l);
                 emit(traffic(Dir::Tx, l.clone(), kind == Kind::Poll));
-                if p.write_all(format!("{l}\n").as_bytes()).is_err() {
+                if let Err(e) = p.write_all(format!("{l}\n").as_bytes()) {
                     lost = true;
+                    why = e.to_string();
                     break;
                 }
                 if pending.is_empty() {
@@ -933,7 +999,8 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
             pending.clear();
             photo = PhotoHold::default();
             emit(Evt::Connected(false));
-            emit(Evt::Log(crate::i18n::tr("Connection lost").into()));
+            let msg = crate::i18n::tr("Connection lost");
+            emit(Evt::Log(if why.is_empty() { msg.into() } else { format!("{msg}: {why}") }));
         }
         let works = plot.as_ref().is_some_and(|pl| pl.busy()) || matches!(machine_state.split(':').next().unwrap_or(""), "Run" | "Hold");
         let left = queue.iter().any(|(_, k)| *k == Kind::Job) || pending.iter().any(|(_, k)| *k == Kind::Job);
@@ -950,6 +1017,57 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
 mod tests {
     use super::*;
     use std::net::TcpListener;
+
+    /// A port as Windows has it: a write that needs longer than the limit fails, or ends with nothing taken.
+    struct SlowPort {
+        limit: Duration,
+        needs: Duration,
+        fails: bool,
+        got: Vec<u8>,
+    }
+    impl Read for SlowPort {
+        fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
+            Err(std::io::ErrorKind::TimedOut.into())
+        }
+    }
+    impl Write for SlowPort {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            if self.needs > self.limit {
+                return if self.fails { Err(std::io::ErrorKind::TimedOut.into()) } else { Ok(0) };
+            }
+            // Takes a line in pieces.
+            let n = buf.len().min(4);
+            self.got.extend_from_slice(&buf[..n]);
+            Ok(n)
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    impl TimeLimit for SlowPort {
+        fn limit(&mut self, d: Duration) -> std::io::Result<()> {
+            self.limit = d;
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn a_slow_write_to_a_serial_port_is_not_a_lost_connection() {
+        for fails in [true, false] {
+            let slow = |needs| SerialLink(SlowPort { limit: READ_WAIT, needs, fails, got: vec![] });
+            // Longer than a read waits: the line goes out whole and once, and reads are short again afterwards.
+            let mut p = slow(Duration::from_millis(40));
+            p.write_all(b"G4 P0.15\n").unwrap();
+            assert_eq!(p.0.got, b"G4 P0.15\n");
+            assert_eq!(p.0.limit, READ_WAIT);
+            // `write` is not made to wait (a plotter whose buffer is full).
+            assert!(!matches!(p.write(b"M3 S0\n"), Ok(n) if n > 0));
+            // A port that takes nothing at all is lost.
+            let mut dead = slow(WRITE_WAIT * 2);
+            assert_eq!(dead.write_all(b"M3 S0\n").unwrap_err().kind(), std::io::ErrorKind::TimedOut);
+            assert_eq!(dead.0.limit, READ_WAIT);
+        }
+    }
 
     fn info(name: &str, usb: Option<(u16, u16)>) -> PortInfo {
         PortInfo { name: name.into(), usb }
