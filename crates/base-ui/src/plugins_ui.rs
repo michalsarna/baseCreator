@@ -1353,7 +1353,10 @@ mod tests {
 
     fn ui_with_examples() -> PluginsUi {
         // The folder `examples` holds `plugins`, like the shared data folder does.
-        PluginsUi::new("millcreator", &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples"))
+        let mut st = PluginsUi::new("millcreator", &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples"));
+        // The tests do not ask the network: a list that came in the middle of one changed the window.
+        st.net.auto_done = true;
+        st
     }
 
     #[test]
