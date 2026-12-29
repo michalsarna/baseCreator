@@ -689,6 +689,25 @@ pub fn apply(ctx: &egui::Context, scheme: Scheme) {
 mod tests {
     use super::*;
 
+    /// The texts of the scheme can be read on what is selected: the accent colour, thinned, over the panel (see `apply`).
+    #[test]
+    fn a_selected_row_can_be_read_in_every_scheme() {
+        let light = |c: [f32; 3]| {
+            let l = c.map(|v| if v / 255.0 <= 0.04045 { v / 255.0 / 12.92 } else { ((v / 255.0 + 0.055) / 1.055).powf(2.4) });
+            0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]
+        };
+        let rgb = |c: Color32| [c.r() as f32, c.g() as f32, c.b() as f32];
+        for s in Scheme::EVERY {
+            let p = s.palette();
+            let fill = p.accent.gamma_multiply(0.35);
+            let (f, under) = (rgb(fill), rgb(p.panel));
+            let row = std::array::from_fn(|i| f[i] + under[i] * (1.0 - fill.a() as f32 / 255.0));
+            let (a, b) = (light(rgb(p.text)), light(row));
+            let contrast = (a.max(b) + 0.05) / (a.min(b) + 0.05);
+            assert!(contrast >= 4.0, "{}: {contrast:.1}", s.id());
+        }
+    }
+
     #[test]
     fn every_scheme_has_its_own_id_label_and_palette() {
         for (i, a) in Scheme::EVERY.iter().enumerate() {
