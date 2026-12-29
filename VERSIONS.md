@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v4.0.5
+
+- **The name of the selected layer can be read in every colour scheme** (BaseCreator, MillCreator and PenCreator): it was written in the accent colour on a fill of the same colour, red on red for example. It is in the colour of the other texts now, and the colour of a layer has a line round it, so a black pen is seen on a dark panel.
+
 ## v4.0.4
 
 - **The connection over USB is not lost any more when a line takes a moment to go out** (Windows): a line had only 5 ms to be handed to the port; when the driver needed longer, the program took it for a lost connection, connected again and the job was gone. Now a line has up to 3 seconds. When a connection really is lost, the console says why.

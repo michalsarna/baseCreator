@@ -270,25 +270,33 @@ pub fn layer_button(ui: &mut egui::Ui, selected: bool, name: &str, count: usize)
     let mut cut = false;
     if ui.is_rect_visible(rect) {
         let v = ui.style().interact_selectable(&resp, selected);
+        // As the tabs and the lists write it: the accent colour of `v` cannot be read on the fill of a selected row, which is made of it.
+        let ink = theme::text();
         if selected || resp.hovered() || resp.has_focus() {
             ui.painter().rect(rect, v.corner_radius, v.weak_bg_fill, v.bg_stroke, egui::StrokeKind::Inside);
         }
         let font = egui::TextStyle::Button.resolve(ui.style());
         let pad = 6.0;
-        let number = ui.painter().layout_no_wrap(count.to_string(), font.clone(), if selected { v.text_color() } else { theme::text_dim() });
+        let number = ui.painter().layout_no_wrap(count.to_string(), font.clone(), if selected { ink } else { theme::text_dim() });
         // The numbers take the width of three digits: the names end at the same place in every row.
         let column = number.size().x.max(ui.fonts_mut(|f| f.glyph_width(&font, '0')) * 3.0);
         let at = egui::pos2(rect.right() - pad - number.size().x, rect.center().y - number.size().y / 2.0);
-        ui.painter().galley(at, number, v.text_color());
+        ui.painter().galley(at, number, ink);
         let room = (rect.width() - 3.0 * pad - column).max(10.0);
-        let mut job = egui::text::LayoutJob::single_section(name.to_string(), egui::TextFormat::simple(font, v.text_color()));
+        let mut job = egui::text::LayoutJob::single_section(name.to_string(), egui::TextFormat::simple(font, ink));
         job.wrap = egui::text::TextWrapping::truncate_at_width(room);
         let galley = ui.painter().layout_job(job);
         cut = galley.elided;
-        ui.painter().galley(egui::pos2(rect.left() + pad, rect.center().y - galley.size().y / 2.0), galley, v.text_color());
+        ui.painter().galley(egui::pos2(rect.left() + pad, rect.center().y - galley.size().y / 2.0), galley, ink);
     }
     let tip = crate::i18n::tr("Shapes on this layer");
     if cut { resp.on_hover_text(format!("{name}\n{tip}: {count}")) } else { resp.on_hover_text(format!("{tip}: {count}")) }
+}
+
+/// The colour of a layer in its row of the list, with a line round it: a black pen would not be seen on a dark panel.
+pub fn colour_swatch(ui: &mut egui::Ui, colour: Color32) {
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
+    ui.painter().rect(rect, 3.0, colour, egui::Stroke::new(1.0, theme::text_dim()), egui::StrokeKind::Inside);
 }
 
 /// `h:mm:ss` for a time in seconds.
