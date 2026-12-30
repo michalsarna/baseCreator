@@ -1419,7 +1419,7 @@ fn main() -> eframe::Result {
         Ok(event_loop.run_app_on_demand(&mut app)?)
     }
     #[cfg(not(target_os = "macos"))]
-    eframe::run_native("BaseCreator", opts, creator)
+    base_ui::window_start::run("BaseCreator", opts, creator)
 }
 
 #[cfg(test)]

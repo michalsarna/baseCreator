@@ -114,7 +114,7 @@ impl eframe::App for Check {
 
 fn main() -> eframe::Result {
     let out = std::env::args().nth(1).map_or_else(std::env::temp_dir, std::path::PathBuf::from);
-    let opts = eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([800.0, 600.0]), ..Default::default() };
+    let opts = eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([800.0, 600.0]), renderer: eframe::Renderer::Glow, ..Default::default() };
     eframe::run_native(
         "gl3d check",
         opts,

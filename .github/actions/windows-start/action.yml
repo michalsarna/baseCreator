@@ -1,0 +1,47 @@
+name: The program starts on Windows
+description: >
+  Starts a built program on the Windows machine of GitHub, which has no OpenGL 2: its window must open drawn with DirectX 12
+  (base_ui::window_start), and when that is taken away too a message must say why. The pictures of the screen are kept.
+inputs:
+  exe:
+    description: The path of the program
+    required: true
+  name:
+    description: The name of the program, with which the title of its window starts
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: pwsh
+      env:
+        EXE: ${{ inputs.exe }}
+        NAME: ${{ inputs.name }}
+      run: |
+        Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+        New-Item -ItemType Directory -Force start-pictures | Out-Null
+        function Start-And-Look($label, $title) {
+          $p = Start-Process -FilePath (Resolve-Path $env:EXE) -PassThru -RedirectStandardError "start-pictures/$label.txt"
+          $null = $p.Handle
+          foreach ($i in 1..60) { Start-Sleep -Milliseconds 500; $p.Refresh(); if ($p.HasExited -or $p.MainWindowTitle) { break } }
+          # Time to draw, and to end if it is going to.
+          Start-Sleep -Seconds 6; $p.Refresh()
+          $s = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $b = New-Object Drawing.Bitmap $s.Width, $s.Height
+          [Drawing.Graphics]::FromImage($b).CopyFromScreen($s.Location, [Drawing.Point]::Empty, $s.Size)
+          $b.Save("$PWD/start-pictures/$label.png")
+          $said = Get-Content "start-pictures/$label.txt" -Raw
+          $seen = if ($p.HasExited) { "(ended with $($p.ExitCode))" } else { $p.MainWindowTitle }
+          Write-Host "${label}: window '$seen', it said: $said"
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          if ($seen -notlike $title) { throw "${label}: the window should be '$title', it is '$seen'" }
+          if ($said -notmatch 'DirectX 12') { throw "${label}: DirectX 12 was not tried" }
+        }
+        Start-And-Look 'window' "$env:NAME v*"
+        # Without DirectX as well (wgpu is told to use Vulkan, which is not built in): the message.
+        $env:WGPU_BACKEND = 'vulkan'
+        Start-And-Look 'message' "$env:NAME cannot open its window*"
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: windows-start-${{ inputs.name }}
+        path: start-pictures

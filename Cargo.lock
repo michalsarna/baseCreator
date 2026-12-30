@@ -227,7 +227,7 @@ dependencies = [
 
 [[package]]
 name = "base-core"
-version = "4.0.7"
+version = "4.0.8"
 dependencies = [
  "argon2",
  "base64",
@@ -253,10 +253,11 @@ dependencies = [
 
 [[package]]
 name = "base-ui"
-version = "4.0.7"
+version = "4.0.8"
 dependencies = [
  "arboard",
  "base-core",
+ "eframe",
  "egui",
  "egui_extras",
  "egui_glow",
@@ -276,6 +277,7 @@ dependencies = [
  "serde_json",
  "serialport",
  "ureq",
+ "wgpu",
  "windows-sys 0.101.0",
  "zeroize",
 ]
@@ -294,7 +296,7 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
 name = "basecreator"
-version = "4.0.7"
+version = "4.0.8"
 dependencies = [
  "base-core",
  "base-ui",

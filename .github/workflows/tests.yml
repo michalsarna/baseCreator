@@ -47,6 +47,24 @@ jobs:
             exit 1
           }
 
+  # Windows: the program is built as for a release and its window opens on a machine without OpenGL 2.
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - run: cargo build --release --locked -p basecreator
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+      - uses: ./.github/actions/windows-start
+        with:
+          exe: target/release/basecreator.exe
+          name: BaseCreator
+
   # FreeBSD: the libraries build and the unit tests pass (in a FreeBSD virtual machine; no GRBL simulator there).
   freebsd:
     runs-on: ubuntu-24.04

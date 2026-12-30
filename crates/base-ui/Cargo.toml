@@ -9,6 +9,8 @@ zeroize = "1.9"
 base-core = { path = "../base-core" }
 rayon = "1.10"
 # The object of the 3D view drawn by the graphics card, with the OpenGL the programs draw their windows with (`gl3d`).
+# The window of the programs (`window_start`).
+eframe = { version = "0.38", default-features = false, features = ["glow", "x11", "wayland"] }
 egui_glow = { version = "0.38", default-features = false }
 log = "0.4"
 egui = "0.38"
@@ -45,5 +47,8 @@ objc2-app-kit = { version = "0.3", default-features = false, features = ["std", 
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSData", "NSString", "NSURL", "NSProcessInfo", "NSObject"] }
 
 [target.'cfg(windows)'.dependencies]
+# The window drawn with DirectX 12 when there is no OpenGL 2 (`window_start`); only on Windows, and no other way of wgpu.
+eframe = { version = "0.38", default-features = false, features = ["wgpu_no_default_features"] }
+wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "dx12", "wgsl"] }
 # Whether a mouse button is down (`lost_release`) and no sleep while a job is sent (`keep_awake`).
 windows-sys = { version = "0.101", features = ["Win32_UI_Input_KeyboardAndMouse", "Win32_System_Power"] }
