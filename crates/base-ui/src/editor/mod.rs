@@ -22,6 +22,7 @@ pub mod ruler;
 pub mod text_ui;
 pub mod work_axes;
 pub mod nest_area;
+pub mod off_bed;
 pub mod group_tree;
 pub mod bend_ui;
 pub mod round_ui;

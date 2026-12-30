@@ -49,6 +49,7 @@ pub fn show_other_doc(ui: &mut egui::Ui, scene: &Scene, bed: (f64, f64), look: &
     painter.rect_filled(bed_rect.translate(egui::vec2(3.0, 3.0)), 0.0, Color32::from_black_alpha(25));
     painter.rect_filled(bed_rect, 0.0, look.bed);
     painter.rect_stroke(bed_rect, 0.0, Stroke::new(1.0, Color32::from_gray(0x99)), egui::StrokeKind::Outside);
+    let mut off = super::off_bed::OffBed::new(look.workspace, bed, bed_rect);
     for s in &scene.shapes {
         let Some(c) = (look.layer_colour)(s.layer) else { continue };
         if let Kind::Image(im) = &s.kind {
@@ -58,9 +59,12 @@ pub fn show_other_doc(ui: &mut egui::Ui, scene: &Scene, bed: (f64, f64), look: &
                 let p = s.xf.apply(base_core::geom::Pt::new(x, y));
                 w2s(p.x, p.y)
             }).collect();
-            painter.add(egui::Shape::line(pts, Stroke::new(1.0, c.gamma_multiply(0.6))));
+            for (painter, c) in off.passes(&painter, s, c) {
+                painter.add(egui::Shape::line(pts.clone(), Stroke::new(1.0, c.gamma_multiply(0.6))));
+            }
             continue;
         }
+        let passes = off.passes(&painter, s, c);
         for p in s.polys() {
             if p.pts.len() < 2 {
                 continue;
@@ -69,7 +73,9 @@ pub fn show_other_doc(ui: &mut egui::Ui, scene: &Scene, bed: (f64, f64), look: &
             if p.closed {
                 pts.push(pts[0]);
             }
-            painter.add(egui::Shape::line(pts, Stroke::new(1.0, c)));
+            for (painter, c) in &passes {
+                painter.add(egui::Shape::line(pts.clone(), Stroke::new(1.0, *c)));
+            }
         }
     }
     resp.clicked_by(PointerButton::Primary)

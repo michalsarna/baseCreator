@@ -535,7 +535,7 @@ fn from_hsl(h: f32, s: f32, l: f32) -> Color32 {
 }
 
 /// The colour made lighter (on a dark background) or darker (on a light one) until it has `ratio` of contrast with the background.
-fn readable(c: Color32, background: Color32, ratio: f32) -> Color32 {
+pub fn readable(c: Color32, background: Color32, ratio: f32) -> Color32 {
     let (h, s, mut l) = hsl(c);
     let up = luminance(background) < 0.2;
     let mut out = c;
