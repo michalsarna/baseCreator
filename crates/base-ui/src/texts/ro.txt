@@ -1744,3 +1744,9 @@
 1743|Încearcă din nou
 1744|Imagine în oglindă
 1745|Arată obiectele întoarse de la stânga la dreapta: un desen tăiat în oglindă se citește corect pe produs
+1746|Trecut {}, rămas {}
+1747|Toată lucrarea: aproximativ {}. Timpul rămas urmează ritmul mașinii și stă pe loc în timpul unei pauze.
+1748|Mai lent pe liniile scurte
+1749|Liniile mai scurte decât lungimea de mai jos au propria viteză, astfel încât literele mici și detaliile ies mai curate. O curbă lungă păstrează viteza stratului.
+1750|Mai scurte decât
+1751|Viteza liniilor scurte

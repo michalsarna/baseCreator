@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v4.0.7
+
+- For the programs with a machine (nothing changes in BaseCreator): **the times of a running job** in the status bar, **the place of the tool** marked on the work area, and **a speed of its own for short lines** of a layer.
+
 ## v4.0.6
 
 - **Objects beside the work area are seen on a dark background**: a black line on a nearly black space around the work area was hardly seen. There, a colour that does not stand out is drawn lighter (or darker, on a light background); on the work area the objects keep the colours of their layers, and an object across the edge has each part in the colour for its background. The colours of the layers do not change.

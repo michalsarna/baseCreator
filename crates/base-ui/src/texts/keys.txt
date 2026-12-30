@@ -1744,3 +1744,9 @@
 1743	Try again
 1744	Mirror image
 1745	Shows the objects turned over left to right: a drawing cut mirrored reads right on the product
+1746	Elapsed {}, left {}
+1747	The whole job: about {}. The time left follows the pace of the machine and stands still during a pause.
+1748	Slower on short lines
+1749	Lines shorter than the length below get a speed of their own, so small letters and details come out cleaner. A long curve keeps the speed of the layer.
+1750	Shorter than
+1751	Speed of short lines

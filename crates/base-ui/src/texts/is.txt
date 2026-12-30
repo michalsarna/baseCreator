@@ -1744,3 +1744,9 @@
 1743|Reyna aftur
 1744|Spegilmynd
 1745|Sýnir hlutina snúna frá vinstri til hægri: teikning sem er skorin spegluð les rétt á vörunni
+1746|Liðið {}, eftir {}
+1747|Allt verkið: um {}. Tíminn sem er eftir fylgir hraða vélarinnar og stendur í stað í hléi.
+1748|Hægar á stuttum línum
+1749|Línur sem eru styttri en lengdin hér að neðan fá eigin hraða svo litlir stafir og smáatriði verði hreinni. Langur ferill heldur hraða lagsins.
+1750|Styttri en
+1751|Hraði stuttra lína

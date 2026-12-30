@@ -1744,3 +1744,9 @@
 1743|Opnieuw proberen
 1744|Spiegelbeeld
 1745|Toont de objecten van links naar rechts omgedraaid: een tekening die gespiegeld is gesneden, is goed leesbaar op het product
+1746|Verstreken {}, resterend {}
+1747|De hele opdracht: ongeveer {}. De resterende tijd volgt het tempo van de machine en staat stil tijdens een pauze.
+1748|Langzamer op korte lijnen
+1749|Lijnen korter dan de lengte hieronder krijgen een eigen snelheid, zodat kleine letters en details netter worden. Een lange kromme houdt de snelheid van de laag.
+1750|Korter dan
+1751|Snelheid van korte lijnen

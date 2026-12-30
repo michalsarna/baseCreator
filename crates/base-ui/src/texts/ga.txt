@@ -1744,3 +1744,9 @@
 1743|Bain triail eile as
 1744|Íomhá scátháin
 1745|Taispeánann sé na réada iompaithe ó chlé go deas: léitear líníocht a gearradh scáthánaithe i gceart ar an táirge
+1746|Caite {}, fágtha {}
+1747|An jab ar fad: thart ar {}. Leanann an t-am atá fágtha luas an mheaisín agus fanann sé ina stad le linn sosa.
+1748|Níos moille ar línte gearra
+1749|Bíonn a luas féin ag línte atá níos giorra ná an fad thíos, ionas go mbíonn litreacha beaga agus sonraí níos glaine. Coinníonn cuar fada luas na sraithe.
+1750|Níos giorra ná
+1751|Luas na línte gearra

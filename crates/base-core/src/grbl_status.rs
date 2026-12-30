@@ -23,6 +23,8 @@ pub struct Report {
     pub homed: Option<bool>,
     /// grblHAL: the tool in the spindle (`T:3`).
     pub tool: Option<u32>,
+    /// A plotter with its own commands: is the pen on the paper?
+    pub pen_down: Option<bool>,
 }
 
 fn triple(v: &str) -> Option<[f64; 3]> {

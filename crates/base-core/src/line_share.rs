@@ -64,7 +64,7 @@ fn dist(a: [f64; 3], b: [f64; 3]) -> f64 {
 }
 
 /// The length of an arc in the XY plane (with its climb along Z); a straight line when its centre cannot be found.
-fn arc_len(a: [f64; 3], b: [f64; 3], ij: [Option<f64>; 2], r: Option<f64>, ccw: bool) -> f64 {
+pub(crate) fn arc_len(a: [f64; 3], b: [f64; 3], ij: [Option<f64>; 2], r: Option<f64>, ccw: bool) -> f64 {
     let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
     let chord = (dx * dx + dy * dy).sqrt();
     let (rad, sweep) = match (ij, r) {

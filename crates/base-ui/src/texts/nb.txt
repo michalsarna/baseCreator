@@ -1744,3 +1744,9 @@
 1743|Prøv igjen
 1744|Speilbilde
 1745|Viser objektene snudd fra venstre mot høyre: en tegning som er skåret speilvendt, leses riktig på produktet
+1746|Brukt {}, gjenstår {}
+1747|Hele jobben: omtrent {}. Gjenstående tid følger maskinens tempo og står stille under en pause.
+1748|Saktere på korte linjer
+1749|Linjer kortere enn lengden nedenfor får sin egen hastighet, så små bokstaver og detaljer blir renere. En lang kurve beholder hastigheten til laget.
+1750|Kortere enn
+1751|Hastighet for korte linjer

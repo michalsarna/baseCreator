@@ -1744,3 +1744,9 @@
 1743|Reintentar
 1744|Imagen reflejada
 1745|Muestra los objetos volteados de izquierda a derecha: un dibujo cortado en espejo se lee bien sobre el producto
+1746|Transcurrido {}, queda {}
+1747|Todo el trabajo: unos {}. El tiempo restante sigue el ritmo de la máquina y se detiene durante una pausa.
+1748|Más lento en líneas cortas
+1749|Las líneas más cortas que la longitud de abajo tienen su propia velocidad, así las letras pequeñas y los detalles salen más limpios. Una curva larga mantiene la velocidad de la capa.
+1750|Más cortas que
+1751|Velocidad de las líneas cortas

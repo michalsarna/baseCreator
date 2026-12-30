@@ -1744,3 +1744,9 @@
 1743|Újra
 1744|Tükörkép
 1745|Az objektumokat balról jobbra megfordítva mutatja: a tükrözve kivágott rajz a terméken helyesen olvasható
+1746|Eltelt {}, hátravan {}
+1747|A teljes munka: kb. {}. A hátralévő idő a gép tempóját követi, és szünet közben nem változik.
+1748|Lassabban a rövid vonalakon
+1749|Az alábbi hossznál rövidebb vonalaknak saját sebességük van, így a kis betűk és a részletek tisztábbak lesznek. A hosszú görbe megtartja a réteg sebességét.
+1750|Rövidebb, mint
+1751|Rövid vonalak sebessége

@@ -1744,3 +1744,9 @@
 1743|Försök igen
 1744|Spegelbild
 1745|Visar objekten vända från vänster till höger: en ritning som skurits spegelvänd läses rätt på produkten
+1746|Förflutet {}, återstår {}
+1747|Hela jobbet: cirka {}. Återstående tid följer maskinens takt och står stilla under en paus.
+1748|Långsammare på korta linjer
+1749|Linjer som är kortare än längden nedan får en egen hastighet, så små bokstäver och detaljer blir renare. En lång kurva behåller lagrets hastighet.
+1750|Kortare än
+1751|Hastighet för korta linjer

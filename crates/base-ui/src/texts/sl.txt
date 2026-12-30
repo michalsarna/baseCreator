@@ -1744,3 +1744,9 @@
 1743|Poskusi znova
 1744|Zrcalna slika
 1745|Prikaže predmete obrnjene z leve na desno: zrcalno izrezana risba se na izdelku bere pravilno
+1746|Preteklo {}, preostalo {}
+1747|Celotno opravilo: približno {}. Preostali čas sledi tempu stroja in med premorom miruje.
+1748|Počasneje na kratkih črtah
+1749|Črte, krajše od spodnje dolžine, imajo svojo hitrost, zato so majhne črke in podrobnosti čistejše. Dolga krivulja ohrani hitrost plasti.
+1750|Krajše od
+1751|Hitrost kratkih črt

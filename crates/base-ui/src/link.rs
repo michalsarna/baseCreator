@@ -451,7 +451,7 @@ struct Plot {
     /// Held by `!` until `~`: nothing more is sent.
     hold: bool,
     /// What was last reported, so a report goes out only when something changed.
-    shown: Option<(String, [f64; 2])>,
+    shown: Option<(String, [f64; 2], bool)>,
     /// EBB: its `OK` means a move is queued, not done; at a pause the board is asked (`QM`) until its motors stand.
     /// `Some(true)`: they stood at the last answer.
     still: Option<bool>,
@@ -882,11 +882,11 @@ fn worker(rx: Receiver<Cmd>, tx: Sender<Evt>, ctx: egui::Context, stall_after: D
                 // A job that waits at a pause leaves the plotter standing.
                 let queued = queue.iter().any(|(_, k)| *k != Kind::Wait && !((held || photo.held) && *k == Kind::Job));
                 let state = if pl.hold { "Hold" } else if pl.busy() || queued { "Run" } else { "Idle" };
-                let (w, m) = (pl.tr.work_position(), pl.tr.machine_position());
-                if pl.shown.as_ref() != Some(&(state.to_string(), w)) {
-                    pl.shown = Some((state.to_string(), w));
+                let (w, m, down) = (pl.tr.work_position(), pl.tr.machine_position(), pl.tr.pen_is_down());
+                if pl.shown.as_ref() != Some(&(state.to_string(), w, down)) {
+                    pl.shown = Some((state.to_string(), w, down));
                     emit(Evt::Status { state: state.to_string(), x: w[0], y: w[1], z: f64::NAN });
-                    emit(Evt::Report(base_core::grbl_status::Report { state: state.to_string(), mpos: Some([m[0], m[1], 0.0]), wpos: Some([w[0], w[1], 0.0]), ..Default::default() }));
+                    emit(Evt::Report(base_core::grbl_status::Report { state: state.to_string(), mpos: Some([m[0], m[1], 0.0]), wpos: Some([w[0], w[1], 0.0]), pen_down: Some(down), ..Default::default() }));
                 }
             }
             // Write while the controller's RX buffer has room.

@@ -1744,3 +1744,9 @@
 1743|Erġa' pprova
 1744|Immaġni mera
 1745|Turi l-oġġetti maqluba mix-xellug għal-lemin: disinn maqtugħ bil-maqlub jinqara sew fuq il-prodott
+1746|Għadda {}, fadal {}
+1747|Ix-xogħol kollu: madwar {}. Il-ħin li fadal isegwi r-ritmu tal-magna u jibqa' wieqaf waqt pawża.
+1748|Aktar bil-mod fuq linji qosra
+1749|Linji iqsar mit-tul ta' hawn taħt ikollhom veloċità tagħhom, biex ittri żgħar u dettalji joħorġu aktar nodfa. Kurva twila żżomm il-veloċità tas-saff.
+1750|Iqsar minn
+1751|Veloċità tal-linji qosra

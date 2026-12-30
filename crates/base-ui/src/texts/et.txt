@@ -1744,3 +1744,9 @@
 1743|Proovi uuesti
 1744|Peegelpilt
 1745|Näitab objekte vasakult paremale pööratuna: peegelpildis lõigatud joonis on tootel õigesti loetav
+1746|Kulunud {}, jäänud {}
+1747|Kogu töö: umbes {}. Järelejäänud aeg järgib masina tempot ja seisab pausi ajal paigal.
+1748|Lühikestel joontel aeglasemalt
+1749|Allolevast pikkusest lühematel joontel on oma kiirus, nii et väikesed tähed ja detailid tulevad puhtamad. Pikk kõver säilitab kihi kiiruse.
+1750|Lühemad kui
+1751|Lühikeste joonte kiirus

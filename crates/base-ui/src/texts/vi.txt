@@ -1744,3 +1744,9 @@
 1743|Thử lại
 1744|Ảnh phản chiếu
 1745|Hiển thị các đối tượng lật từ trái sang phải: bản vẽ được cắt ngược như trong gương sẽ đọc đúng trên sản phẩm
+1746|Đã chạy {}, còn lại {}
+1747|Toàn bộ công việc: khoảng {}. Thời gian còn lại theo nhịp của máy và đứng yên khi tạm dừng.
+1748|Chậm hơn ở đường ngắn
+1749|Các đường ngắn hơn chiều dài bên dưới có tốc độ riêng, nên chữ nhỏ và chi tiết sắc nét hơn. Đường cong dài giữ tốc độ của lớp.
+1750|Ngắn hơn
+1751|Tốc độ của đường ngắn

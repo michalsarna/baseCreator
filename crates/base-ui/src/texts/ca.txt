@@ -1744,3 +1744,9 @@
 1743|Torna-ho a provar
 1744|Imatge reflectida
 1745|Mostra els objectes girats d'esquerra a dreta: un dibuix tallat en mirall es llegeix bé sobre el producte
+1746|Transcorregut {}, resta {}
+1747|Tota la feina: uns {}. El temps restant segueix el ritme de la màquina i queda aturat durant una pausa.
+1748|Més lent en línies curtes
+1749|Les línies més curtes que la longitud de sota tenen una velocitat pròpia, i així les lletres petites i els detalls surten més nets. Una corba llarga manté la velocitat de la capa.
+1750|Més curtes que
+1751|Velocitat de les línies curtes
