@@ -1744,3 +1744,9 @@
 1743|Bandyti dar kartą
 1744|Veidrodinis vaizdas
 1745|Rodo objektus apverstus iš kairės į dešinę: veidrodiškai išpjautas piešinys ant gaminio skaitomas teisingai
+1746|Praėjo {}, liko {}
+1747|Visas darbas: apie {}. Likęs laikas prisitaiko prie staklių tempo ir per pauzę nesikeičia.
+1748|Lėčiau trumpose linijose
+1749|Už žemiau nurodytą ilgį trumpesnės linijos turi savo greitį, todėl mažos raidės ir detalės išeina švaresnės. Ilga kreivė išlaiko sluoksnio greitį.
+1750|Trumpesnės nei
+1751|Trumpų linijų greitis

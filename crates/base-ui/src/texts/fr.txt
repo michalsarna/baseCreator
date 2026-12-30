@@ -1744,3 +1744,9 @@
 1743|Réessayer
 1744|Image miroir
 1745|Affiche les objets retournés de gauche à droite : un dessin découpé en miroir se lit à l'endroit sur le produit
+1746|Écoulé {}, restant {}
+1747|Tout le travail : environ {}. Le temps restant suit le rythme de la machine et ne bouge pas pendant une pause.
+1748|Plus lent sur les lignes courtes
+1749|Les lignes plus courtes que la longueur ci-dessous ont leur propre vitesse : les petites lettres et les détails sont plus nets. Une longue courbe garde la vitesse du calque.
+1750|Plus courtes que
+1751|Vitesse des lignes courtes

@@ -1744,3 +1744,9 @@
 1743|Mēģināt vēlreiz
 1744|Spoguļattēls
 1745|Rāda objektus apvērstus no kreisās uz labo: spoguļattēlā izgriezts zīmējums uz izstrādājuma ir pareizi lasāms
+1746|Pagājis {}, atlicis {}
+1747|Viss darbs: apmēram {}. Atlikušais laiks seko mašīnas tempam un pauzes laikā stāv uz vietas.
+1748|Lēnāk īsās līnijās
+1749|Līnijām, kas īsākas par tālāk norādīto garumu, ir savs ātrums, tāpēc mazi burti un detaļas iznāk tīrākas. Gara līkne saglabā slāņa ātrumu.
+1750|Īsākas par
+1751|Īso līniju ātrums

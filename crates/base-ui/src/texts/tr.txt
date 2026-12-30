@@ -1744,3 +1744,9 @@
 1743|Yeniden dene
 1744|Ayna görüntüsü
 1745|Nesneleri soldan sağa çevrilmiş gösterir: ayna görüntüsü olarak kesilen çizim ürünün üzerinde doğru okunur
+1746|Geçen {}, kalan {}
+1747|Tüm iş: yaklaşık {}. Kalan süre makinenin temposunu izler ve duraklama sırasında değişmez.
+1748|Kısa çizgilerde daha yavaş
+1749|Aşağıdaki uzunluktan kısa çizgilerin kendi hızı olur; böylece küçük harfler ve ayrıntılar daha temiz çıkar. Uzun bir eğri katmanın hızını korur.
+1750|Şundan kısa
+1751|Kısa çizgilerin hızı

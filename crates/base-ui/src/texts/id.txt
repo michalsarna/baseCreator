@@ -1744,3 +1744,9 @@
 1743|Coba lagi
 1744|Bayangan cermin
 1745|Menampilkan objek terbalik kiri ke kanan: gambar yang dipotong secara cermin terbaca benar pada produk
+1746|Berjalan {}, sisa {}
+1747|Seluruh pekerjaan: sekitar {}. Sisa waktu mengikuti laju mesin dan berhenti selama jeda.
+1748|Lebih lambat pada garis pendek
+1749|Garis yang lebih pendek dari panjang di bawah memiliki kecepatan sendiri, sehingga huruf kecil dan detail lebih bersih. Kurva panjang tetap memakai kecepatan lapisan.
+1750|Lebih pendek dari
+1751|Kecepatan garis pendek

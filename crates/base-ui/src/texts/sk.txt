@@ -1744,3 +1744,9 @@
 1743|Skúsiť znova
 1744|Zrkadlový obraz
 1745|Zobrazí objekty prevrátené zľava doprava: kresba vyrezaná zrkadlovo sa na výrobku číta správne
+1746|Uplynulo {}, zostáva {}
+1747|Celá úloha: asi {}. Zostávajúci čas sa riadi tempom stroja a počas pauzy stojí.
+1748|Pomalšie na krátkych čiarach
+1749|Čiary kratšie ako dĺžka nižšie majú vlastnú rýchlosť, takže malé písmená a detaily vyjdú čistejšie. Dlhá krivka si ponechá rýchlosť vrstvy.
+1750|Kratšie ako
+1751|Rýchlosť krátkych čiar

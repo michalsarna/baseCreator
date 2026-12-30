@@ -201,6 +201,8 @@ pub struct Machine {
     pub mpos: [f64; 3],
     pub wpos: [f64; 3],
     wco: Option<[f64; 3]>,
+    /// A plotter with its own commands says whether its pen is on the paper.
+    pub pen_down: Option<bool>,
     /// The active input pins (`XYZPDHRS`).
     pub pins: String,
     pub feed: f64,
@@ -256,6 +258,7 @@ impl Machine {
             mpos: [f64::NAN; 3],
             wpos: [f64::NAN; 3],
             wco: None,
+            pen_down: None,
             pins: String::new(),
             feed: 0.0,
             spindle: 0.0,
@@ -310,6 +313,16 @@ impl Machine {
 
     pub fn checking(&self) -> bool {
         self.job.as_ref().is_some_and(|j| j.check)
+    }
+
+    /// What the machine does with the job right now, for the clock (`job_clock`).
+    pub fn job_now(&self) -> crate::job_clock::JobNow {
+        crate::job_clock::JobNow::of(self.job_active() && !self.checking(), self.barrier.is_some(), &self.state, self.progress.0)
+    }
+
+    /// Where the tool is in the work coordinates (X, Y), when the machine is connected and has said it.
+    pub fn work_xy(&self) -> Option<base_core::geom::Pt> {
+        (self.connected && self.wpos[0].is_finite() && self.wpos[1].is_finite()).then(|| base_core::geom::Pt::new(self.wpos[0], self.wpos[1]))
     }
 
     pub fn is_alarm(&self) -> bool {
@@ -644,6 +657,7 @@ impl Machine {
         } else {
             self.mpos
         };
+        self.pen_down = r.pen_down;
         self.pins = r.pins.clone().unwrap_or_default();
         if let Some((f, s)) = r.feed_spindle {
             self.feed = f;

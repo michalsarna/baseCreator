@@ -1744,3 +1744,9 @@
 1743|Pokušaj ponovno
 1744|Zrcalna slika
 1745|Prikazuje objekte okrenute slijeva nadesno: crtež izrezan zrcalno na proizvodu se čita ispravno
+1746|Proteklo {}, preostalo {}
+1747|Cijeli posao: oko {}. Preostalo vrijeme prati tempo stroja i miruje tijekom pauze.
+1748|Sporije na kratkim linijama
+1749|Linije kraće od duljine u nastavku imaju vlastitu brzinu, pa mala slova i detalji ispadaju čišće. Duga krivulja zadržava brzinu sloja.
+1750|Kraće od
+1751|Brzina kratkih linija
