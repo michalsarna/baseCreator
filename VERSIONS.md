@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v4.0.6
+
+- **Objects beside the work area are seen on a dark background**: a black line on a nearly black space around the work area was hardly seen. There, a colour that does not stand out is drawn lighter (or darker, on a light background); on the work area the objects keep the colours of their layers, and an object across the edge has each part in the colour for its background. The colours of the layers do not change.
+
 ## v4.0.5
 
 - **The name of the selected layer can be read in every colour scheme** (BaseCreator, MillCreator and PenCreator): it was written in the accent colour on a fill of the same colour, red on red for example. It is in the colour of the other texts now, and the colour of a layer has a line round it, so a black pen is seen on a dark panel.

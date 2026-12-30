@@ -2,6 +2,7 @@
 //!
 //! Everything that belongs to the application (the machine's bed, no-go zones, camera overlays, previews, menus)
 //! is drawn or handled by the hooks of `EditorHost`; the defaults do nothing.
+use super::off_bed::Place;
 use super::{fit_region, fit_view, handle_pts, nice_step, Drag, EditorHost, NodeRef, Tool};
 use crate::theme;
 use base_core::bezier::Node;
@@ -187,6 +188,9 @@ pub trait EditorCanvas: EditorHost {
         // The shapes through `Lines`: few shapes for many outlines (a traced picture has thousands), what is out of sight left out,
         // and a sharp turn back is not a joint whose mitre made a long spike.
         let mut lines = crate::lines::Lines::new(rect);
+        // The shapes across the edge of the work area, once for each side of it: a colour that is not seen beside it is another there.
+        let mut off = super::off_bed::OffBed::new(self.workspace_fill(), (bw, bh), bed);
+        let (mut across_on, mut across_off) = (crate::lines::Lines::new(rect), crate::lines::Lines::new(rect));
         // While an arc or a radius is being chosen, the selection is drawn as it will be.
         let mut bent = super::bend_ui::preview(self);
         bent.extend(super::round_ui::preview(self));
@@ -195,7 +199,9 @@ pub trait EditorCanvas: EditorHost {
             let Some(c) = self.shape_color(s.layer) else { continue };
             // A nesting area is never made: dashed, in a colour of its own, not that of its layer.
             let c = if s.nest_area { super::nest_area::AREA_INK } else { c };
-            let st = Stroke::new(self.ed().grid_prefs.line_width, c);
+            let width = self.ed().grid_prefs.line_width;
+            let place = off.place(s, c);
+            let st = Stroke::new(width, if let Place::Beside(out) = place { out } else { c });
             let dashed = s.nest_area || self.shape_dashed(s);
             let mut draw = |p: &base_core::geom::Polyline, xf: &Xf| {
                 pts.clear();
@@ -203,9 +209,17 @@ pub trait EditorCanvas: EditorHost {
                 if pts.len() < 2 {
                     return;
                 }
-                lines.add_path(&pts, st, dashed);
-                if p.closed {
-                    lines.add(pts[pts.len() - 1], pts[0], st, dashed);
+                let add = |lines: &mut crate::lines::Lines, st: Stroke| {
+                    lines.add_path(&pts, st, dashed);
+                    if p.closed {
+                        lines.add(pts[pts.len() - 1], pts[0], st, dashed);
+                    }
+                };
+                if let Place::Across(out) = place {
+                    add(&mut across_on, st);
+                    add(&mut across_off, Stroke::new(width, out));
+                } else {
+                    add(&mut lines, st);
                 }
             };
             match base_core::outline_cache::of(s).filter(|_| self.ed().view.zoom <= super::FINE_ZOOM) {
@@ -214,6 +228,11 @@ pub trait EditorCanvas: EditorHost {
             }
         }
         lines.paint(&painter);
+        let (on, beside) = (across_on.shapes(), across_off.shapes());
+        if !on.is_empty() {
+            off.on(&painter).extend(on);
+            off.around(&painter).iter().for_each(|p| p.extend(beside.iter().cloned()));
+        }
         self.paint_over_shapes(&view);
         if self.ed().show_dims {
             let shapes = self.scene().shapes.iter().filter(|s| self.layer_visible(s.layer));
@@ -831,7 +850,7 @@ pub trait EditorCanvas: EditorHost {
                     Drag::Create { start } => {
                         // Shift keeps the proportions while drawing too: a circle, a square, an even star.
                         let end = super::keep_square(self.ed().tool, *start, self.snapped(w), shift);
-                        let st = Stroke::new(self.ed().grid_prefs.line_width, self.layer_color(self.ed().active_layer));
+                        let st = Stroke::new(self.ed().grid_prefs.line_width, off.colour_at(*start, self.layer_color(self.ed().active_layer)));
                         let (a, b) = (self.w2s(o, *start), self.w2s(o, end));
                         match self.ed().tool {
                             Tool::Rect => {
@@ -956,7 +975,7 @@ pub trait EditorCanvas: EditorHost {
 
         // pen preview
         if self.ed().tool == Tool::Pen && !self.ed().pen_pts.is_empty() {
-            let st = Stroke::new(self.ed().grid_prefs.line_width, self.layer_color(self.ed().active_layer));
+            let st = Stroke::new(self.ed().grid_prefs.line_width, off.colour_at(self.ed().pen_pts[0], self.layer_color(self.ed().active_layer)));
             let mut pts: Vec<Pos2> = self.ed().pen_pts.iter().map(|p| self.w2s(o, *p)).collect();
             if let Some(m) = mouse {
                 pts.push(m);
