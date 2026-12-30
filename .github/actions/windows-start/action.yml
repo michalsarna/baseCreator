@@ -25,6 +25,8 @@ runs:
           foreach ($i in 1..60) { Start-Sleep -Milliseconds 500; $p.Refresh(); if ($p.HasExited -or $p.MainWindowTitle) { break } }
           # Time to draw, and to end if it is going to.
           Start-Sleep -Seconds 6; $p.Refresh()
+          # In front of the console it was started from.
+          if (-not $p.HasExited) { $null = (New-Object -ComObject WScript.Shell).AppActivate($p.Id); Start-Sleep -Seconds 1 }
           $s = [Windows.Forms.Screen]::PrimaryScreen.Bounds
           $b = New-Object Drawing.Bitmap $s.Width, $s.Height
           [Drawing.Graphics]::FromImage($b).CopyFromScreen($s.Location, [Drawing.Point]::Empty, $s.Size)
