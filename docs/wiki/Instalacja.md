@@ -29,6 +29,8 @@ Pakiet dla Arch Linuxa (AUR) jest przygotowany, ale jeszcze nieopublikowany.
 ## Windows
 Uruchom instalator `-setup.exe` (wpis w menu Start i dezinstalator w *Ustawienia → Aplikacje*) albo rozpakuj `.zip` gdziekolwiek i uruchom `basecreator.exe`. Instalator nie jest podpisany, więc Windows SmartScreen może ostrzec: *Więcej informacji → Uruchom mimo to*.
 
+**Komputer bez OpenGL 2** (maszyna wirtualna, zdalny pulpit, tylko podstawowy sterownik ekranu): okno jest rysowane przez DirectX 12, który jest częścią Windowsa; nic nie trzeba ustawiać. Gdy nie działa ani jedno, ani drugie, program mówi o tym w komunikacie; zwykle pomaga nowszy sterownik karty graficznej. Jeśli okno się otwiera, ale jest źle narysowane, ustaw w środowisku `CREATOR_WINDOW=directx`, żeby od razu używać DirectX 12.
+
 ## macOS
 Otwórz `.dmg` dla swojego Maca (*Menu Apple → Ten Mac* mówi, czy to Apple silicon, czy Intel) i przeciągnij *BaseCreator* do *Programów*. Aplikacja jest podpisana tylko ad hoc, bez notaryzacji: za pierwszym razem użyj **prawy przycisk → Otwórz → Otwórz**. Jeśli macOS pisze, że aplikacja jest „uszkodzona”, jednorazowo usuń flagę kwarantanny:
 
