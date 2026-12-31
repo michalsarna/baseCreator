@@ -50,5 +50,5 @@ objc2-foundation = { version = "0.3", default-features = false, features = ["std
 # The window drawn with DirectX 12 when there is no OpenGL 2 (`window_start`); only on Windows, and no other way of wgpu.
 eframe = { version = "0.38", default-features = false, features = ["wgpu_no_default_features"] }
 wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "dx12", "wgsl"] }
-# Whether a mouse button is down (`lost_release`) and no sleep while a job is sent (`keep_awake`).
-windows-sys = { version = "0.101", features = ["Win32_UI_Input_KeyboardAndMouse", "Win32_System_Power"] }
+# Whether a mouse button is down (`lost_release`), no sleep while a job is sent (`keep_awake`) and the window in front (`one_copy`).
+windows-sys = { version = "0.101", features = ["Win32_UI_Input_KeyboardAndMouse", "Win32_System_Power", "Win32_UI_WindowsAndMessaging"] }

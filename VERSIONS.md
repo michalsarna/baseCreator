@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v4.1.0
+
+- **One copy of the program at a time**: started again while it runs, also by opening a project from the file browser, the program opens the project in the window that is already there and brings it to the front. Two copies used to write over each other's settings and recovery files. BaseCreator and the other programs still run side by side.
+
 ## v4.0.9
 
 - For the programs with a machine (nothing changes in BaseCreator): **Refresh** of the preview is a big green button at the right end of the top line, over the navigation cube. The picture stays where it is when the button comes and goes.

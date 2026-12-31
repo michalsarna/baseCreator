@@ -31,6 +31,15 @@ pub fn push(paths: Vec<PathBuf>) {
     }
 }
 
+/// Bring the window to the front, out of the dock or the task bar too: the program was started again (see `crate::one_copy`).
+pub fn come_to_front() {
+    if let Some(ctx) = CONTEXT.get() {
+        ctx.send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::Minimized(false));
+        ctx.send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::Focus);
+        ctx.request_repaint_of(egui::ViewportId::ROOT);
+    }
+}
+
 /// The files handed over since the last call, in their order.
 pub fn take() -> Vec<PathBuf> {
     std::mem::take(&mut *OPENED.lock().unwrap_or_else(|e| e.into_inner()))
