@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v4.0.9
+
+- For the programs with a machine (nothing changes in BaseCreator): **Refresh** of the preview is a big green button at the right end of the top line, over the navigation cube. The picture stays where it is when the button comes and goes.
+
 ## v4.0.8
 
 - **The program starts on Windows without OpenGL 2** (a virtual machine, a remote desktop, a computer with only the basic display driver): it used to end at once without a word. The window is then drawn with DirectX 12, which comes with Windows. When neither works, a message says so. `CREATOR_WINDOW=directx` in the environment chooses DirectX 12 for a driver that draws the window wrong.

@@ -3,7 +3,8 @@
 //! here what the preview was made from and draws from that.
 use crate::i18n::tr;
 use crate::theme;
-use egui::RichText;
+use crate::window::SAVE_GREEN;
+use egui::{Align, Color32, Layout, RichText};
 
 /// What the preview shows. `S` is what a program draws its preview from: the drawing, the layers, the machine, the moves.
 pub struct PreviewHold<S> {
@@ -69,23 +70,46 @@ impl<S> PreviewHold<S> {
         }
     }
 
-    /// The title line of the preview; with `stale` it says that the project has changed since, with a button that makes the preview
-    /// again.
+    /// The title line of the preview; with `stale` it says that the project has changed since, with a big green button that makes the
+    /// preview again, at the right end: at the very top of the tab, over the navigation cube. The line is as high without the
+    /// button, so the picture does not move when it comes and goes.
     pub fn title(&mut self, ui: &mut egui::Ui, stale: bool) {
-        ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(tr("Preview")).strong());
+        self.title_line(ui, stale);
+    }
+
+    /// The place of the button, when it is there.
+    fn title_line(&mut self, ui: &mut egui::Ui, stale: bool) -> Option<egui::Rect> {
+        let mut place = None;
+        let line = egui::vec2(ui.available_width(), REFRESH_HEIGHT + 4.0);
+        ui.allocate_ui_with_layout(line, Layout::right_to_left(Align::Center), |ui| {
+            ui.set_min_height(line.y);
+            ui.add_space(8.0);
+            // The button first: a narrow pane shows it whole, and the text is cut short (whole in its tip).
             if stale {
-                ui.add_space(8.0);
-                // The button first: a narrow pane shows it whole, and the text goes on below.
-                if ui.small_button(tr("Refresh")).clicked() {
+                let text = RichText::new(tr("Refresh")).color(Color32::WHITE).strong().size(16.0);
+                let r = ui.add(egui::Button::new(text).fill(SAVE_GREEN).min_size(egui::vec2(REFRESH_WIDTH, REFRESH_HEIGHT)));
+                place = Some(r.rect);
+                if r.clicked() {
                     self.refresh();
                     ui.ctx().request_repaint();
                 }
-                ui.label(RichText::new(tr("The project has changed since this preview was made.")).color(theme::text_dim()));
             }
+            ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                ui.add_space(8.0);
+                ui.label(RichText::new(tr("Preview")).strong());
+                if stale {
+                    let text = RichText::new(tr("The project has changed since this preview was made.")).color(theme::text_dim());
+                    ui.add(egui::Label::new(text).truncate());
+                }
+            });
         });
+        place
     }
 }
+
+/// The least size of the *Refresh* button, in points: about as wide as the navigation cube with its arrows.
+const REFRESH_WIDTH: f32 = 120.0;
+const REFRESH_HEIGHT: f32 = 32.0;
 
 #[cfg(test)]
 mod tests {
@@ -122,5 +146,37 @@ mod tests {
         frame(&mut hold, None);
         assert!(frame(&mut hold, Some(0)), "gone to from another tab");
         assert!(frame(&mut hold, Some(1)), "another project");
+    }
+
+    /// Wide and narrow: the button is whole at the right end of the first line, a click asks for the preview, and what is under the
+    /// line stays where it is when the button goes.
+    #[test]
+    fn the_refresh_button_is_big_at_the_right_end_of_the_top_line() {
+        for width in [900.0, 260.0] {
+            let ctx = egui::Context::default();
+            let area = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(width, 200.0));
+            let mut hold: PreviewHold<()> = PreviewHold::default();
+            // One frame: the place of the button and the top of what is under the line.
+            let frame = |hold: &mut PreviewHold<()>, stale: bool, events: Vec<egui::Event>| {
+                let mut seen = (None, 0.0);
+                let input = egui::RawInput { screen_rect: Some(area), events, ..Default::default() };
+                let mut out = ctx.run_ui(input, |ui| seen = (hold.title_line(ui, stale), ui.cursor().top()));
+                out.textures_delta.clear();
+                seen
+            };
+            frame(&mut hold, true, vec![]);
+            let (r, under) = frame(&mut hold, true, vec![]);
+            let r = r.unwrap();
+            assert!(r.width() >= REFRESH_WIDTH && r.height() >= REFRESH_HEIGHT, "{r:?}");
+            assert!(r.right() <= area.right() && r.right() > area.right() - 24.0 && r.top() < 16.0, "{r:?} in {area:?}");
+            assert!(under >= r.bottom());
+            let press = |pressed| egui::Event::PointerButton { pos: r.center(), button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+            frame(&mut hold, true, vec![egui::Event::PointerMoved(r.center())]);
+            frame(&mut hold, true, vec![press(true)]);
+            assert!(!hold.due);
+            frame(&mut hold, true, vec![press(false)]);
+            assert!(hold.due, "asked for");
+            assert_eq!(frame(&mut hold, false, vec![]), (None, under), "the picture stays");
+        }
     }
 }
