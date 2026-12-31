@@ -536,3 +536,24 @@ same machine and of the same test project (its SHA-256).
 | 2026-12-31 | PenCreator v1.5.0 | open | 27 | 944 shapes on face A | Apple M4 Pro | ff181ee7443a |
 | 2026-12-31 | PenCreator v1.5.0 | gcode | 5 | 1 faces, 230 kB | Apple M4 Pro | ff181ee7443a |
 | 2026-12-31 | PenCreator v1.5.0 | preview | 5 | 1 faces | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | LightCreator v1.6.1 | drag | 4 | traced: 332 shapes; a frame, without the painting 2.7, 95 % under 4.5, grab 4.9, let go 4.2 | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | LightCreator v1.6.1 | turn | 5 | traced: 332 shapes; a frame, without the painting 2.9, 95 % under 4.8, grab 4.6, let go 4.4 | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | LightCreator v1.6.1 | drag | 8 | block: 944 shapes; a frame, without the painting 5.6, 95 % under 8.4, grab 8.2, let go 8.1 | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | LightCreator v1.6.1 | turn | 8 | block: 944 shapes; a frame, without the painting 5.7, 95 % under 8.6, grab 8.4, let go 8.5 | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | LightCreator v1.6.1 | open | 54 | 944 shapes on face A | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | LightCreator v1.6.1 | gcode | 490 | 6 faces, 5242 kB | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | LightCreator v1.6.1 | preview | 319 | 6 faces | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | MillCreator v1.5.1 | drag | 4 | traced: 332 shapes; a frame, without the painting 2.8, 95 % under 4.6, grab 5.0, let go 4.2 | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | MillCreator v1.5.1 | turn | 4 | traced: 332 shapes; a frame, without the painting 2.9, 95 % under 4.7, grab 4.6, let go 4.5 | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | MillCreator v1.5.1 | drag | 8 | block: 944 shapes; a frame, without the painting 5.5, 95 % under 8.3, grab 8.2, let go 7.9 | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | MillCreator v1.5.1 | turn | 8 | block: 944 shapes; a frame, without the painting 5.5, 95 % under 8.7, grab 8.5, let go 8.0 | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | MillCreator v1.5.1 | open | 55 | 944 shapes on face A | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | MillCreator v1.5.1 | gcode | 648 | 6 faces, 9476 kB | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | MillCreator v1.5.1 | preview | 434 | 6 faces | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | PenCreator v1.5.1 | drag | 4 | traced: 332 shapes; a frame, without the painting 2.8, 95 % under 4.5, grab 4.9, let go 4.3 | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | PenCreator v1.5.1 | turn | 4 | traced: 332 shapes; a frame, without the painting 3.0, 95 % under 4.7, grab 4.6, let go 4.3 | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | PenCreator v1.5.1 | drag | 2 | block: 944 shapes; a frame, without the painting 1.9, 95 % under 2.5, grab 2.8, let go 2.3 | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | PenCreator v1.5.1 | turn | 2 | block: 944 shapes; a frame, without the painting 2.0, 95 % under 2.5, grab 2.6, let go 2.5 | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | PenCreator v1.5.1 | open | 28 | 944 shapes on face A | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | PenCreator v1.5.1 | gcode | 5 | 1 faces, 230 kB | Apple M4 Pro | ff181ee7443a |
+| 2026-12-31 | PenCreator v1.5.1 | preview | 5 | 1 faces | Apple M4 Pro | ff181ee7443a |
