@@ -48,6 +48,7 @@ pub mod link;
 pub mod machine_ctl;
 pub mod markdown_ui;
 pub mod menu;
+pub mod one_copy;
 pub mod open_files;
 pub mod options_ui;
 pub mod other_program;

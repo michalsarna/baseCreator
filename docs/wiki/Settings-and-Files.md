@@ -15,3 +15,7 @@ The settings of BaseCreator are stored in one file, `app.ron`: the language, the
 * **Automatic saving:** about every 20 seconds after a change, and when the program closes, a project that has a file is written to that file; a drawing that has no file yet is written to a recovery file in the shared folder. The next start offers such work.
 * **Help → Download backup…** saves a zip with the settings of BaseCreator and the shared clipart gallery. **Help → Restore from backup…** reads such a file back after a confirmation: the settings are replaced and the pictures are **added** to the gallery. A backup made by another program is refused.
 * Projects (`.cre`) and exported files are saved wherever you choose.
+
+## One copy at a time
+
+The program runs once: started again, also by opening a project from the file browser, it opens the project in the window that is already there and brings it to the front. BaseCreator, LightCreator, MillCreator and PenCreator still run side by side. A copy with a data folder of its own (the environment variable `BASECREATOR_DIR`) counts as another program.

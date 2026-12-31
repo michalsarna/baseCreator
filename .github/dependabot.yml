@@ -8,6 +8,10 @@ updates:
     groups:
       rust-dependencies:
         patterns: ["*"]
+    ignore:
+      # The scripts of the plugins run half as fast as with 1.27 (a big mesh is stopped by the time limit on a slow computer).
+      - dependency-name: rhai
+        versions: ["1.28.x"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
