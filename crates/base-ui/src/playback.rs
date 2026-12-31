@@ -60,7 +60,11 @@ impl Playback {
             }
             self.playing = !self.playing;
         }
-        ui.spacing_mut().slider_width = 260.0;
+        // Shorter in a narrow pane, so that the speed and the repeat fit after it: a row wider than its pane would push the picture
+        // under it (and its navigation cube) over the edge.
+        let sp = ui.spacing();
+        let after = 60.0 + 2.0 * sp.button_padding.x + 22.0 + 3.0 * sp.item_spacing.x + 8.0;
+        ui.spacing_mut().slider_width = (ui.available_width() - after).clamp(40.0, 260.0);
         ui.add(Slider::new(progress, 0.0..=1.0).show_value(false));
         egui::ComboBox::from_id_salt("playback_speed")
             .width(60.0)
@@ -201,5 +205,27 @@ mod tests {
         let mut z = 0.0;
         fast.step(&mut z, 0.5);
         assert!((z - 12.5 / BASIC_SECONDS).abs() < 1e-6);
+    }
+
+    /// The row fits its pane, and where there is room the slider has its full length.
+    #[test]
+    fn the_row_of_controls_fits_a_narrow_pane() {
+        let row = |width: f32| {
+            let ctx = egui::Context::default();
+            let area = Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(width, 200.0));
+            let (mut pb, mut progress, mut wide) = (Playback::default(), 0.5f32, 0.0);
+            for _ in 0..3 {
+                let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(area), ..Default::default() }, |ui| {
+                    wide = ui.horizontal(|ui| pb.show(ui, &mut progress)).response.rect.width();
+                });
+                out.textures_delta.clear();
+            }
+            wide
+        };
+        for width in [220.0, 300.0, 380.0, 420.0] {
+            assert!(row(width) <= width, "{} in {width}", row(width));
+        }
+        assert_eq!(row(700.0), row(1400.0));
+        assert!(row(700.0) > 380.0);
     }
 }
