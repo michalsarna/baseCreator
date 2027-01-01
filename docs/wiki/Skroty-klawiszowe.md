@@ -57,6 +57,7 @@ Ctrl to Cmd na Macu. Klawisze działają w edytorze, nie na ekranie startowym, i
 | Przeciąganie środkowym lub prawym przyciskiem | Przesuwa widok, na obszarze roboczym i obok niego (prawy klik bez ruchu otwiera menu). |
 | Shift+klik lub Ctrl+klik | Dodaje kształt do zaznaczenia lub go z niego usuwa. |
 | Shift przy rysowaniu kształtu | Utrzymuje równą szerokość i wysokość. |
+| Shift przy rysowaniu narzędziem **Linia (L)** lub **Linia łamana / pióro (P)** | Linia jest pozioma albo pionowa, zależnie od tego, w którą stronę kursor odszedł dalej. |
 | Przeciąganie uchwytu narożnika | Zachowuje proporcje; z Shiftem zmieniają się swobodnie. |
 | Shift przy obracaniu | Obraca co 15°. |
 | Prawy klik lub dwuklik z **Linia łamana / pióro (P)** | Kończy łamaną; klik przy pierwszym punkcie ją zamyka. |

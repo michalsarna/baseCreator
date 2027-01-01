@@ -1260,6 +1260,62 @@ fn shift_draws_a_circle_with_the_ellipse_tool_and_a_square_with_the_rectangle() 
     assert_eq!(super::keep_square(Tool::Line, start, Pt::new(40.0, 20.0), true), Pt::new(40.0, 20.0), "a line is not squared");
 }
 
+#[test]
+fn shift_draws_a_level_or_an_upright_line() {
+    use base_core::geom::Pt;
+    use base_core::scene::Kind;
+    let start = Pt::new(10.0, 10.0);
+    let straight = |x: f64, y: f64| super::keep_straight(start, Pt::new(x, y), Pt::new(x, y), true);
+    assert_eq!(straight(40.0, 20.0), Pt::new(40.0, 10.0), "more to the right: level");
+    assert_eq!(straight(-40.0, 20.0), Pt::new(-40.0, 10.0), "more to the left: level");
+    assert_eq!(straight(14.0, -30.0), Pt::new(10.0, -30.0), "more up: upright");
+    assert_eq!(super::keep_straight(start, Pt::new(40.0, 20.0), Pt::new(40.0, 20.0), false), Pt::new(40.0, 20.0), "as it is without Shift");
+    // On a grid of 10 mm both ways are 10 mm long: the pointer decides.
+    assert_eq!(super::keep_straight(start, Pt::new(16.0, 17.0), Pt::new(20.0, 20.0), true), Pt::new(10.0, 20.0));
+
+    // The same on the work area, with the line and with the pen.
+    let ctx = egui::Context::default();
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+    let run = |h: &mut Host, modifiers: egui::Modifiers, mut events: Vec<egui::Event>| {
+        events.insert(0, egui::Event::ModifiersChanged(modifiers));
+        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
+            egui::CentralPanel::no_frame().show(ui, |ui| h.canvas(ui));
+        });
+        out.textures_delta.clear();
+    };
+    let button = |pos: egui::Pos2, pressed: bool, modifiers: egui::Modifiers| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers };
+    let last_path = |h: &Host| match &h.scene.shapes.last().unwrap().kind {
+        Kind::Path(p) => p[0].pts.clone(),
+        k => panic!("a path: {k:?}"),
+    };
+    let near = |a: Pt, b: Pt| a.dist(b) < 0.5;
+    for (modifiers, level) in [(egui::Modifiers::SHIFT, true), (egui::Modifiers::NONE, false)] {
+        let mut h = Host::default();
+        h.ed.snap = false;
+        super::select_tool(&mut h.ed, Tool::Line);
+        run(&mut h, modifiers, vec![]);
+        run(&mut h, modifiers, vec![]);
+        let at = |h: &Host, x: f64, y: f64| h.w2s(h.ed.canvas_origin, Pt::new(x, y));
+        let (a, b) = (at(&h, 20.0, 20.0), at(&h, 80.0, 35.0));
+        run(&mut h, modifiers, vec![egui::Event::PointerMoved(a), button(a, true, modifiers)]);
+        run(&mut h, modifiers, vec![egui::Event::PointerMoved(b)]);
+        run(&mut h, modifiers, vec![button(b, false, modifiers)]);
+        let p = last_path(&h);
+        assert!(near(p[0], Pt::new(20.0, 20.0)) && near(p[1], Pt::new(80.0, if level { 20.0 } else { 35.0 })), "{p:?}");
+        assert_eq!(p[0].y == p[1].y, level, "exactly level with Shift: {p:?}");
+
+        super::select_tool(&mut h.ed, Tool::Pen);
+        for (x, y) in [(20.0, 50.0), (80.0, 60.0), (90.0, 120.0)] {
+            let m = at(&h, x, y);
+            run(&mut h, modifiers, vec![egui::Event::PointerMoved(m), button(m, true, modifiers)]);
+            run(&mut h, modifiers, vec![button(m, false, modifiers)]);
+        }
+        let p = h.ed.pen_pts.clone();
+        assert_eq!(p.len(), 3, "{p:?}");
+        assert_eq!(p[0].y == p[1].y && p[1].x == p[2].x, level, "level, then upright: {p:?}");
+    }
+}
+
 /// The style trace window of a picture: it opens from the menu, the lines come from the thread, the window keeps its size,
 /// and Trace puts one path in the place of the picture on a layer without shapes.
 #[test]

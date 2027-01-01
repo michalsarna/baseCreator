@@ -663,7 +663,9 @@ pub trait EditorCanvas: EditorHost {
                 ui.ctx().set_cursor_icon(CursorIcon::Crosshair);
                 if resp.clicked_by(PointerButton::Primary) {
                     if let Some(m) = hpos {
-                        let p = self.snapped(self.s2w(o, m));
+                        let w = self.s2w(o, m);
+                        let p = self.snapped(w);
+                        let p = self.ed().pen_pts.last().map_or(p, |last| super::keep_straight(*last, w, p, shift));
                         let close = self.ed().pen_pts.len() >= 3 && self.w2s(o, self.ed().pen_pts[0]).distance(m) < 9.0;
                         if close {
                             self.finish_pen(true);
@@ -848,8 +850,8 @@ pub trait EditorCanvas: EditorHost {
                         painter.rect_stroke(r, 0.0, Stroke::new(1.0, c), egui::StrokeKind::Middle);
                     }
                     Drag::Create { start } => {
-                        // Shift keeps the proportions while drawing too: a circle, a square, an even star.
-                        let end = super::keep_square(self.ed().tool, *start, self.snapped(w), shift);
+                        // Shift keeps the proportions while drawing too: a circle, a square, an even star, a level or upright line.
+                        let end = super::drawn_end(self.ed().tool, *start, w, self.snapped(w), shift);
                         let st = Stroke::new(self.ed().grid_prefs.line_width, off.colour_at(*start, self.layer_color(self.ed().active_layer)));
                         let (a, b) = (self.w2s(o, *start), self.w2s(o, end));
                         match self.ed().tool {
@@ -947,7 +949,7 @@ pub trait EditorCanvas: EditorHost {
                         }
                     }
                     Drag::Create { start } => {
-                        let end = super::keep_square(self.ed().tool, start, self.snapped(w), shift);
+                        let end = super::drawn_end(self.ed().tool, start, w, self.snapped(w), shift);
                         let r = Rect::from_pts([start, end]).unwrap();
                         if r.width().max(r.height()) > 0.2 {
                             self.checkpoint();
@@ -978,7 +980,11 @@ pub trait EditorCanvas: EditorHost {
             let st = Stroke::new(self.ed().grid_prefs.line_width, off.colour_at(self.ed().pen_pts[0], self.layer_color(self.ed().active_layer)));
             let mut pts: Vec<Pos2> = self.ed().pen_pts.iter().map(|p| self.w2s(o, *p)).collect();
             if let Some(m) = mouse {
-                pts.push(m);
+                // With Shift the end is shown where a click puts it, unless the click would close the line.
+                let close = pts.len() >= 3 && pts[0].distance(m) < 9.0;
+                let w = self.s2w(o, m);
+                let last = self.ed().pen_pts[self.ed().pen_pts.len() - 1];
+                pts.push(if shift && !close { self.w2s(o, super::keep_straight(last, w, self.snapped(w), true)) } else { m });
             }
             for p in &pts {
                 painter.circle_filled(*p, 3.0, theme::accent());
