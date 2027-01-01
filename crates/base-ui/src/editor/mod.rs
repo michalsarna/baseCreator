@@ -147,6 +147,27 @@ pub fn keep_square(tool: Tool, start: Pt, end: Pt, shift: bool) -> Pt {
     Pt::new(start.x + s * (end.x - start.x).signum(), start.y + s * (end.y - start.y).signum())
 }
 
+/// The end of a straight line being drawn from `start`: with Shift held the line is level or upright, whichever way the pointer has
+/// gone further. `pointer` is the pointer itself and `end` its point on the grid: a coarse grid does not decide the direction.
+pub fn keep_straight(start: Pt, pointer: Pt, end: Pt, shift: bool) -> Pt {
+    if !shift {
+        end
+    } else if (pointer.x - start.x).abs() >= (pointer.y - start.y).abs() {
+        Pt::new(end.x, start.y)
+    } else {
+        Pt::new(start.x, end.y)
+    }
+}
+
+/// The far end of what is being drawn by dragging from `start`, with what Shift does to it: see `keep_square` and `keep_straight`.
+pub fn drawn_end(tool: Tool, start: Pt, pointer: Pt, end: Pt, shift: bool) -> Pt {
+    if tool == Tool::Line {
+        keep_straight(start, pointer, end, shift)
+    } else {
+        keep_square(tool, start, end, shift)
+    }
+}
+
 /// The words of a measurement: the length, the differences in X and Y (as the coordinates of the work area count them) and the angle
 /// from the X axis as it is seen (counter-clockwise).
 pub fn measure_text(a: Pt, b: Pt, units: base_core::units::Units, machine: base_core::units::Units) -> String {

@@ -57,6 +57,7 @@ Ctrl is Cmd on a Mac. The keys work in the editor, not on the start screen, and 
 | Middle or right button drag | Pans the view, on the work area and beside it (a right click that does not move opens the menu). |
 | Shift+click or Ctrl+click | Adds a shape to the selection, or takes it out. |
 | Shift while drawing a shape | Keeps the width and the height equal. |
+| Shift while drawing with **Line (L)** or **Polyline / pen (P)** | The line is level or upright, whichever way the pointer has gone further. |
 | Dragging a corner handle | Keeps the proportions; with Shift they change freely. |
 | Shift while turning | Turns in steps of 15°. |
 | Right click, or double click, with **Polyline / pen (P)** | Ends the polyline; a click near the first point closes it. |
