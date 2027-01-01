@@ -72,7 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Build and test in FreeBSD
-        uses: vmactions/freebsd-vm@v1.6.1
+        uses: vmactions/freebsd-vm@v1.6.2
         with:
           release: "15.0"
           usesh: true
