@@ -693,7 +693,8 @@ fn the_groups_tab_selects_moves_and_names_parts_of_a_group() {
         let a = h.state().as_ref().unwrap();
         a.w2s(a.ed.canvas_origin, base_core::geom::Pt::new(x, y))
     };
-    let from = on_screen(&h, 55.0, 75.0);
+    // By the right line of its first square: inside a shape a drag selects.
+    let from = on_screen(&h, 70.0, 75.0);
     click(&mut h, from, 1);
     assert_eq!(h.state().as_ref().unwrap().ed.sel, v[0..2], "a click on the part keeps it");
     h.state_mut().as_mut().unwrap().ed.snap_objects = false;

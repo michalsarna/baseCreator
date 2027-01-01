@@ -300,8 +300,7 @@ pub trait EditorHost: Sized {
         self.scene().bounds_of(&self.ed().sel)
     }
 
-    /// The shape under `p`: on an outline first, else the smallest closed shape that contains the point.
-/// A point for the ruler under the screen position `m`, with what it is: a node, the middle of a segment or the centre of a circle
+    /// A point for the ruler under the screen position `m`, with what it is: a node, the middle of a segment or the centre of a circle
     /// near it (8 points), or else the point on the grid when snapping is on, or the point itself.
     fn measure_snap(&self, o: Pos2, m: Pos2) -> (Pt, Option<super::ruler::SnapKind>) {
         let w = self.s2w(o, m);
@@ -325,11 +324,10 @@ pub trait EditorHost: Sized {
 
     /// The ghost under `p` (on its outline, or the smallest closed one round the point), when no shape of this side is there.
     fn hit_ghost(&self, p: Pt) -> Option<u64> {
-        let tol = 5.0 / self.ed().view.zoom as f64;
-        let ghosts = self.ghost_shapes();
-        if let Some(s) = ghosts.iter().rev().find(|s| self.drawn_polys(s).iter().any(|q| q.dist_to(p) <= tol)) {
-            return Some(s.id);
+        if let Some(id) = self.ghost_line(p) {
+            return Some(id);
         }
+        let ghosts = self.ghost_shapes();
         ghosts
             .iter()
             .filter_map(|s| {
@@ -341,6 +339,12 @@ pub trait EditorHost: Sized {
             .map(|(id, _)| id)
     }
 
+    /// The ghost whose line is under `p`.
+    fn ghost_line(&self, p: Pt) -> Option<u64> {
+        let tol = 5.0 / self.ed().view.zoom as f64;
+        self.ghost_shapes().iter().rev().find(|s| self.drawn_polys(s).iter().any(|q| q.dist_to(p) <= tol)).map(|s| s.id)
+    }
+
     /// The box of the selected ghosts (while they are shown).
     fn ghost_sel_bounds(&self) -> Option<Rect> {
         let sel = &self.ed().ghost_sel;
@@ -350,7 +354,20 @@ pub trait EditorHost: Sized {
         self.ghost_shapes().iter().filter(|s| sel.contains(&s.id)).filter_map(|s| s.bounds()).reduce(Rect::union)
     }
 
+    /// The shape a click at `p` picks: on a line first, else the smallest closed shape round the point.
     fn hit_shape(&self, p: Pt) -> Option<u64> {
+        // A nesting area is picked by its outline only.
+        self.shape_under(p, &|s| !s.nest_area)
+    }
+
+    /// The shape a drag from `p` takes hold of: one whose line is there, or a picture or a letter under the point. A drag inside any
+    /// other shape, as in a frame round the whole work, starts a selection rectangle.
+    fn grab_shape(&self, p: Pt) -> Option<u64> {
+        self.shape_under(p, &super::is_solid)
+    }
+
+    /// The shape whose line is under `p`, else the smallest of those that are `solid` with the point inside.
+    fn shape_under(&self, p: Pt, solid: &dyn Fn(&base_core::scene::Shape) -> bool) -> Option<u64> {
         let tol = 5.0 / self.ed().view.zoom as f64;
         // Only those with the point in their box: the others are neither near it nor round it.
         let near = |s: &&base_core::scene::Shape| s.bounds().is_some_and(|b| p.x >= b.min.x - tol && p.x <= b.max.x + tol && p.y >= b.min.y - tol && p.y <= b.max.y + tol);
@@ -359,10 +376,8 @@ pub trait EditorHost: Sized {
         if let Some(s) = visible().find(|s| self.drawn_polys(s).iter().any(|q| q.dist_to(p) <= tol)) {
             return Some(s.id);
         }
-        // Inside a closed shape: pick the smallest one that contains the point. A nesting area is picked by its outline only, so a
-        // drag inside it selects what lies there instead of moving the area.
         visible()
-            .filter(|s| !s.nest_area)
+            .filter(|s| solid(s))
             .filter_map(|s| {
                 let polys = self.drawn_polys(s);
                 let inside = polys.iter().filter(|q| q.closed).fold(false, |a, q| a ^ q.contains(p));
@@ -379,7 +394,8 @@ pub trait EditorHost: Sized {
     }
 
     /// Shapes picked by a selection rectangle: dragged left to right only what lies wholly inside,
-    /// right to left everything the rectangle touches. Groups are completed by the caller.
+    /// right to left everything whose line (or picture, or letter) the rectangle touches: not the frame it is drawn in. Groups are
+    /// completed by the caller.
     fn marquee_hits(&self, r: &Rect, left_to_right: bool) -> Vec<u64> {
         self.scene()
             .shapes
@@ -388,8 +404,17 @@ pub trait EditorHost: Sized {
             .filter(|s| {
                 if left_to_right {
                     s.bounds().is_some_and(|b| r.contains(b.min) && r.contains(b.max))
-                } else {
+                } else if super::is_solid(s) {
                     s.intersects_rect(r)
+                } else {
+                    // Only the line counts: as an open one it has no inside.
+                    s.polys().into_iter().any(|mut q| {
+                        if q.closed {
+                            q.closed = false;
+                            q.pts.extend(q.pts.first().copied());
+                        }
+                        q.intersects_rect(r)
+                    })
                 }
             })
             .map(|s| s.id)

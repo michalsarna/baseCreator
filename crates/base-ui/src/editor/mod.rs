@@ -137,6 +137,11 @@ impl Measure {
     }
 }
 
+/// A picture or a text: taken hold of anywhere on it, the other shapes only by their lines.
+pub fn is_solid(s: &Shape) -> bool {
+    matches!(s.kind, base_core::scene::Kind::Image(_) | base_core::scene::Kind::Text(_))
+}
+
 /// The far corner of a shape being drawn from `start`: with Shift held, as wide as high (a circle of the ellipse tool, a square of
 /// the rectangle, the even shapes of the others) on the side the pointer is.
 pub fn keep_square(tool: Tool, start: Pt, end: Pt, shift: bool) -> Pt {

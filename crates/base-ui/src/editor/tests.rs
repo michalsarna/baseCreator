@@ -1316,6 +1316,65 @@ fn shift_draws_a_level_or_an_upright_line() {
     }
 }
 
+/// A shape is taken hold of by its line: inside it the pointer is the ordinary one and a drag selects what lies there.
+#[test]
+fn a_drag_inside_a_shape_selects_and_a_drag_of_its_line_moves_it() {
+    use base_core::geom::{Pt, Xf};
+    use base_core::scene::Kind;
+    let ctx = egui::Context::default();
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+    let run = |h: &mut Host, events: Vec<egui::Event>| {
+        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
+            egui::CentralPanel::no_frame().show(ui, |ui| h.canvas(ui));
+        });
+        out.textures_delta.clear();
+        out.platform_output.cursor_icon
+    };
+    let mut h = Host::default();
+    h.scene.shapes.clear();
+    h.ed.snap = false;
+    let frame = h.scene.add(0, Kind::Rect { w: 100.0, h: 100.0 }, Xf::translate(10.0, 10.0));
+    let small = h.scene.add(0, Kind::Rect { w: 20.0, h: 20.0 }, Xf::translate(50.0, 50.0));
+    super::select_tool(&mut h.ed, Tool::Select);
+    run(&mut h, vec![]);
+    run(&mut h, vec![]);
+    let drag = |h: &mut Host, a: (f64, f64), b: (f64, f64)| {
+        let at = |h: &Host, p: (f64, f64)| h.w2s(h.ed.canvas_origin, Pt::new(p.0, p.1));
+        let (a, b) = (at(h, a), at(h, b));
+        let button = |pos: egui::Pos2, pressed: bool| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+        run(h, vec![egui::Event::PointerMoved(a)]);
+        let icon = run(h, vec![]);
+        run(h, vec![button(a, true)]);
+        run(h, vec![egui::Event::PointerMoved(a + (b - a) / 2.0)]);
+        run(h, vec![egui::Event::PointerMoved(b)]);
+        run(h, vec![button(b, false)]);
+        run(h, vec![]);
+        icon
+    };
+    let place = |h: &Host, id: u64| h.scene.shape(id).unwrap().bounds().unwrap().min;
+    // Inside the frame: both ways round only the small square is selected, and nothing moves.
+    for (a, b) in [((30.0, 30.0), (90.0, 90.0)), ((60.0, 90.0), (30.0, 30.0))] {
+        h.ed.sel.clear();
+        assert_ne!(drag(&mut h, a, b), egui::CursorIcon::Move);
+        assert_eq!(h.ed.sel, vec![small], "{a:?} to {b:?}");
+    }
+    // Inside a selected frame too.
+    h.ed.sel = vec![frame];
+    drag(&mut h, (30.0, 30.0), (40.0, 35.0));
+    assert!(h.ed.sel.is_empty());
+    assert!(place(&h, frame).dist(Pt::new(10.0, 10.0)) < 1e-9);
+    // A rectangle over its line, from the right to the left, still takes the frame.
+    drag(&mut h, (30.0, 30.0), (2.0, 25.0));
+    assert_eq!(h.ed.sel, vec![frame]);
+    // By the line it is moved; a click inside it selects it as before.
+    h.ed.sel.clear();
+    assert_eq!(drag(&mut h, (10.0, 30.0), (20.0, 30.0)), egui::CursorIcon::Move);
+    assert_eq!(h.ed.sel, vec![frame]);
+    assert!((place(&h, frame).x - 20.0).abs() < 0.5, "{:?}", place(&h, frame));
+    let inside = Pt::new(35.0, 90.0);
+    assert_eq!((h.hit_shape(inside), h.grab_shape(inside)), (Some(frame), None));
+}
+
 /// The style trace window of a picture: it opens from the menu, the lines come from the thread, the window keeps its size,
 /// and Trace puts one path in the place of the picture on a layer without shapes.
 #[test]

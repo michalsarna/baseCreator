@@ -55,6 +55,8 @@ Ctrl is Cmd on a Mac. The keys work in the editor, not on the start screen, and 
 |---|---|
 | Wheel (or pinch) on the work area | Zooms about the pointer. |
 | Middle or right button drag | Pans the view, on the work area and beside it (a right click that does not move opens the menu). |
+| Dragging the line of a shape (or a picture, or a letter) | Moves it. |
+| Dragging from anywhere else, also inside a shape | Selects with a rectangle: to the right what lies wholly in it, to the left also what it touches. |
 | Shift+click or Ctrl+click | Adds a shape to the selection, or takes it out. |
 | Shift while drawing a shape | Keeps the width and the height equal. |
 | Shift while drawing with **Line (L)** or **Polyline / pen (P)** | The line is level or upright, whichever way the pointer has gone further. |

@@ -55,6 +55,8 @@ Ctrl to Cmd na Macu. Klawisze działają w edytorze, nie na ekranie startowym, i
 |---|---|
 | Kółko (lub szczypanie) na obszarze roboczym | Powiększa wokół wskaźnika. |
 | Przeciąganie środkowym lub prawym przyciskiem | Przesuwa widok, na obszarze roboczym i obok niego (prawy klik bez ruchu otwiera menu). |
+| Przeciąganie linii kształtu (albo obrazu lub litery) | Przesuwa obiekt. |
+| Przeciąganie z każdego innego miejsca, także z wnętrza kształtu | Zaznacza prostokątem: w prawo to, co leży w nim całe, w lewo także to, czego dotyka. |
 | Shift+klik lub Ctrl+klik | Dodaje kształt do zaznaczenia lub go z niego usuwa. |
 | Shift przy rysowaniu kształtu | Utrzymuje równą szerokość i wysokość. |
 | Shift przy rysowaniu narzędziem **Linia (L)** lub **Linia łamana / pióro (P)** | Linia jest pozioma albo pionowa, zależnie od tego, w którą stronę kursor odszedł dalej. |

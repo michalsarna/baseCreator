@@ -478,7 +478,7 @@ pub trait EditorCanvas: EditorHost {
                             (false, 1 | 5) => CursorIcon::ResizeVertical,
                             (false, _) => CursorIcon::ResizeHorizontal,
                         });
-                    } else if self.ed().drag.is_none() && self.hit_shape(self.s2w(o, m)).is_some() {
+                    } else if self.ed().drag.is_none() && self.grab_shape(self.s2w(o, m)).is_some() {
                         ui.ctx().set_cursor_icon(CursorIcon::Move);
                     }
                 }
@@ -503,7 +503,7 @@ pub trait EditorCanvas: EditorHost {
                                 // Top and bottom edges slant sideways, left and right edges slant up and down.
                                 Drag::Skew { horizontal: h % 4 == 1, anchor: hp[(h + 4) % 8], grab: hp[h], orig }
                             });
-                        } else if let Some(id) = self.hit_shape(w) {
+                        } else if let Some(id) = self.grab_shape(w) {
                             if !self.ed().sel.contains(&id) {
                                 if !multi {
                                     self.ed_mut().sel.clear();
@@ -517,7 +517,7 @@ pub trait EditorCanvas: EditorHost {
                             self.checkpoint();
                             let orig = self.ed().sel.iter().filter_map(|i| self.scene().shape(*i).filter(|s| !s.locked).map(|s| (*i, s.xf))).collect();
                             self.ed_mut().drag = Some(Drag::Move { start: w, orig });
-                        } else if let Some(g) = self.hit_ghost(w) {
+                        } else if let Some(g) = self.ghost_line(w) {
                             // A ghost is never moved: dragging it only selects it, as a reference.
                             pick_ghost(self.ed_mut(), g, multi);
                         } else {
