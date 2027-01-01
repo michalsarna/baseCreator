@@ -3,6 +3,10 @@
 The releases of the program [BaseCreator](docs/BaseCreator.md) have the numbers of the tags of this repository. Not every tag is a release:
 a tag can be made only for LightCreator, MillCreator and PenCreator. Here is what is new for the people who use BaseCreator.
 
+## v4.1.3
+
+- For the programs with a machine (nothing changes in BaseCreator): **One element at a time** makes a drawing that was grouped as a whole part by part: the groups inside a group are elements of their own. What lies inside another part is made before it, and shapes that are holes of one another stay together.
+
 ## v4.1.2
 
 - **A shape is taken hold of by its line**: inside it the pointer is the ordinary one and a drag draws the selection rectangle, so what lies in a big frame can be selected without moving the frame. Pictures and letters are still dragged from anywhere on them, and a click inside a shape selects it as before. A selection rectangle drawn to the left takes what its edges or its inside touch, no longer the frame it is drawn in.
